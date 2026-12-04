@@ -1,0 +1,51 @@
+# G1 simulation
+
+Open two shells in the shared [SONIC container](../../docker/README.md).
+The two commands below use the SONIC Python environment named by `virtual_env`
+in `docker/config/config.yaml`, including from a plain Bash or byobu/tmux shell.
+From the workspace root in terminal A, start MuJoCo on the Linux desktop:
+
+```bash
+python3 -m execution_backend.sim.scripts.simulator
+```
+
+The viewer opens on the display configured for `sonic_tracker`. To run a
+headless simulation, add `--headless`.
+
+From terminal B, verify that DDS delivers measured joint positions and velocities,
+advancing simulation ticks, and a separate torso IMU stream:
+
+```bash
+python3 -m execution_backend.sim.scripts.check_state
+```
+
+The check exits after receiving at least ten samples per stream, or returns a
+failure after an eight-second sampling window. Press Ctrl-C in terminal A to
+stop the simulation.
+
+## Playing an official motion on the workstation desktop
+
+In both terminals, run `humanoid_docker` and then `. ./run_files/run_sonic.sh` to enter
+`sonic_tracker`. Start the simulator in terminal A as above. In terminal B,
+start SONIC with `bash robot_control/run_files/run.sh start`.
+
+1. After `Init Done`, press `]` in terminal B and wait for `transitioning to CONTROL state`.
+2. Click the MuJoCo window and press the top-row `9` once to release the support.
+3. Once the feet settle, return to terminal B and press `T` to play. Use `N` or
+   `P` to select a clip and `R` to reset to its first frame. Enter switches to live ZMQ input.
+4. Press `O` in terminal B to stop SONIC, then Ctrl-C in terminal A to stop MuJoCo.
+
+## Selecting a scene
+
+Edit `scene` in `config/config.yaml` and restart terminal A's simulator. The path
+is relative to the workspace root. The default is SONIC's flat-ground G1 scene
+with 29 body joints and seven joints per hand. Other scenes must include a G1
+model compatible with the same SONIC bridge. Keep the included robot XML and its
+mesh paths resolvable from the new scene. Both commands accept
+`--config path/to/config.yaml` to select a separate backend settings file.
+
+The simulator uses SONIC's G1 settings, physics loop, elastic support and Unitree
+bridge. The stock bridge publishes `rt/lowstate` and `rt/secondary_imu` and listens
+on `rt/lowcmd`. The backend config sets the DDS domain and loopback interface.
+The standalone state test runs without the controller. For an initialization-only
+LowCmd test, start [Robot Control](../../robot_control/README.md) in a second terminal.

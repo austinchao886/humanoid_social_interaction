@@ -1,0 +1,15 @@
+sonic:
+  image: social-motion/sonic:196f27c-workspace-v3
+  image_id: sha256:a7d56cf5de7361b83d64ca465efc3da71ef243ea1b00507bf343def9578e6963
+  container: sonic_tracker
+  network: none
+  gpus: all
+  virtual_env: /opt/sonic-teleop
+  workdir: /workspace/humanoid_motion_ws
+  # Linux desktop session shown by AnyDesk.
+  x11:
+    display: ":1"
+    authority: /run/user/1000/gdm/Xauthority
+  mounts:
+    ".": /workspace/humanoid_motion_ws
+    third_party/GR00T-WholeBodyControl: /workspace/vendor/GR00T-WholeBodyControl

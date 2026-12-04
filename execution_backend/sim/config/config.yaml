@@ -1,0 +1,12 @@
+mode: sim
+
+dds:
+  domain: 73
+  interface: lo
+  config: execution_backend/sim/cyclonedds.xml
+  lowstate_topic: rt/lowstate
+  lowcmd_topic: rt/lowcmd
+  secondary_imu_topic: rt/secondary_imu
+
+# Workspace-relative MuJoCo scene. The SONIC G1 model includes both hands.
+scene: third_party/GR00T-WholeBodyControl/gear_sonic/data/robot_model/model_data/g1/scene_43dof.xml

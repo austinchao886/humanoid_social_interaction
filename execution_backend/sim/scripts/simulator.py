@@ -1,0 +1,83 @@
+"""Run SONIC's G1 MuJoCo simulator with the scene selected by the Sim Backend."""
+
+import argparse
+import os
+import threading
+from pathlib import Path
+
+from execution_backend.sim.scripts.python_env import use_sonic_python
+
+WORKSPACE = Path(__file__).resolve().parents[3]
+
+# The Unitree bridge bundled with SONIC uses these topic names internally.
+SONIC_TOPICS = {
+    "lowstate_topic": "rt/lowstate",
+    "secondary_imu_topic": "rt/secondary_imu",
+    "lowcmd_topic": "rt/lowcmd",
+}
+
+
+def run_simulator(config_path=None, *, gui=False):
+    from execution_backend.sim.scripts.connection import configure_sim_dds, load_sim_settings
+
+    if gui and not os.environ.get("DISPLAY"):
+        raise ValueError("The viewer needs DISPLAY. Enter sonic_tracker or pass --headless.")
+    backend = load_sim_settings(WORKSPACE, config_path)
+    dds = backend["dds"]
+    for setting, topic in SONIC_TOPICS.items():
+        if dds[setting] != topic:
+            raise ValueError(f"SONIC's G1 bridge requires {setting} to be {topic!r}")
+
+    scene = Path(backend["scene"])
+    if scene.is_absolute():
+        raise ValueError("Use a workspace-relative scene path")
+    scene = (WORKSPACE / scene).resolve(strict=True)
+    dds_xml = configure_sim_dds(WORKSPACE, backend)
+
+    from gear_sonic.utils.mujoco_sim.configs import SimLoopConfig
+    from gear_sonic.utils.mujoco_sim.simulator_factory import SimulatorFactory
+
+    from unitree_sdk2py.core import channel
+
+    # The bundled SDK passes its own XML template to CycloneDDS when given an
+    # interface. Use the same loopback discovery profile as external readers.
+    channel.ChannelConfigHasInterface = dds_xml.read_text(encoding="utf-8")
+
+    options = SimLoopConfig(interface="sim", enable_onscreen=gui)
+    settings = options.load_wbc_yaml()
+    settings["ROBOT_SCENE"] = str(scene)
+    settings["DOMAIN_ID"] = dds["domain"]
+    settings["INTERFACE"] = dds["interface"]
+
+    print(f"Loading {scene}", flush=True)
+    simulator = SimulatorFactory.create_simulator(settings, onscreen=gui)
+    print(
+        f"G1 simulation running on DDS domain {dds['domain']} ({dds['interface']}).",
+        flush=True,
+    )
+    simulator.start()
+    if gui:
+        # MuJoCo 3.3 launches its passive viewer on a daemon thread. close()
+        # signals that thread; let it release GLFW before Python finalizes.
+        for thread in threading.enumerate():
+            if thread.name.endswith("(_launch_internal)"):
+                thread.join()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    display = parser.add_mutually_exclusive_group()
+    display.add_argument("--gui", dest="gui", action="store_true", help="Open the MuJoCo viewer (default)")
+    display.add_argument("--headless", dest="gui", action="store_false", help="Run without a viewer")
+    parser.set_defaults(gui=True)
+    parser.add_argument("--config", type=Path, help="Alternative Sim Backend YAML")
+    args = parser.parse_args()
+    use_sonic_python("execution_backend.sim.scripts.simulator")
+    try:
+        run_simulator(args.config, gui=args.gui)
+    except (KeyError, OSError, ValueError) as error:
+        parser.exit(1, f"Simulator configuration or scene error: {error}\n")
+
+
+if __name__ == "__main__":
+    main()
