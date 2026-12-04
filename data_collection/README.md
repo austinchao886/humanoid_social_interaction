@@ -1,0 +1,100 @@
+# Humanoid Motion — Data Collection
+
+Canonical skills live in `data/skills.json`. Collections use Dataset Contract v1.
+The old workspace is a preserved source, not the destination for new data.
+
+## Structure
+
+- `data/raw/`: byte-preserved Kimodo and PICO inputs, including unlabeled recordings.
+- `data/processed/<skill-or-multi_skill>/<collection>/`: validated core trajectories,
+  per-episode metadata and typed annotations; source-specific settings under provenance.
+- Every direct child under each `data/processed/<skill-or-multi_skill>/` category
+  is a Collection with collection.json, manifest.jsonl and episodes/. Reference,
+  measured and paired data share this layout; record_type describes their semantics.
+- `data/datasets/`: rebuilt selections pointing to converted files with new hashes;
+  split definitions are separate from collections.
+- `configs/`: canonical original recipes; generation/capture has not been run.
+- `contracts/dataset/1.0.0/`: core contract and recognized annotation profiles.
+- `scripts/processing/`: tested smoke, fast and general conversion/migration tools.
+- `scripts/validation/`: read-only numerical, metadata, path and hash checks.
+- `scripts/validation/validate_selection.py`: read-only selected-file and group/split checks.
+- `tests/`: synthetic fixtures, no real robot or simulation launch.
+- `docs/migration/`: source hashes, migration report and original tooling snapshot.
+
+## Semantics
+
+Skills are `skill_id` values registered in skills.json; no legacy_intents registry
+field is used. One collection contains episodes. An episode is a full recording,
+with many frames. Dataset selections reference episodes rather than duplicate arrays.
+
+Measured trajectories contain actual executed physical state. Recovery paired data
+instead uses measured pre-step observation with its contemporaneous reference as
+core paired inputs/targets. Its post-step execution remains separately named and
+sample-stage documented in exact annotations. Raw model predictions and SONIC inputs
+remain distinct. No reference, visitor height or group ID is invented.
+
+Visitor position/velocity is 2D world XY. Robot root remains 3D pelvis body-origin,
+quaternion wxyz. Linear velocity is world-frame; angular velocity pelvis-local.
+Original physical timestamp intervals are retained, time starts at zero and the
+original offset is recorded. A nominal 50Hz declaration does not imply resampling.
+
+Unknown groups are null: those episodes may pass storage validation but must not be
+used for training until grouping is resolved. Model-required optional fields and
+quality acceptance must also be checked by the consuming Motion Models pipeline.
+
+## Replay one episode in MuJoCo
+
+Edit `collection` and `episode` at the top of `run_files/replay.sh`. Use a path
+relative to `data/processed/` and an episode ID from its manifest. In the `sonic_tracker`
+container, list the available IDs from the workspace root:
+
+```sh
+cd data_collection/run_files
+./replay.sh --list
+```
+
+With MuJoCo running and the simulated G1 standing, enable streaming manually
+in the SONIC terminal. In the replay shell, run one of the following:
+
+```sh
+./replay.sh                        # Play the episode selected in replay.sh
+./replay.sh --episode 000-reverse  # Override the selection for one run
+```
+
+Replay validates the collection and reads the selected episode in memory.
+For measured recordings the measured joint motion becomes the new tracking
+target. For paired recordings select `--source measured` or `--source reference`.
+Replay samples the recorded timestamps at 50 Hz and publishes protocol-v1
+windows with final-pose padding for SONIC's encoder. One publisher owns the
+pose port per run. Before another episode toggle streaming off and on manually
+to reset the controller's frame index. Terminal output reports sent frames.
+
+## Inspect and validate a collection
+
+From this workspace root:
+
+```sh
+python3 -m data_collection.scripts.validation.validate_dataset --registry data_collection/data/skills.json validate data_collection/data/processed/wave_greet/wave_fast16_v1
+python3 -m data_collection.scripts.validation.validate_selection data_collection/data/datasets/wave_greet_beckon_v1 --for-training
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s data_collection/tests -q
+```
+
+CLI validation writes JSON to stdout, never changes a trajectory. The migration
+command requires explicit source/target and preserves originals. Do not rerun capture
+or regenerate motions merely to inspect or validate data.
+
+## Existing generation/capture tools
+
+The exact previous tools, entrypoints and documentation are preserved in
+`docs/migration/original_tooling.tar.gz`. They depend on the existing Kimodo/SONIC
+runtime, old exporter and simulation runner. They are source references, not installed
+as active v1 producers. Blindly running them would reintroduce old layouts and labels.
+Their runtime integration must be ported alongside Robot Control / Execution Backend;
+this data migration does not claim that hardware collection, generation, preview
+services or training pipelines were executed or ported. Original source remains
+available in socialnav_humanoid_ws. New data must pass v1 validation before admission.
+
+Edited motions and cycles are Reference Episodes in normal Collections. The arm
+Collection explicitly uses 14 arm joints; the Beckon reference uses 29 joints.
+No missing leg joints, measured execution or neutral hold durations are fabricated.
+See docs/migration/collection_normalization_report.json for the latest changes.
