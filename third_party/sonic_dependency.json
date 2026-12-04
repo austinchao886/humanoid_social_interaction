@@ -1,0 +1,17 @@
+{
+  "created_at": "2026-12-04T07:44:51.068646+00:00",
+  "repository": "https://github.com/austinchao886/GR00T-WholeBodyControl.git",
+  "upstream": "https://github.com/NVlabs/GR00T-WholeBodyControl.git",
+  "path": "third_party/GR00T-WholeBodyControl",
+  "source_path": "/home/adcs-public-robot/Documents/socialnav_humanoid_ws/motion_pipeline/vendor/GR00T-WholeBodyControl",
+  "base_commit": "15abe6d3ee0e86237ad5b52a6e36fe052c803fd6",
+  "pinned_commit": "b8e92fed16fd967cdf5fea4931b5a9a30f88e7a9",
+  "branch": "codex/humanoid-motion-integration",
+  "remote_publication_pending": true,
+  "local_change": {
+    "path": "gear_sonic/scripts/pico_manager_thread_server.py",
+    "description": "Preserve slow-walk speed = 0.1 + 0.3 * magnitude, range 0.1..0.4"
+  },
+  "working_tree_files_verified": 4091,
+  "runtime_note": "Ignored model assets, executables, builds and LFS cache copied locally; Git submodule clones do not automatically provision all ignored runtime assets."
+}

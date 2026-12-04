@@ -1,0 +1,3 @@
+[submodule "GR00T-WholeBodyControl"]
+	path = third_party/GR00T-WholeBodyControl
+	url = https://github.com/austinchao886/GR00T-WholeBodyControl.git

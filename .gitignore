@@ -1,0 +1,8 @@
+# Local datasets and generated artifacts are stored outside Git history.
+/data_collection/data/raw/
+/data_collection/data/processed/
+/data_collection/docs/migration/*.tar.gz
+/data_collection/docs/migration/collection_normalization_backup/
+__pycache__/
+*.py[cod]
+.DS_Store
