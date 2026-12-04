@@ -1,0 +1,15 @@
+dataset: wave_greet_beckon_recovery_v2
+skills: [wave_greet, beckon]
+observation_masks:
+  wave_greet: [visitor_bearing]
+  beckon: [visitor_bearing]
+history_frames: 4
+history_stride: 4
+horizon_frames: 10
+sample_stride: 5
+hidden_units: 128
+epochs: 6
+batch_size: 256
+learning_rate: 0.001
+seed: 26
+device: cpu
