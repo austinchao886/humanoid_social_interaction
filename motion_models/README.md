@@ -1,5 +1,7 @@
 # Motion Models
 
+For the masked wave/beckon checkpoint, closed-loop results, and reproduction commands, see [Masked Flow](MASKED_FLOW.md).
+
 The first model learns wave_greet and beckon from normal episodes in
 wave_greet_beckon_recovery_v2. It uses the dataset's train and validation groups.
 Preparation keeps the opening of each episode and uses the recorded skill schedule.
