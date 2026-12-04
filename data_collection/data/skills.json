@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "registry_id": "humanoid_motion_skills",
+  "registry_version": "1.0.0",
+  "skills": [
+    {
+      "skill_id": "wave_greet",
+      "action_name": "Wave to Greet the Visitor"
+    },
+    {
+      "skill_id": "beckon",
+      "action_name": "Beckon the Visitor Closer"
+    },
+    {
+      "skill_id": "approach_visitor",
+      "action_name": "Move Closer to the Visitor"
+    },
+    {
+      "skill_id": "offer_handshake",
+      "action_name": "Offer a Handshake"
+    },
+    {
+      "skill_id": "retract_hand",
+      "action_name": "Withdraw the Hand After the Handshake"
+    },
+    {
+      "skill_id": "invite_to_exhibit",
+      "action_name": "Invite the Visitor to the Exhibit"
+    },
+    {
+      "skill_id": "lead_to_exhibit",
+      "action_name": "Lead the Visitor to the Exhibit"
+    },
+    {
+      "skill_id": "present_exhibit",
+      "action_name": "Present the Exhibit"
+    },
+    {
+      "skill_id": "wave_goodbye",
+      "action_name": "Wave Goodbye to the Visitor"
+    },
+    {
+      "skill_id": "wait_neutral",
+      "action_name": "Wait in a Neutral Pose"
+    }
+  ]
+}

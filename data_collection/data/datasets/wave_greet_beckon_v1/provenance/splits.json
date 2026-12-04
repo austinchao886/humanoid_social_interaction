@@ -1,0 +1,391 @@
+{
+  "train": [
+    {
+      "dataset": "data/processed/wave_greet/wave_fast16_v1",
+      "episode_id": "fast26-d16-00-c"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_fast16_v1",
+      "episode_id": "fast26-d16-00-r"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_fast16_v1",
+      "episode_id": "fast26-d16-00-s"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_fast16_v1",
+      "episode_id": "fast26-d16-01-c"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_fast16_v1",
+      "episode_id": "fast26-d16-01-r"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_fast16_v1",
+      "episode_id": "fast26-d16-01-s"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_fast16_v1",
+      "episode_id": "fast26-d16-02-c"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_fast16_v1",
+      "episode_id": "fast26-d16-02-r"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_fast16_v1",
+      "episode_id": "fast26-d16-02-s"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_fast16_v1",
+      "episode_id": "fast26-d16-03-c"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_fast16_v1",
+      "episode_id": "fast26-d16-03-r"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_fast16_v1",
+      "episode_id": "fast26-d16-03-s"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_fast16_v1",
+      "episode_id": "fast26-d16-10-c"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_fast16_v1",
+      "episode_id": "fast26-d16-10-r"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_fast16_v1",
+      "episode_id": "fast26-d16-10-s"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_fast16_v1",
+      "episode_id": "fast26-d16-11-c"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_fast16_v1",
+      "episode_id": "fast26-d16-11-r"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_fast16_v1",
+      "episode_id": "fast26-d16-11-s"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_fast16_v1",
+      "episode_id": "fast26-d16-12-c"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_fast16_v1",
+      "episode_id": "fast26-d16-12-r"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_fast16_v1",
+      "episode_id": "fast26-d16-12-s"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_fast16_v1",
+      "episode_id": "fast26-d16-13-c"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_fast16_v1",
+      "episode_id": "fast26-d16-13-r"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_fast16_v1",
+      "episode_id": "fast26-d16-13-s"
+    },
+    {
+      "dataset": "data/processed/beckon/beckon_bilateral_v1",
+      "episode_id": "intent26-beckon-00-c"
+    },
+    {
+      "dataset": "data/processed/beckon/beckon_bilateral_v1",
+      "episode_id": "intent26-beckon-00-r"
+    },
+    {
+      "dataset": "data/processed/beckon/beckon_bilateral_v1",
+      "episode_id": "intent26-beckon-00-s"
+    },
+    {
+      "dataset": "data/processed/beckon/beckon_bilateral_v1",
+      "episode_id": "intent26-beckon-01-c"
+    },
+    {
+      "dataset": "data/processed/beckon/beckon_bilateral_v1",
+      "episode_id": "intent26-beckon-01-r"
+    },
+    {
+      "dataset": "data/processed/beckon/beckon_bilateral_v1",
+      "episode_id": "intent26-beckon-01-s"
+    },
+    {
+      "dataset": "data/processed/beckon/beckon_bilateral_v1",
+      "episode_id": "intent26-beckon-02-c"
+    },
+    {
+      "dataset": "data/processed/beckon/beckon_bilateral_v1",
+      "episode_id": "intent26-beckon-02-r"
+    },
+    {
+      "dataset": "data/processed/beckon/beckon_bilateral_v1",
+      "episode_id": "intent26-beckon-02-s"
+    },
+    {
+      "dataset": "data/processed/beckon/beckon_bilateral_v1",
+      "episode_id": "intent26-beckon-03-c"
+    },
+    {
+      "dataset": "data/processed/beckon/beckon_bilateral_v1",
+      "episode_id": "intent26-beckon-03-r"
+    },
+    {
+      "dataset": "data/processed/beckon/beckon_bilateral_v1",
+      "episode_id": "intent26-beckon-03-s"
+    },
+    {
+      "dataset": "data/processed/beckon/beckon_bilateral_v1",
+      "episode_id": "intent26-beckon-10-c"
+    },
+    {
+      "dataset": "data/processed/beckon/beckon_bilateral_v1",
+      "episode_id": "intent26-beckon-10-r"
+    },
+    {
+      "dataset": "data/processed/beckon/beckon_bilateral_v1",
+      "episode_id": "intent26-beckon-10-s"
+    },
+    {
+      "dataset": "data/processed/beckon/beckon_bilateral_v1",
+      "episode_id": "intent26-beckon-11-c"
+    },
+    {
+      "dataset": "data/processed/beckon/beckon_bilateral_v1",
+      "episode_id": "intent26-beckon-11-r"
+    },
+    {
+      "dataset": "data/processed/beckon/beckon_bilateral_v1",
+      "episode_id": "intent26-beckon-11-s"
+    },
+    {
+      "dataset": "data/processed/beckon/beckon_bilateral_v1",
+      "episode_id": "intent26-beckon-12-c"
+    },
+    {
+      "dataset": "data/processed/beckon/beckon_bilateral_v1",
+      "episode_id": "intent26-beckon-12-r"
+    },
+    {
+      "dataset": "data/processed/beckon/beckon_bilateral_v1",
+      "episode_id": "intent26-beckon-12-s"
+    },
+    {
+      "dataset": "data/processed/beckon/beckon_bilateral_v1",
+      "episode_id": "intent26-beckon-13-c"
+    },
+    {
+      "dataset": "data/processed/beckon/beckon_bilateral_v1",
+      "episode_id": "intent26-beckon-13-r"
+    },
+    {
+      "dataset": "data/processed/beckon/beckon_bilateral_v1",
+      "episode_id": "intent26-beckon-13-s"
+    },
+    {
+      "dataset": "data/processed/multi_skill/wave_to_beckon_v1",
+      "episode_id": "intent26-wb-00-c"
+    },
+    {
+      "dataset": "data/processed/multi_skill/wave_to_beckon_v1",
+      "episode_id": "intent26-wb-00-r"
+    },
+    {
+      "dataset": "data/processed/multi_skill/wave_to_beckon_v1",
+      "episode_id": "intent26-wb-00-s"
+    },
+    {
+      "dataset": "data/processed/multi_skill/wave_to_beckon_v1",
+      "episode_id": "intent26-wb-01-c"
+    },
+    {
+      "dataset": "data/processed/multi_skill/wave_to_beckon_v1",
+      "episode_id": "intent26-wb-01-r"
+    },
+    {
+      "dataset": "data/processed/multi_skill/wave_to_beckon_v1",
+      "episode_id": "intent26-wb-01-s"
+    },
+    {
+      "dataset": "data/processed/multi_skill/wave_to_beckon_v1",
+      "episode_id": "intent26-wb-02-c"
+    },
+    {
+      "dataset": "data/processed/multi_skill/wave_to_beckon_v1",
+      "episode_id": "intent26-wb-02-r"
+    },
+    {
+      "dataset": "data/processed/multi_skill/wave_to_beckon_v1",
+      "episode_id": "intent26-wb-02-s"
+    },
+    {
+      "dataset": "data/processed/multi_skill/wave_to_beckon_v1",
+      "episode_id": "intent26-wb-03-c"
+    },
+    {
+      "dataset": "data/processed/multi_skill/wave_to_beckon_v1",
+      "episode_id": "intent26-wb-03-r"
+    },
+    {
+      "dataset": "data/processed/multi_skill/wave_to_beckon_v1",
+      "episode_id": "intent26-wb-03-s"
+    },
+    {
+      "dataset": "data/processed/multi_skill/beckon_to_wave_v1",
+      "episode_id": "intent26-bw-00-c"
+    },
+    {
+      "dataset": "data/processed/multi_skill/beckon_to_wave_v1",
+      "episode_id": "intent26-bw-00-r"
+    },
+    {
+      "dataset": "data/processed/multi_skill/beckon_to_wave_v1",
+      "episode_id": "intent26-bw-00-s"
+    },
+    {
+      "dataset": "data/processed/multi_skill/beckon_to_wave_v1",
+      "episode_id": "intent26-bw-01-c"
+    },
+    {
+      "dataset": "data/processed/multi_skill/beckon_to_wave_v1",
+      "episode_id": "intent26-bw-01-r"
+    },
+    {
+      "dataset": "data/processed/multi_skill/beckon_to_wave_v1",
+      "episode_id": "intent26-bw-01-s"
+    },
+    {
+      "dataset": "data/processed/multi_skill/beckon_to_wave_v1",
+      "episode_id": "intent26-bw-02-c"
+    },
+    {
+      "dataset": "data/processed/multi_skill/beckon_to_wave_v1",
+      "episode_id": "intent26-bw-02-r"
+    },
+    {
+      "dataset": "data/processed/multi_skill/beckon_to_wave_v1",
+      "episode_id": "intent26-bw-02-s"
+    },
+    {
+      "dataset": "data/processed/multi_skill/beckon_to_wave_v1",
+      "episode_id": "intent26-bw-03-c"
+    },
+    {
+      "dataset": "data/processed/multi_skill/beckon_to_wave_v1",
+      "episode_id": "intent26-bw-03-r"
+    },
+    {
+      "dataset": "data/processed/multi_skill/beckon_to_wave_v1",
+      "episode_id": "intent26-bw-03-s"
+    }
+  ],
+  "val": [
+    {
+      "dataset": "data/processed/wave_greet/wave_fast16_v1",
+      "episode_id": "fast26-d16-08-c"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_fast16_v1",
+      "episode_id": "fast26-d16-08-r"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_fast16_v1",
+      "episode_id": "fast26-d16-08-s"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_fast16_v1",
+      "episode_id": "fast26-d16-29-c"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_fast16_v1",
+      "episode_id": "fast26-d16-29-r"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_fast16_v1",
+      "episode_id": "fast26-d16-29-s"
+    },
+    {
+      "dataset": "data/processed/beckon/beckon_bilateral_v1",
+      "episode_id": "intent26-beckon-08-c"
+    },
+    {
+      "dataset": "data/processed/beckon/beckon_bilateral_v1",
+      "episode_id": "intent26-beckon-08-r"
+    },
+    {
+      "dataset": "data/processed/beckon/beckon_bilateral_v1",
+      "episode_id": "intent26-beckon-08-s"
+    },
+    {
+      "dataset": "data/processed/beckon/beckon_bilateral_v1",
+      "episode_id": "intent26-beckon-29-c"
+    },
+    {
+      "dataset": "data/processed/beckon/beckon_bilateral_v1",
+      "episode_id": "intent26-beckon-29-r"
+    },
+    {
+      "dataset": "data/processed/beckon/beckon_bilateral_v1",
+      "episode_id": "intent26-beckon-29-s"
+    },
+    {
+      "dataset": "data/processed/multi_skill/wave_to_beckon_v1",
+      "episode_id": "intent26-wb-08-c"
+    },
+    {
+      "dataset": "data/processed/multi_skill/wave_to_beckon_v1",
+      "episode_id": "intent26-wb-08-r"
+    },
+    {
+      "dataset": "data/processed/multi_skill/wave_to_beckon_v1",
+      "episode_id": "intent26-wb-08-s"
+    },
+    {
+      "dataset": "data/processed/multi_skill/wave_to_beckon_v1",
+      "episode_id": "intent26-wb-29-c"
+    },
+    {
+      "dataset": "data/processed/multi_skill/wave_to_beckon_v1",
+      "episode_id": "intent26-wb-29-r"
+    },
+    {
+      "dataset": "data/processed/multi_skill/wave_to_beckon_v1",
+      "episode_id": "intent26-wb-29-s"
+    },
+    {
+      "dataset": "data/processed/multi_skill/beckon_to_wave_v1",
+      "episode_id": "intent26-bw-08-c"
+    },
+    {
+      "dataset": "data/processed/multi_skill/beckon_to_wave_v1",
+      "episode_id": "intent26-bw-08-r"
+    },
+    {
+      "dataset": "data/processed/multi_skill/beckon_to_wave_v1",
+      "episode_id": "intent26-bw-08-s"
+    },
+    {
+      "dataset": "data/processed/multi_skill/beckon_to_wave_v1",
+      "episode_id": "intent26-bw-29-c"
+    },
+    {
+      "dataset": "data/processed/multi_skill/beckon_to_wave_v1",
+      "episode_id": "intent26-bw-29-r"
+    },
+    {
+      "dataset": "data/processed/multi_skill/beckon_to_wave_v1",
+      "episode_id": "intent26-bw-29-s"
+    }
+  ],
+  "test": []
+}

@@ -1,0 +1,379 @@
+{
+  "collections": [
+    {
+      "collection": "beckon_bilateral_v1",
+      "episodes": 30,
+      "status": "passed",
+      "record_type": "measured",
+      "warnings": 0
+    },
+    {
+      "collection": "beckon_smoke_v1",
+      "episodes": 1,
+      "status": "passed",
+      "record_type": "measured",
+      "warnings": 0
+    },
+    {
+      "collection": "beckon_to_wave_v1",
+      "episodes": 18,
+      "status": "passed",
+      "record_type": "measured",
+      "warnings": 0
+    },
+    {
+      "collection": "turn_steps_teacher_v1",
+      "episodes": 94,
+      "status": "passed",
+      "record_type": "measured",
+      "warnings": 0
+    },
+    {
+      "collection": "wave_beckon_handoff_smoke_v1",
+      "episodes": 1,
+      "status": "passed",
+      "record_type": "measured",
+      "warnings": 0
+    },
+    {
+      "collection": "wave_greet_beckon_recovery_v2",
+      "episodes": 186,
+      "status": "passed",
+      "record_type": "paired",
+      "warnings": 0
+    },
+    {
+      "collection": "wave_to_beckon_v1",
+      "episodes": 18,
+      "status": "passed",
+      "record_type": "measured",
+      "warnings": 0
+    },
+    {
+      "collection": "wave_fast12_v1",
+      "episodes": 30,
+      "status": "passed",
+      "record_type": "measured",
+      "warnings": 0
+    },
+    {
+      "collection": "wave_fast16_v1",
+      "episodes": 30,
+      "status": "passed",
+      "record_type": "measured",
+      "warnings": 0
+    },
+    {
+      "collection": "wave_initial_v1",
+      "episodes": 60,
+      "status": "passed",
+      "record_type": "measured",
+      "warnings": 60
+    },
+    {
+      "collection": "wave_lift_v1",
+      "episodes": 25,
+      "status": "passed",
+      "record_type": "measured",
+      "warnings": 0
+    },
+    {
+      "collection": "wave_routes_v1",
+      "episodes": 240,
+      "status": "passed",
+      "record_type": "measured",
+      "warnings": 0
+    },
+    {
+      "collection": "wave_smoke_v1",
+      "episodes": 2,
+      "status": "passed",
+      "record_type": "measured",
+      "warnings": 0
+    },
+    {
+      "collection": "wave_wide_v1",
+      "episodes": 30,
+      "status": "passed",
+      "record_type": "measured",
+      "warnings": 0
+    }
+  ],
+  "datasets": [
+    {
+      "dataset_id": "wave_greet_beckon_recovery_v2",
+      "status": "passed",
+      "episodes": 186,
+      "collections": 1,
+      "errors": [],
+      "training_blockers": [],
+      "model_requirements": "not checked; this validates files, contracts and split grouping only"
+    },
+    {
+      "dataset_id": "wave_greet_beckon_v1",
+      "status": "passed",
+      "episodes": 96,
+      "collections": 4,
+      "errors": [],
+      "training_blockers": [],
+      "model_requirements": "not checked; this validates files, contracts and split grouping only"
+    },
+    {
+      "dataset_id": "wave_greet_v1",
+      "status": "blocked",
+      "episodes": 300,
+      "collections": 2,
+      "errors": [],
+      "training_blockers": [
+        {
+          "episode_id": "00-left_center_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "00-left_to_right",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "00-right_to_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "01-left_center_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "01-left_to_right",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "01-right_to_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "02-left_center_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "02-left_to_right",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "02-right_to_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "03-left_center_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "03-left_to_right",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "03-right_to_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "04-left_center_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "04-left_to_right",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "04-right_to_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "05-left_center_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "05-left_to_right",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "05-right_to_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "06-left_center_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "06-left_to_right",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "06-right_to_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "07-left_center_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "07-left_to_right",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "07-right_to_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "08-left_center_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "08-left_to_right",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "08-right_to_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "09-left_center_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "09-left_to_right",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "09-right_to_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "10-left_center_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "10-left_to_right",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "10-right_to_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "11-left_center_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "11-left_to_right",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "11-right_to_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "12-left_center_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "12-left_to_right",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "12-right_to_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "13-left_center_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "13-left_to_right",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "13-right_to_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "14-left_center_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "14-left_to_right",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "14-right_to_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "15-left_center_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "15-left_to_right",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "15-right_to_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "16-left_center_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "16-left_to_right",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "16-right_to_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "17-left_center_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "17-left_to_right",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "17-right_to_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "18-left_center_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "18-left_to_right",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "18-right_to_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "19-left_center_left",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "19-left_to_right",
+          "reason": "unresolved_group"
+        },
+        {
+          "episode_id": "19-right_to_left",
+          "reason": "unresolved_group"
+        }
+      ],
+      "model_requirements": "not checked; this validates files, contracts and split grouping only"
+    }
+  ],
+  "annotation_members_compared": 12776,
+  "source_unchanged": true,
+  "raw_files_verified": 640,
+  "errors": [],
+  "source_files_checked": 4038,
+  "archived_source_entries": 1438,
+  "status": "passed"
+}

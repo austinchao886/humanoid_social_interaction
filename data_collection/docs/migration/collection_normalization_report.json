@@ -1,0 +1,55 @@
+{
+  "created_at": "2026-12-04T06:39:23.369990+00:00",
+  "normalized_collections": [
+    {
+      "path": "data/processed/beckon/beckon_edited_bilateral_v1",
+      "backup_path": "docs/migration/collection_normalization_backup/beckon/beckon_edited_bilateral_v1",
+      "episodes": [
+        {
+          "episode_id": "beckon_reference_000",
+          "frames": 180,
+          "joints": 29,
+          "skill_id": "beckon",
+          "group_id": null
+        }
+      ],
+      "validation": "passed"
+    },
+    {
+      "path": "data/processed/multi_skill/wave_beckon_arm_library_v1",
+      "backup_path": "docs/migration/collection_normalization_backup/multi_skill/wave_beckon_arm_library_v1",
+      "episodes": [
+        {
+          "episode_id": "wave_greet_cycle_000",
+          "frames": 101,
+          "joints": 14,
+          "skill_id": "wave_greet",
+          "group_id": null
+        },
+        {
+          "episode_id": "beckon_cycle_000",
+          "frames": 101,
+          "joints": 14,
+          "skill_id": "beckon",
+          "group_id": null
+        }
+      ],
+      "validation": "passed"
+    }
+  ],
+  "existing_episode_files_unchanged": 2295,
+  "existing_dataset_files_unchanged": 6,
+  "configs_updated": [
+    "configs/multi_skill/wave_to_beckon_v1.yaml",
+    "configs/multi_skill/wave_to_beckon_smoke_v1.yaml",
+    "configs/beckon/beckon_smoke_v1.yaml",
+    "configs/beckon/beckon_follow_v1.yaml"
+  ],
+  "total_collections": 16,
+  "total_episodes": 768,
+  "notes": [
+    "Reference episodes are not measured executions.",
+    "Three new episodes have unresolved lineage grouping; storage validation passes, training admission is blocked until resolved.",
+    "Static neutral pose preserved in collection metadata and original NPZ provenance, not fabricated into a timed episode."
+  ]
+}

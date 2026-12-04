@@ -1,0 +1,1208 @@
+{
+  "train": [
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "00-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "00-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "00-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "01-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "01-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "01-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "02-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "02-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "02-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "03-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "03-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "03-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "04-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "04-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "04-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "05-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "05-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "05-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "06-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "06-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "06-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "07-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "07-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "07-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "10-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "10-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "10-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "11-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "11-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "11-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "12-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "12-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "12-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "13-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "13-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "13-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "14-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "14-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "14-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "15-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "15-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "15-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "16-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "16-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "16-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "17-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "17-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "17-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "20-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "20-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "20-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "21-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "21-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "21-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "22-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "22-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "22-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "23-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "23-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "23-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "24-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "24-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "24-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "25-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "25-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "25-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "26-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "26-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "26-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "27-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "27-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "27-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "30-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "30-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "30-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "31-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "31-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "31-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "32-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "32-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "32-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "33-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "33-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "33-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "34-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "34-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "34-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "35-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "35-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "35-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "36-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "36-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "36-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "37-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "37-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "37-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "40-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "40-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "40-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "41-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "41-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "41-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "42-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "42-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "42-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "43-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "43-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "43-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "44-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "44-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "44-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "45-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "45-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "45-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "46-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "46-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "46-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "47-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "47-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "47-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "50-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "50-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "50-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "51-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "51-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "51-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "52-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "52-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "52-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "53-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "53-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "53-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "54-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "54-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "54-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "55-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "55-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "55-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "56-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "56-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "56-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "57-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "57-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "57-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "60-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "60-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "60-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "61-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "61-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "61-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "62-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "62-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "62-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "63-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "63-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "63-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "64-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "64-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "64-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "65-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "65-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "65-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "66-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "66-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "66-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "67-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "67-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "67-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "70-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "70-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "70-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "71-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "71-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "71-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "72-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "72-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "72-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "73-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "73-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "73-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "74-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "74-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "74-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "75-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "75-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "75-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "76-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "76-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "76-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "77-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "77-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "77-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "00-left_center_left"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "00-left_to_right"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "00-right_to_left"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "01-left_center_left"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "01-left_to_right"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "01-right_to_left"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "02-left_center_left"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "02-left_to_right"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "02-right_to_left"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "03-left_center_left"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "03-left_to_right"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "03-right_to_left"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "04-left_center_left"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "04-left_to_right"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "04-right_to_left"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "05-left_center_left"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "05-left_to_right"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "05-right_to_left"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "06-left_center_left"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "06-left_to_right"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "06-right_to_left"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "07-left_center_left"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "07-left_to_right"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "07-right_to_left"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "10-left_center_left"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "10-left_to_right"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "10-right_to_left"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "11-left_center_left"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "11-left_to_right"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "11-right_to_left"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "12-left_center_left"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "12-left_to_right"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "12-right_to_left"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "13-left_center_left"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "13-left_to_right"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "13-right_to_left"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "14-left_center_left"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "14-left_to_right"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "14-right_to_left"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "15-left_center_left"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "15-left_to_right"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "15-right_to_left"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "16-left_center_left"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "16-left_to_right"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "16-right_to_left"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "17-left_center_left"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "17-left_to_right"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "17-right_to_left"
+    }
+  ],
+  "val": [
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "08-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "08-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "08-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "18-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "18-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "18-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "29-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "29-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "29-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "39-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "39-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "39-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "48-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "48-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "48-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "58-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "58-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "58-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "69-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "69-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "69-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "79-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "79-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "79-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "08-left_center_left"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "08-left_to_right"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "08-right_to_left"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "18-left_center_left"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "18-left_to_right"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "18-right_to_left"
+    }
+  ],
+  "test": [
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "09-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "09-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "09-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "19-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "19-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "19-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "28-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "28-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "28-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "38-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "38-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "38-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "49-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "49-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "49-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "59-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "59-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "59-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "68-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "68-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "68-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "78-branch_continue"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "78-branch_reverse"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_routes_v1",
+      "episode_id": "78-branch_stop"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "09-left_center_left"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "09-left_to_right"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "09-right_to_left"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "19-left_center_left"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "19-left_to_right"
+    },
+    {
+      "dataset": "data/processed/wave_greet/wave_initial_v1",
+      "episode_id": "19-right_to_left"
+    }
+  ]
+}

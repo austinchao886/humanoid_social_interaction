@@ -1,0 +1,30 @@
+schema_version: 1
+name: wave_beckon_handoff_v1
+collection_type: multi_skill
+sources:
+  wave: data/raw/kimodo/wave_greet/kcap26-waveonly-s42-9d255da7cf
+  turn_left: data/raw/kimodo/wave_greet/kcap26-turnonly-p45-s42-3c48f15201
+  turn_right: data/raw/kimodo/wave_greet/kcap26-turnonly-m45-s42-ca565abc35
+source_collections:
+  arm_cycles: data/processed/multi_skill/wave_beckon_arm_library_v1
+skill_schedule:
+  - time_s: 0
+    skill_id: wave_greet
+    action_name: Wave to Greet the Visitor
+  - time_s: 9
+    skill_id: beckon
+    action_name: Beckon the Visitor Closer
+edit:
+  wave_cycles: 16
+  wrist_sweep_amplitude_m: 0.0
+  swing_lift_m: 0.0
+capture:
+  backend: crossing
+visitors:
+  seed: 42
+  routes: [continue]
+  splits:
+    train: [0]
+    validation: [8]
+    test: [19]
+output: data/processed/multi_skill/wave_beckon_handoff_v1

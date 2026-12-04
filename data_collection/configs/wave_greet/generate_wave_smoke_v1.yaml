@@ -1,0 +1,11 @@
+schema_version: 1
+name: generate_wave_smoke_v1
+skill_id: wave_greet
+action_name: Wave to Greet the Visitor
+generation:
+  model: nvidia/Kimodo-G1-RP-v1
+  prompt: A standing person raises the right hand to shoulder height, waves hello clearly, then lowers the hand and stands relaxed.
+  duration_s: 6
+  seeds: [42]
+  denoising_steps: 100
+output: data/raw/kimodo/wave_greet/generated_wave_smoke_v1

@@ -1,0 +1,181 @@
+{
+  "id": "wave_to_beckon_v1_annotations",
+  "version": "1.0.0",
+  "time_basis": "Array row i corresponds to core decision/capture frame i; original timestamps retained when included.",
+  "semantic_notes": "Measured MuJoCo capture: pelvis root position and quaternion in world; linear velocity world and angular velocity pelvis-local. Torso-relative quantities use torso_link origin and orientation.",
+  "arrays": {
+    "torso_quat_wxyz": {
+      "shape": [
+        "T",
+        4
+      ],
+      "dtype": "float64",
+      "unit": "unit quaternion",
+      "frame": "world",
+      "meaning": "Torso orientation in world, wxyz; distinct from pelvis root."
+    },
+    "feet_pos_world_m": {
+      "shape": [
+        "T",
+        2,
+        3
+      ],
+      "dtype": "float64",
+      "unit": "m",
+      "frame": "world",
+      "meaning": "Ankle-roll body origins, left then right; not sole centers."
+    },
+    "torso_target_error_deg": {
+      "shape": [
+        "T"
+      ],
+      "dtype": "float64",
+      "unit": "deg",
+      "frame": "world_xy",
+      "meaning": "Wrapped torso yaw minus bearing toward visitor."
+    },
+    "wrist_height_relative_torso_m": {
+      "shape": [
+        "T"
+      ],
+      "dtype": "float64",
+      "unit": "m",
+      "frame": "torso",
+      "meaning": "Right wrist local z relative to torso origin."
+    },
+    "right_shoulder_xyz_torso_m": {
+      "shape": [
+        "T",
+        3
+      ],
+      "dtype": "float64",
+      "unit": "m",
+      "frame": "torso",
+      "meaning": "Right shoulder-pitch body origin relative to torso."
+    },
+    "target_xy_world_trajectory_m": {
+      "shape": [
+        "T",
+        2
+      ],
+      "dtype": "float64",
+      "unit": "m",
+      "frame": "world_xy",
+      "meaning": "Recorded per-sample visitor target; preserved independently of normalized visitor core."
+    },
+    "hand_up_projections": {
+      "shape": [
+        "T",
+        2,
+        2
+      ],
+      "dtype": "float64",
+      "unit": "dimensionless",
+      "frame": "torso",
+      "meaning": "Left/right wrist body x axis dot torso z; side-signed wrist body y axis dot torso z, signs [-1,+1]."
+    },
+    "hand_forward_projections": {
+      "shape": [
+        "T",
+        2,
+        2
+      ],
+      "dtype": "float64",
+      "unit": "dimensionless",
+      "frame": "torso",
+      "meaning": "Left/right wrist body x axis dot torso x; side-signed wrist body y axis dot torso x, signs [-1,+1]."
+    },
+    "target_xy_world_m": {
+      "shape": [
+        2
+      ],
+      "dtype": "float64",
+      "unit": "m",
+      "frame": "world_xy",
+      "meaning": "Episode metadata target, static; not the full visitor path."
+    },
+    "target_xy_relative_body_m": {
+      "shape": [
+        "T",
+        2
+      ],
+      "dtype": "float64",
+      "unit": "m",
+      "frame": "pelvis_heading",
+      "meaning": "Visitor minus pelvis world XY, rotated by negative pelvis yaw; yaw-only frame."
+    },
+    "wave_window_mask": {
+      "shape": [
+        "T"
+      ],
+      "dtype": "bool",
+      "unit": "boolean",
+      "frame": "none",
+      "meaning": "Original capture wave evaluation window."
+    },
+    "shoulder_height_wave_mask": {
+      "shape": [
+        "T"
+      ],
+      "dtype": "bool",
+      "unit": "boolean",
+      "frame": "none",
+      "meaning": "Original shoulder-height wave evaluation mask."
+    },
+    "skill_command_id": {
+      "unit": "skill_id",
+      "frame": "none",
+      "meaning": "Per-frame canonical Skill Registry label; converted from source command labels.",
+      "shape": [
+        "T"
+      ],
+      "dtype": "unicode"
+    },
+    "visitor_walking": {
+      "shape": [
+        "T"
+      ],
+      "dtype": "bool",
+      "unit": "boolean",
+      "frame": "none",
+      "meaning": "Scene trajectory walking flag."
+    },
+    "visitor_xy_g1_heading_m": {
+      "shape": [
+        "T",
+        2
+      ],
+      "dtype": "float64",
+      "unit": "m",
+      "frame": "pelvis_heading",
+      "meaning": "Visitor relative XY in pelvis yaw-only frame."
+    },
+    "visitor_range_m": {
+      "shape": [
+        "T"
+      ],
+      "dtype": "float64",
+      "unit": "m",
+      "frame": "world_xy",
+      "meaning": "Planar visitor distance from pelvis."
+    },
+    "visitor_bearing_g1_rad": {
+      "shape": [
+        "T"
+      ],
+      "dtype": "float64",
+      "unit": "rad",
+      "frame": "pelvis_heading",
+      "meaning": "atan2(relative y, relative x)."
+    },
+    "visitor_yaw_g1_rad": {
+      "shape": [
+        "T"
+      ],
+      "dtype": "float64",
+      "unit": "rad",
+      "frame": "pelvis_heading",
+      "meaning": "Wrapped scene visitor yaw minus pelvis world yaw."
+    }
+  }
+}

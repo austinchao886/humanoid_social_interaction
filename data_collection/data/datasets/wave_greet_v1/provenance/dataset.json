@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "name": "wave_greet_v1",
+  "episodes": 300,
+  "datasets": [
+    "data/processed/wave_greet/wave_routes_v1",
+    "data/processed/wave_greet/wave_initial_v1"
+  ],
+  "splits": {
+    "train": 240,
+    "val": 30,
+    "test": 30
+  }
+}

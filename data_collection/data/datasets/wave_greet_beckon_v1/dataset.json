@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "dataset_id": "wave_greet_beckon_v1",
+  "collection_contracts": {
+    "data/processed/wave_greet/wave_fast16_v1": {
+      "id": "humanoid_motion_dataset",
+      "version": "1.0.0",
+      "sha256": "edfdfbcd1d6a4e820a6561929c3cbe129d9c0c69469bdd410a9ab2dc2c432efc"
+    },
+    "data/processed/beckon/beckon_bilateral_v1": {
+      "id": "humanoid_motion_dataset",
+      "version": "1.0.0",
+      "sha256": "edfdfbcd1d6a4e820a6561929c3cbe129d9c0c69469bdd410a9ab2dc2c432efc"
+    },
+    "data/processed/multi_skill/wave_to_beckon_v1": {
+      "id": "humanoid_motion_dataset",
+      "version": "1.0.0",
+      "sha256": "edfdfbcd1d6a4e820a6561929c3cbe129d9c0c69469bdd410a9ab2dc2c432efc"
+    },
+    "data/processed/multi_skill/beckon_to_wave_v1": {
+      "id": "humanoid_motion_dataset",
+      "version": "1.0.0",
+      "sha256": "edfdfbcd1d6a4e820a6561929c3cbe129d9c0c69469bdd410a9ab2dc2c432efc"
+    }
+  },
+  "skill_registry": "1.0.0",
+  "source_manifest": {
+    "uri": "file:///home/adcs-public-robot/Documents/socialnav_humanoid_ws/data_collection/data/datasets/wave_greet_beckon_v1/manifest.jsonl",
+    "sha256": "dc01fdc38be063dc21d77dd2c03333bc4e6e1f9908a2d9a3d1b0495de9b87568"
+  },
+  "episode_count": 96,
+  "admission": {
+    "status": "split_checks_passed_model_requirements_pending",
+    "issues": []
+  }
+}

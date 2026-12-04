@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "name": "wave_greet_beckon_v1",
+  "episodes": 96,
+  "datasets": [
+    "data/processed/wave_greet/wave_fast16_v1",
+    "data/processed/beckon/beckon_bilateral_v1",
+    "data/processed/multi_skill/wave_to_beckon_v1",
+    "data/processed/multi_skill/beckon_to_wave_v1"
+  ],
+  "splits": {
+    "train": 72,
+    "val": 24
+  },
+  "references": {
+    "arms": "data/processed/multi_skill/references/arms-v1.npz"
+  }
+}

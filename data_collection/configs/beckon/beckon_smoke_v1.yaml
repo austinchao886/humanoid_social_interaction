@@ -1,0 +1,21 @@
+schema_version: 1
+name: beckon_smoke_v1
+skill_id: beckon
+action_name: Beckon the Visitor Closer
+sources:
+  turn_left: data/raw/kimodo/wave_greet/kcap26-turnonly-p45-s42-3c48f15201
+  turn_right: data/raw/kimodo/wave_greet/kcap26-turnonly-m45-s42-ca565abc35
+edit:
+  wave_cycles: 8
+  wrist_sweep_amplitude_m: 0.0
+  swing_lift_m: 0.015
+capture:
+  backend: crossing
+visitors:
+  seed: 42
+  routes: [continue]
+  splits:
+    train: [0]
+output: data/processed/beckon/beckon_smoke_v1
+source_collections:
+  beckon: data/processed/beckon/beckon_edited_bilateral_v1

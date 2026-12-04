@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "dataset_id": "wave_greet_beckon_recovery_v2",
+  "collection_contracts": {
+    "data/processed/multi_skill/wave_greet_beckon_recovery_v2": {
+      "id": "humanoid_motion_dataset",
+      "version": "1.0.0",
+      "sha256": "edfdfbcd1d6a4e820a6561929c3cbe129d9c0c69469bdd410a9ab2dc2c432efc"
+    }
+  },
+  "skill_registry": "1.0.0",
+  "source_manifest": {
+    "uri": "file:///home/adcs-public-robot/Documents/socialnav_humanoid_ws/data_collection/data/datasets/wave_greet_beckon_recovery_v2/manifest.jsonl",
+    "sha256": "836988bb0b7c2e7e3f0ca0dd072c1e9ffee28c07c05f8d6b82a693e40e1e626f"
+  },
+  "episode_count": 186,
+  "admission": {
+    "status": "split_checks_passed_model_requirements_pending",
+    "issues": []
+  }
+}

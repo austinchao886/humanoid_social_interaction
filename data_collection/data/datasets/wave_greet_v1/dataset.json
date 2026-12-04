@@ -1,0 +1,267 @@
+{
+  "schema_version": 1,
+  "dataset_id": "wave_greet_v1",
+  "collection_contracts": {
+    "data/processed/wave_greet/wave_routes_v1": {
+      "id": "humanoid_motion_dataset",
+      "version": "1.0.0",
+      "sha256": "edfdfbcd1d6a4e820a6561929c3cbe129d9c0c69469bdd410a9ab2dc2c432efc"
+    },
+    "data/processed/wave_greet/wave_initial_v1": {
+      "id": "humanoid_motion_dataset",
+      "version": "1.0.0",
+      "sha256": "edfdfbcd1d6a4e820a6561929c3cbe129d9c0c69469bdd410a9ab2dc2c432efc"
+    }
+  },
+  "skill_registry": "1.0.0",
+  "source_manifest": {
+    "uri": "file:///home/adcs-public-robot/Documents/socialnav_humanoid_ws/data_collection/data/datasets/wave_greet_v1/manifest.jsonl",
+    "sha256": "de456d5c6af008b77fc270433efc52e83ac022717abdf02749dea8a75212a9d4"
+  },
+  "episode_count": 300,
+  "admission": {
+    "status": "blocked",
+    "issues": [
+      {
+        "episode_id": "00-left_center_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "00-left_to_right",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "00-right_to_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "01-left_center_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "01-left_to_right",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "01-right_to_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "02-left_center_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "02-left_to_right",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "02-right_to_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "03-left_center_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "03-left_to_right",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "03-right_to_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "04-left_center_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "04-left_to_right",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "04-right_to_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "05-left_center_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "05-left_to_right",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "05-right_to_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "06-left_center_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "06-left_to_right",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "06-right_to_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "07-left_center_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "07-left_to_right",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "07-right_to_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "08-left_center_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "08-left_to_right",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "08-right_to_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "09-left_center_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "09-left_to_right",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "09-right_to_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "10-left_center_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "10-left_to_right",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "10-right_to_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "11-left_center_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "11-left_to_right",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "11-right_to_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "12-left_center_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "12-left_to_right",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "12-right_to_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "13-left_center_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "13-left_to_right",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "13-right_to_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "14-left_center_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "14-left_to_right",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "14-right_to_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "15-left_center_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "15-left_to_right",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "15-right_to_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "16-left_center_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "16-left_to_right",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "16-right_to_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "17-left_center_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "17-left_to_right",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "17-right_to_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "18-left_center_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "18-left_to_right",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "18-right_to_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "19-left_center_left",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "19-left_to_right",
+        "reason": "unresolved_group"
+      },
+      {
+        "episode_id": "19-right_to_left",
+        "reason": "unresolved_group"
+      }
+    ]
+  }
+}

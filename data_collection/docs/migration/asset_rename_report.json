@@ -1,0 +1,24 @@
+{
+  "created_at": "2026-12-04T06:27:20.981544+00:00",
+  "renamed_paths": {
+    "data/processed/beckon/references/source-0079189df6": "data/processed/beckon/beckon_edited_bilateral_v1",
+    "data/processed/multi_skill/references/intent-arms-v1.npz": "data/processed/multi_skill/wave_beckon_arm_library_v1/arm_cycles.npz",
+    "data/processed/multi_skill/references/arms-v1.npz": "data/processed/multi_skill/wave_beckon_arm_library_v1/arm_cycles.npz"
+  },
+  "configs_updated": [
+    "configs/multi_skill/wave_to_beckon_v1.yaml",
+    "configs/multi_skill/wave_to_beckon_smoke_v1.yaml",
+    "configs/beckon/beckon_smoke_v1.yaml",
+    "configs/beckon/beckon_follow_v1.yaml"
+  ],
+  "episodes_unchanged": 2295,
+  "collections_not_overwritten": [
+    "beckon_bilateral_v1"
+  ],
+  "new_assets": [
+    "data/processed/beckon/beckon_edited_bilateral_v1",
+    "data/processed/multi_skill/wave_beckon_arm_library_v1"
+  ],
+  "deduplicated_payloads": 1,
+  "note": "Historical migration reports and episode provenance retain original paths; active configs/catalog use new paths."
+}

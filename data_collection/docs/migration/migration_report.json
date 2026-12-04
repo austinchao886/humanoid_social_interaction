@@ -1,0 +1,153 @@
+{
+  "source": "/home/adcs-public-robot/Documents/socialnav_humanoid_ws/data_collection",
+  "target": "/home/adcs-public-robot/Documents/humanoid_motion_ws/data_collection",
+  "started_at": "2026-12-04T05:53:41.049150+00:00",
+  "raw_files": 640,
+  "collections": [
+    {
+      "collection": "data/processed/beckon/beckon_bilateral_v1",
+      "status": "converted",
+      "episodes": 30,
+      "storage_valid": true,
+      "unresolved_group_count": 0,
+      "training_admission": "requires_dataset_requirements_and_split_validation"
+    },
+    {
+      "collection": "data/processed/beckon/beckon_smoke_v1",
+      "status": "converted",
+      "episodes": 1,
+      "storage_valid": true,
+      "unresolved_group_count": 0,
+      "training_admission": "requires_dataset_requirements_and_split_validation"
+    },
+    {
+      "collection": "data/processed/multi_skill/beckon_to_wave_v1",
+      "status": "converted",
+      "episodes": 18,
+      "storage_valid": true,
+      "unresolved_group_count": 0,
+      "training_admission": "requires_dataset_requirements_and_split_validation"
+    },
+    {
+      "collection": "data/processed/multi_skill/turn_steps_teacher_v1",
+      "status": "converted",
+      "episodes": 94,
+      "storage_valid": true,
+      "unresolved_group_count": 0,
+      "training_admission": "requires_dataset_requirements_and_split_validation"
+    },
+    {
+      "collection": "data/processed/multi_skill/wave_beckon_handoff_smoke_v1",
+      "status": "converted",
+      "episodes": 1,
+      "storage_valid": true,
+      "unresolved_group_count": 0,
+      "training_admission": "requires_dataset_requirements_and_split_validation"
+    },
+    {
+      "collection": "data/processed/multi_skill/wave_greet_beckon_recovery_v2",
+      "status": "converted",
+      "episodes": 186,
+      "storage_valid": true,
+      "unresolved_group_count": 0,
+      "training_admission": "requires_dataset_requirements_and_split_validation"
+    },
+    {
+      "collection": "data/processed/multi_skill/wave_to_beckon_v1",
+      "status": "converted",
+      "episodes": 18,
+      "storage_valid": true,
+      "unresolved_group_count": 0,
+      "training_admission": "requires_dataset_requirements_and_split_validation"
+    },
+    {
+      "collection": "data/processed/wave_greet/wave_fast12_v1",
+      "status": "converted",
+      "episodes": 30,
+      "storage_valid": true,
+      "unresolved_group_count": 0,
+      "training_admission": "requires_dataset_requirements_and_split_validation"
+    },
+    {
+      "collection": "data/processed/wave_greet/wave_fast16_v1",
+      "status": "converted",
+      "episodes": 30,
+      "storage_valid": true,
+      "unresolved_group_count": 0,
+      "training_admission": "requires_dataset_requirements_and_split_validation"
+    },
+    {
+      "collection": "data/processed/wave_greet/wave_initial_v1",
+      "status": "converted",
+      "episodes": 60,
+      "storage_valid": true,
+      "unresolved_group_count": 60,
+      "training_admission": "blocked_unresolved_groups"
+    },
+    {
+      "collection": "data/processed/wave_greet/wave_lift_v1",
+      "status": "converted",
+      "episodes": 25,
+      "storage_valid": true,
+      "unresolved_group_count": 0,
+      "training_admission": "requires_dataset_requirements_and_split_validation"
+    },
+    {
+      "collection": "data/processed/wave_greet/wave_routes_v1",
+      "status": "converted",
+      "episodes": 240,
+      "storage_valid": true,
+      "unresolved_group_count": 0,
+      "training_admission": "requires_dataset_requirements_and_split_validation"
+    },
+    {
+      "collection": "data/processed/wave_greet/wave_smoke_v1",
+      "status": "previously_migrated",
+      "episodes": 2,
+      "storage_valid": true,
+      "unresolved_group_count": 0,
+      "training_admission": "requires_dataset_requirements_and_split_validation"
+    },
+    {
+      "collection": "data/processed/wave_greet/wave_wide_v1",
+      "status": "converted",
+      "episodes": 30,
+      "storage_valid": true,
+      "unresolved_group_count": 0,
+      "training_admission": "requires_dataset_requirements_and_split_validation"
+    }
+  ],
+  "resources": [
+    {
+      "path": "data/processed/beckon/references",
+      "status": "original_reference_asset_not_episode_contract"
+    },
+    {
+      "path": "data/processed/multi_skill/references",
+      "status": "original_reference_asset_not_episode_contract"
+    }
+  ],
+  "datasets": [
+    {
+      "dataset_id": "wave_greet_beckon_recovery_v2",
+      "episodes": 186,
+      "admission": "split_checks_passed_model_requirements_pending",
+      "issues": 0
+    },
+    {
+      "dataset_id": "wave_greet_beckon_v1",
+      "episodes": 96,
+      "admission": "split_checks_passed_model_requirements_pending",
+      "issues": 0
+    },
+    {
+      "dataset_id": "wave_greet_v1",
+      "episodes": 300,
+      "admission": "blocked",
+      "issues": 60
+    }
+  ],
+  "source_files_unchanged": true,
+  "source_inventory_files": 4038,
+  "completed_at": "2026-12-04T05:55:48.612815+00:00"
+}

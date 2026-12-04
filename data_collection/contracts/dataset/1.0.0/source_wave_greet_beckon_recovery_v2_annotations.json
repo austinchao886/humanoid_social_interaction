@@ -1,0 +1,200 @@
+{
+  "id": "wave_greet_beckon_recovery_v2_annotations",
+  "version": "1.0.0",
+  "time_basis": "Array row i corresponds to core decision/capture frame i; original timestamps retained when included.",
+  "semantic_notes": "Core measured_* is observed pre-step physical state at decision t. Core reference joints are first 29 columns of sonic_reference at the same decision t. Post-step executed_* is preserved separately in annotations with original physics_time_s. sonic_reference/raw_model_reference columns 29:32 are pelvis roll,pitch,yaw, not root XYZ. No post-step state relabeled as pre-step. Visitor velocity is finite-difference estimate from exporter, first row zero by its original convention.",
+  "arrays": {
+    "time_s": {
+      "unit": "see meaning",
+      "frame": "see meaning",
+      "meaning": "Original source field time_s retained without reinterpretation; source exporter and time-role documented in profile.",
+      "shape": [
+        "T"
+      ],
+      "dtype": "float64",
+      "sample_stage": "decision frame index/time"
+    },
+    "physics_time_s": {
+      "unit": "see meaning",
+      "frame": "see meaning",
+      "meaning": "Original source field physics_time_s retained without reinterpretation; source exporter and time-role documented in profile.",
+      "shape": [
+        "T"
+      ],
+      "dtype": "float64",
+      "sample_stage": "post-step"
+    },
+    "joint_names": {
+      "unit": "see meaning",
+      "frame": "see meaning",
+      "meaning": "Original source field joint_names retained without reinterpretation; source exporter and time-role documented in profile.",
+      "shape": [
+        29
+      ],
+      "dtype": "unicode",
+      "sample_stage": "decision frame index/time"
+    },
+    "observed_joint_pos_rad": {
+      "unit": "see meaning",
+      "frame": "see meaning",
+      "meaning": "Original source field observed_joint_pos_rad retained without reinterpretation; source exporter and time-role documented in profile.",
+      "shape": [
+        "T",
+        29
+      ],
+      "dtype": "float64",
+      "sample_stage": "pre-step"
+    },
+    "observed_joint_vel_rad_s": {
+      "unit": "see meaning",
+      "frame": "see meaning",
+      "meaning": "Original source field observed_joint_vel_rad_s retained without reinterpretation; source exporter and time-role documented in profile.",
+      "shape": [
+        "T",
+        29
+      ],
+      "dtype": "float64",
+      "sample_stage": "pre-step"
+    },
+    "observed_root_pose_wxyz_m": {
+      "unit": "see meaning",
+      "frame": "see meaning",
+      "meaning": "Original source field observed_root_pose_wxyz_m retained without reinterpretation; source exporter and time-role documented in profile.",
+      "shape": [
+        "T",
+        7
+      ],
+      "dtype": "float64",
+      "sample_stage": "pre-step"
+    },
+    "observed_root_velocity": {
+      "unit": "see meaning",
+      "frame": "see meaning",
+      "meaning": "Original source field observed_root_velocity retained without reinterpretation; source exporter and time-role documented in profile.",
+      "shape": [
+        "T",
+        6
+      ],
+      "dtype": "float64",
+      "sample_stage": "pre-step"
+    },
+    "visitor_position_m": {
+      "unit": "see meaning",
+      "frame": "see meaning",
+      "meaning": "Original source field visitor_position_m retained without reinterpretation; source exporter and time-role documented in profile.",
+      "shape": [
+        "T",
+        2
+      ],
+      "dtype": "float64",
+      "sample_stage": "pre-step"
+    },
+    "visitor_yaw_rad": {
+      "unit": "see meaning",
+      "frame": "see meaning",
+      "meaning": "Original source field visitor_yaw_rad retained without reinterpretation; source exporter and time-role documented in profile.",
+      "shape": [
+        "T"
+      ],
+      "dtype": "float64",
+      "sample_stage": "pre-step"
+    },
+    "observed_visitor_velocity_m_s": {
+      "unit": "see meaning",
+      "frame": "see meaning",
+      "meaning": "Original source field observed_visitor_velocity_m_s retained without reinterpretation; source exporter and time-role documented in profile.",
+      "shape": [
+        "T",
+        2
+      ],
+      "dtype": "float64",
+      "sample_stage": "pre-step"
+    },
+    "visitor_id": {
+      "unit": "see meaning",
+      "frame": "see meaning",
+      "meaning": "Original source field visitor_id retained without reinterpretation; source exporter and time-role documented in profile.",
+      "shape": [
+        "T"
+      ],
+      "dtype": "unicode",
+      "sample_stage": "pre-step"
+    },
+    "executed_joint_pos_rad": {
+      "unit": "see meaning",
+      "frame": "see meaning",
+      "meaning": "Original source field executed_joint_pos_rad retained without reinterpretation; source exporter and time-role documented in profile.",
+      "shape": [
+        "T",
+        29
+      ],
+      "dtype": "float64",
+      "sample_stage": "post-step"
+    },
+    "executed_root_pose_wxyz_m": {
+      "unit": "see meaning",
+      "frame": "see meaning",
+      "meaning": "Original source field executed_root_pose_wxyz_m retained without reinterpretation; source exporter and time-role documented in profile.",
+      "shape": [
+        "T",
+        7
+      ],
+      "dtype": "float64",
+      "sample_stage": "post-step"
+    },
+    "sonic_reference": {
+      "unit": "see meaning",
+      "frame": "see meaning",
+      "meaning": "Original source field sonic_reference retained without reinterpretation; source exporter and time-role documented in profile.",
+      "shape": [
+        "T",
+        32
+      ],
+      "dtype": "float64",
+      "sample_stage": "reference applied during step"
+    },
+    "raw_model_reference": {
+      "unit": "see meaning",
+      "frame": "see meaning",
+      "meaning": "Original source field raw_model_reference retained without reinterpretation; source exporter and time-role documented in profile.",
+      "shape": [
+        "T",
+        32
+      ],
+      "dtype": "float64",
+      "sample_stage": "reference applied during step"
+    },
+    "foot_contact": {
+      "unit": "see meaning",
+      "frame": "see meaning",
+      "meaning": "Original source field foot_contact retained without reinterpretation; source exporter and time-role documented in profile.",
+      "shape": [
+        "T",
+        2
+      ],
+      "dtype": "bool",
+      "sample_stage": "post-step"
+    },
+    "foot_sole_height_m": {
+      "unit": "see meaning",
+      "frame": "see meaning",
+      "meaning": "Original source field foot_sole_height_m retained without reinterpretation; source exporter and time-role documented in profile.",
+      "shape": [
+        "T",
+        2
+      ],
+      "dtype": "float64",
+      "sample_stage": "post-step"
+    },
+    "right_arm_reference_gain": {
+      "unit": "see meaning",
+      "frame": "see meaning",
+      "meaning": "Original source field right_arm_reference_gain retained without reinterpretation; source exporter and time-role documented in profile.",
+      "shape": [
+        "T"
+      ],
+      "dtype": "float64",
+      "sample_stage": "decision frame index/time"
+    }
+  }
+}
