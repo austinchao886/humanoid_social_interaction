@@ -1,0 +1,14 @@
+dependency_root: third_party/GR00T-WholeBodyControl/gear_sonic_deploy
+executable: target/release/g1_deploy_onnx_ref
+encoder: policy/release/model_encoder.onnx
+decoder: policy/release/model_decoder.onnx
+observation_config: policy/release/observation_config.yaml
+
+# SONIC loads the official clips and pauses the selected clip at frame zero.
+bootstrap_motion_root: third_party/GR00T-WholeBodyControl/gear_sonic_deploy/reference/example
+
+reference_stream:
+  host: 127.0.0.1
+  port: 5556
+
+csv_logs: true
