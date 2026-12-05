@@ -1,8 +1,11 @@
 """Regression tests for independent pose axes and expiring operator key input."""
+from array import array
+import json
 import math
 from pathlib import Path
 import tempfile
 import time
+from types import SimpleNamespace
 import unittest
 
 from evaluation.scripts.manual import ManualControls, write_json
@@ -37,3 +40,21 @@ class VisitorControlTests(unittest.TestCase):
         _, position, angle = self.controls.inputs(.1)
         self.assertEqual(position, (2, 0))
         self.assertAlmostEqual(angle, math.pi)
+
+    def test_web_updates_use_the_measured_snapshot(self):
+        self.write_control(revision=1, pose=[1.5, 0.4, 0], keys=[], until=0)
+        self.controls.inputs(.02)
+        measured = SimpleNamespace(
+            root_pose=[2, 3, 0.8, 1, 0, 0, 0],
+            visitor=SimpleNamespace(x_m=1.5, y_m=0.4, yaw_rad=math.pi),
+            torso_yaw=math.pi / 2,
+            qpos=array("d", [2, 3, 0.8]),
+            wrists={"right": array("d", [1, 2, 3])},
+        )
+        self.controls.update(5, .1, measured, SimpleNamespace(active_skill="beckon"))
+
+        live = json.loads((self.folder / "live.json").read_text())
+        self.assertEqual(live["visitor"], [1.5, 0.4, 180])
+        self.assertEqual(live["robot"], [2, 3, 90])
+        self.assertEqual(live["qpos"], measured.qpos.tolist())
+        self.assertEqual(live["last_wrist_m"], [1, 2, 3])

@@ -54,15 +54,15 @@ class ManualControls:
             self.yaw += math.radians(90) * dt * (int("q" in keys) - int("e" in keys))
         return command["skill"], (self.x, self.y), self.yaw
 
-    def update(self, tick, seconds, physics, policy):
+    def update(self, tick, seconds, measured, policy):
         executing = policy.active_skill
         if not self.schedule or self.schedule[-1]["skill"] != executing:
             self.schedule.append(dict(time_s=seconds, skill=executing))
         if tick % 5:
             return
-        actor = physics.visitor.read_pose()
+        actor = measured.visitor
         state = dict(time_s=seconds, skill=executing, requested=self.command["skill"],
                      visitor=[actor.x_m, actor.y_m, math.degrees(actor.yaw_rad)],
-                     robot=[*physics.data.qpos[:2], math.degrees(math.atan2(physics.torso.xmat[3], physics.torso.xmat[0]))],
-                     qpos=physics.data.qpos.tolist(), last_wrist_m=physics.data.body("right_wrist_yaw_link").xpos.tolist())
+                     robot=[*measured.root_pose[:2], math.degrees(measured.torso_yaw)],
+                     qpos=measured.qpos.tolist(), last_wrist_m=measured.wrists["right"].tolist())
         write_json(self.folder / "live.json", state)
