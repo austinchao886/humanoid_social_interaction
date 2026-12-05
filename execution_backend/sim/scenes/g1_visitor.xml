@@ -1,0 +1,17 @@
+<mujoco model="G1 with a visitor">
+  <include file="../../../third_party/GR00T-WholeBodyControl/gear_sonic/data/robot_model/model_data/g1/scene_43dof.xml"/>
+
+  <!-- MuJoCo resolves the included G1 mesh directory relative to this scene. -->
+  <compiler meshdir="../../../third_party/GR00T-WholeBodyControl/gear_sonic/data/robot_model/model_data/g1/meshes"/>
+
+  <worldbody>
+    <body name="evaluation_visitor" mocap="true" pos="1.7 0.85 0">
+      <!-- Match the contact capsule in the previous evaluation scene. -->
+      <geom name="evaluation_visitor_proxy" type="capsule" pos="0 0 0.79"
+            size="0.22 0.54" rgba="0.20 0.55 0.72 1"/>
+      <!-- This marker points along the visitor's local +X (forward) axis. -->
+      <site name="visitor_facing" type="capsule" fromto="0.15 0 1.28 0.32 0 1.28"
+            size="0.035" rgba="1 0.75 0.2 1"/>
+    </body>
+  </worldbody>
+</mujoco>

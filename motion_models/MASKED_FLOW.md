@@ -39,7 +39,10 @@ Scenario names are `combined`, `front`, `turn_in_place`, `wave_left`, `wave_righ
 Generate the continuous and comparison videos by passing the two printed run paths and a new destination.
 
 ```bash
-bash motion_models/run_files/render_masked.sh "$candidate_run" "$legacy_run" motion_models/outputs/my_videos
+bash evaluation/run_files/render.sh "$candidate_run" evaluation/outputs/continuous.mp4
+bash evaluation/run_files/render.sh "$legacy_run" evaluation/outputs/comparison.mp4 --compare "$candidate_run"
 ```
+
+The checkpoint bundle's `REPRODUCE.md` records the commands at training time. Use the Evaluation commands above to render those recordings with the current workspace.
 
 The simulation clock in the videos starts after SONIC's standing initialization and the shared 175-tick warmup. The first gesture uses the recorded startup envelope, which begins opening at 3.42 s and reaches full scale at 4.60 s. Subsequent Brain commands use the 0.92 s blend. Measured onset is reported separately in the results. Simulator state and visitor position are read fresh each tick, and scoring and rendering use the post-step physical G1 trajectory.
