@@ -11,16 +11,15 @@ from pathlib import Path
 import numpy as np
 import torch
 import yaml
-import zmq
 
 from execution_backend.sim.scripts.simulator import create_simulator
 from execution_backend.sim.scripts.g1_simulation import G1Simulation
 from evaluation.scripts.scenarios import CONFIG, load_settings
 from evaluation.scripts.manual import ManualControls, StartupCancelled, write_json
-from evaluation.scripts.sonic_session import native_tracker, start_stream
 from motion_models.scripts.masked_inference import MaskedReferencePolicy
 from robot_control.sonic.scripts.config import load_configuration
-from robot_control.sonic.scripts.reference_stream import CONTROL_HZ, send_reference
+from robot_control.sonic.scripts.reference_stream import CONTROL_HZ
+from robot_control.sonic.scripts.sim_session import open_sim_session
 
 ROOT = Path(__file__).resolve().parents[2]
 SIM_CONFIG = ROOT / "execution_backend/sim/config/config.yaml"
@@ -43,7 +42,7 @@ def record(rows, seconds, skill, state):
         rows[side + "_wrist_height_above_shoulder_m"].append(wrist[2] - state.shoulders[side][2])
 
 
-def run_policy(physics, policy, settings, stream, child, out, manual=None):
+def run_policy(physics, policy, settings, tracker, out, manual=None):
     schedule = settings["skills"]
     xy = settings["visitor"]["position_xy_m"]
     times, headings = np.array(settings["visitor"]["yaw_keyframes_deg"]).T
@@ -56,8 +55,7 @@ def run_policy(physics, policy, settings, stream, child, out, manual=None):
             if not rows["time_s"]:
                 raise StartupCancelled()
             break
-        if child.poll() is not None:
-            raise RuntimeError("SONIC exited during the trial")
+        tracker.check_running()
         if tick < 0:
             state = physics.read_state()
             reference = policy.warmup(tick + 175, state.root_pose, state.joints)
@@ -81,7 +79,7 @@ def run_policy(physics, policy, settings, stream, child, out, manual=None):
             )
         window = reference.trajectory_window(physics.names)
         if window is not None:
-            send_reference(stream, **window)
+            tracker.send_reference(window)
             starts.append(reference.start_frame)
         physics.advance_control_tick()
         if tick >= 0:
@@ -124,24 +122,24 @@ def run(out, settings_path):
         torch.manual_seed(26)
         torch.set_num_threads(1)
         policy = MaskedReferencePolicy(checkpoint, physics.names, physics.limits, settings["skills"][0]["skill"])
-        endpoint = config["sonic"]["reference_stream"]
-        stream = zmq.Context.instance().socket(zmq.PUB)
-        stack.callback(stream.close, 0)
-        stream.bind(f"tcp://{endpoint['host']}:{endpoint['port']}")
-        child = stack.enter_context(native_tracker(config, out, stream))
-        log = stack.enter_context((out / "sonic.log").open(errors="replace"))
+        tracker = stack.enter_context(open_sim_session(config, out))
         if manual:
             physics.startup_check = manual.check_startup
             write_json(out / "phase.json", {"phase": "initializing"})
-        start_stream(child, log, stream, physics)
+        def advance_held():
+            physics.step(hold=True)
+
+        tracker.wait_initialized(advance_held)
+        tracker.enter_control(advance_held)
+        physics.advance_for(3.5, hold=True)
+        physics.wait_for_standing()
+        tracker.enable_streaming(physics.step)
         physics.startup_check = None
         if manual:
             write_json(out / "phase.json", {"phase": "warmup"})
-        summary = run_policy(physics, policy, settings, stream, child, out, manual)
+        summary = run_policy(physics, policy, settings, tracker, out, manual)
         if manual:
             write_json(out / "phase.json", {"phase": "saving"})
-    if "motion name: streamed" not in (out / "sonic.log").read_text(errors="replace"):
-        raise RuntimeError("SONIC did not confirm streamed motion")
     summary.update(settings=settings, checkpoint_sha256=hashlib.sha256(checkpoint.read_bytes()).hexdigest())
     (out / "trial.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(summary, flush=True)
