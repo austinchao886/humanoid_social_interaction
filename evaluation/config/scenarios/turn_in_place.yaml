@@ -1,0 +1,9 @@
+duration_s: 36
+skills:
+  - {time_s: 0, skill: wave_greet}
+  - {time_s: 12, skill: beckon}
+  - {time_s: 24, skill: wave_greet}
+visitor:
+  position_xy_m: [2.0, 0.0]
+  # At world +X, 180 degrees faces G1, 0 faces away.
+  yaw_keyframes_deg: [[0, 180], [6, 180], [8, 0], [18, 0], [20, 180]]

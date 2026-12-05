@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 import numpy as np
 from scipy.interpolate import PchipInterpolator
+from scipy.spatial.transform import Rotation
 import torch
 
 from motion_models.scripts.flow_network import IntentArm, whole_body_policy
@@ -17,6 +18,21 @@ class Reference:
     start_frame: int
     future_pose: np.ndarray | None
     future_velocity: np.ndarray | None
+
+    def trajectory_window(self, joint_names):
+        """Return a timed, named joint trajectory when this tick produces a plan."""
+        if self.future_pose is None:
+            return None
+
+        world_rpy = self.future_pose[:, 29:32]
+        xyzw = Rotation.from_euler("xyz", world_rpy).as_quat()
+        return {
+            "joint_names": joint_names,
+            "joint_pos_rad": self.future_pose[:, :29],
+            "joint_vel_rad_s": self.future_velocity,
+            "root_quat_wxyz": xyzw[:, [3, 0, 1, 2]],
+            "first_frame": self.start_frame,
+        }
 
 
 class MaskedReferencePolicy:
@@ -48,6 +64,11 @@ class MaskedReferencePolicy:
         self.plan_start = 0
         self.last_pose = None
         self.start_pose = None
+
+    @property
+    def active_skill(self):
+        label = self.timeline[-1]["intent"]
+        return next(skill for skill, value in LABELS.items() if value == label)
 
     def set_skill(self, skill, seconds):
         label = LABELS[skill]
@@ -120,7 +141,7 @@ class MaskedReferencePolicy:
         if self.frame == 0:
             self.timeline = [{"time_s": 0., "intent": LABELS[skill]}]
         accepted = self.set_skill(skill, seconds)
-        active = skill if accepted else next(k for k, v in LABELS.items() if v == self.timeline[-1]["intent"])
+        active = skill if accepted else self.active_skill
         root = np.asarray(root_pose)
         visitor = np.asarray(visitor_xy)
         frame = masked_frames(np.asarray(joints), np.asarray(joint_velocities), root, np.asarray(root_velocity),

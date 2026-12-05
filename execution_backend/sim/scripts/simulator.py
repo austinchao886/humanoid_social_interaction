@@ -17,7 +17,8 @@ SONIC_TOPICS = {
 }
 
 
-def run_simulator(config_path=None, *, gui=False):
+def create_simulator(config_path=None, *, gui=False):
+    """Build the configured SONIC simulator so a caller can own the physics loop."""
     from execution_backend.sim.scripts.connection import configure_sim_dds, load_sim_settings
 
     if gui and not os.environ.get("DISPLAY"):
@@ -55,6 +56,11 @@ def run_simulator(config_path=None, *, gui=False):
         f"G1 simulation running on DDS domain {dds['domain']} ({dds['interface']}).",
         flush=True,
     )
+    return simulator
+
+
+def run_simulator(config_path=None, *, gui=False):
+    simulator = create_simulator(config_path, gui=gui)
     simulator.start()
     if gui:
         # MuJoCo 3.3 launches its passive viewer on a daemon thread. close()

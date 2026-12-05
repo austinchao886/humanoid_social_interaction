@@ -49,3 +49,39 @@ bridge. The stock bridge publishes `rt/lowstate` and `rt/secondary_imu` and list
 on `rt/lowcmd`. The backend config sets the DDS domain and loopback interface.
 The standalone state test runs without the controller. For an initialization-only
 LowCmd test, start [Robot Control](../../robot_control/README.md) in a second terminal.
+
+## Simulated visitor
+
+Select the visitor scene in `execution_backend/sim/config/config.yaml` when a
+trial needs a visitor on the flat G1 floor:
+
+```yaml
+scene: execution_backend/sim/scenes/g1_visitor.xml
+```
+
+The visitor body has the same contact capsule as the previous evaluation scene.
+The gold marker shows its forward direction. The backend uses world coordinates
+(+X forward, +Y left), metres for position, and radians for yaw. Zero yaw faces
++X. An in-place turn changes the yaw while keeping the current x and y.
+
+A runner in the simulation process can use the following API from the physics
+thread between steps. `read_pose()` reads the visitor body's world transform.
+The standalone simulator command above opens the same scene when selected.
+
+```python
+import math
+
+from execution_backend.sim.scripts.simulator import create_simulator
+from execution_backend.sim.scripts.visitor import SimVisitor
+
+simulator = create_simulator(gui=False)
+try:
+    physics = simulator.sim_env
+    visitor = SimVisitor(physics.mj_model, physics.mj_data)
+    before = visitor.read_pose()
+    visitor.set_pose(x_m=before.x_m, y_m=before.y_m, yaw_rad=before.yaw_rad + math.pi)
+    physics.sim_step()
+    after = visitor.read_pose()
+finally:
+    simulator.close()
+```

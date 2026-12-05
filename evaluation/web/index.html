@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>G1 · Interactive evaluation</title>
+  <link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
+</head>
+<body>
+<header class="header">
+  <a class="brand" href="/"><span class="brand-mark">G1</span><span>Motion<span class="brand-detail">Interactive evaluation</span></span></a>
+  <div class="session-meta"><span class="status-dot" id="dot"></span><span id="phase" role="status">連線中</span><span class="divider"></span><span class="mono" id="clock">0.00 s</span></div>
+</header>
+<main>
+  <div class="page-title"><h1>互動式動作評估</h1><span class="environment">MuJoCo · SONIC</span></div>
+  <section class="toolbar" aria-label="試跑設定">
+    <label class="checkpoint-input">Checkpoint<select id="checkpoint"></select></label>
+    <button class="primary" id="start" disabled>開始試跑</button>
+    <label class="history-label">試跑紀錄<select id="history"><option value="">目前試跑</option></select></label>
+    <button class="stop" id="stop" disabled>結束並儲存</button>
+  </section>
+  <p class="notice" id="notice" role="alert" hidden></p>
+  <div class="layout">
+    <section class="scene-panel card">
+      <div class="section-head"><h2>即時場景</h2><div class="segmented small"><button id="liveTab" class="selected">3D 視角</button><button id="mapTab">俯視地圖</button></div></div>
+      <div class="scene">
+        <img id="frame" alt="由 MuJoCo 當前實測姿態繪製的 G1 與訪客" hidden>
+        <canvas id="map" width="960" height="540" aria-label="G1 與訪客位置及朝向" hidden></canvas>
+        <div id="emptyScene"><span class="empty-mark">G1</span><p id="emptyTitle">選擇 checkpoint 開始試跑</p></div>
+      </div>
+      <div class="metrics"><div><span>訪客 X、Y</span><strong id="xy">—</strong></div><div><span>訪客朝向</span><strong id="yaw">—</strong></div><div><span>模型採用的 Skill</span><strong id="activeSkill">—</strong><small id="pendingSkill"></small></div></div>
+    </section>
+    <aside class="controls card">
+      <div class="section-head"><h2>手動 Skill</h2></div>
+      <div class="intent-buttons" id="intents">
+        <button data-skill="wave_greet" disabled><span><strong>揮手</strong><small>wave_greet</small></span><kbd>1</kbd></button>
+        <button data-skill="beckon" disabled><span><strong>雙手招手</strong><small>beckon</small></span><kbd>2</kbd></button>
+      </div>
+      <div class="visitor-control"><h2>控制訪客</h2><p>W／S 前後、A／D 左右，Q／E 向左或向右轉。</p>
+        <div class="direction-pad">
+          <button data-key="q" disabled>Q ↶</button><button data-key="w" disabled>W ↑</button><button data-key="e" disabled>E ↷</button>
+          <button data-key="a" disabled>A ←</button><button data-key="s" disabled>S ↓</button><button data-key="d" disabled>D →</button>
+        </div>
+        <form id="pose"><fieldset><legend>設定世界座標</legend>
+          <div class="pose-fields"><label>X (m)<input name="x" type="number" step="any" value="2" required></label>
+          <label>Y (m)<input name="y" type="number" step="any" value="0" required></label>
+          <label>朝向 (°)<input name="yaw" type="number" step="any" value="180" required></label></div>
+          <button class="apply-pose" id="apply" disabled>套用位置與朝向</button>
+        </fieldset></form>
+      </div>
+    </aside>
+  </div>
+  <section class="card events" id="results" hidden><div class="section-head"><h2>本次實測</h2><div class="downloads" id="downloads"></div></div></section>
+</main>
+</body></html>

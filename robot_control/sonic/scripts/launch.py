@@ -47,7 +47,7 @@ def build_controller_environment(configuration):
     return environment
 
 
-def build_controller_command(configuration, logs_directory):
+def build_controller_command(configuration, logs_directory, *, simulation_planner=None):
     """Build native SONIC arguments; do not select an example motion implicitly."""
     settings = configuration["sonic"]
     paths = configuration["paths"]
@@ -67,7 +67,7 @@ def build_controller_command(configuration, logs_directory):
         "--encoder-file",
         container_path(configuration, paths["encoder"]),
         "--input-type",
-        "zmq",
+        "zmq_manager" if simulation_planner else "zmq",
         "--output-type",
         "zmq",
         "--zmq-host",
@@ -76,6 +76,8 @@ def build_controller_command(configuration, logs_directory):
         str(settings["reference_stream"]["port"]),
         "--disable-crc-check",
     ]
+    if simulation_planner:
+        command.extend(["--planner-file", str(simulation_planner)])
     if settings["csv_logs"]:
         command.extend(["--enable-csv-logs", "--logs-dir", logs_directory])
     return command

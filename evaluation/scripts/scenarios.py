@@ -1,0 +1,95 @@
+"""Select a scripted evaluation scenario and save the exact inputs for one trial."""
+import argparse
+from datetime import datetime, timezone
+import math
+from pathlib import Path
+
+import yaml
+
+from execution_backend.scripts.config import read_yaml_config
+
+
+ROOT = Path(__file__).resolve().parents[2]
+CONFIG = ROOT / "evaluation/config/config.yaml"
+SCENARIOS = CONFIG.parent / "scenarios"
+
+
+def scenario_names():
+    return sorted(path.stem for path in SCENARIOS.glob("*.yaml"))
+
+
+def load_settings(path=CONFIG, scenario=None):
+    settings = read_yaml_config(path)
+    default = settings.pop("default_scenario", None)
+    selected = default if scenario is None else scenario
+    if selected is not None:
+        names = scenario_names()
+        if selected not in names:
+            raise ValueError(f"Unknown scenario {selected!r}. Choose one of: {', '.join(names)}")
+        preset = read_yaml_config(SCENARIOS / f"{selected}.yaml")
+        if set(preset) != {"duration_s", "skills", "visitor"}:
+            raise ValueError(f"{selected}: expected duration_s, skills and visitor")
+        settings.update(preset, scenario=selected)
+    return settings
+
+
+def validate_timeline(times, duration, label):
+    if not times or times[0] != 0 or any(not math.isfinite(t) for t in times):
+        raise ValueError(f"{label} must start at zero and use finite times")
+    if any(b <= a for a, b in zip(times, times[1:])) or times[-1] > duration:
+        raise ValueError(f"{label} must be in increasing order within the trial")
+
+
+def prepare_trial(path, scenario, checkpoint):
+    settings = load_settings(path, scenario)
+    duration = settings["duration_s"]
+    if not math.isfinite(duration) or duration <= 0:
+        raise ValueError("duration_s must be positive")
+    skills = settings["skills"]
+    validate_timeline([entry["time_s"] for entry in skills], duration, "skills")
+    if skills[-1]["time_s"] >= duration or any(entry["skill"] not in {"wave_greet", "beckon"} for entry in skills):
+        raise ValueError("Each skill needs a supported name and time before the end of the trial")
+    visitor = settings["visitor"]
+    position = visitor["position_xy_m"]
+    if len(position) != 2 or not all(math.isfinite(value) for value in position):
+        raise ValueError("Visitor position must contain finite x and y coordinates")
+    headings = visitor["yaw_keyframes_deg"]
+    validate_timeline([time for time, _ in headings], duration, "yaw keyframes")
+    if not all(math.isfinite(angle) for _, angle in headings):
+        raise ValueError("Visitor yaw must be finite")
+
+    if checkpoint is not None:
+        resolved = (ROOT / checkpoint).resolve(strict=True)
+        settings["checkpoint"] = str(resolved.relative_to(ROOT))
+    for key in ("checkpoint", "scene"):
+        if not (ROOT / settings[key]).is_file():
+            raise ValueError(f"Missing {key}: {settings[key]}")
+
+    name = settings.get("scenario")
+    if name not in scenario_names():
+        name = "scripted"
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    output = Path("evaluation/outputs") / f"{name}_{stamp}"
+    output.mkdir(parents=True, exist_ok=False)
+    (output / "scenario.yaml").write_text(yaml.safe_dump(settings, sort_keys=False))
+    return output
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--list-scenarios", action="store_true", help="List available scenario names")
+    parser.add_argument("--scenario", help="Override the default scenario")
+    parser.add_argument("--config", type=Path, default=CONFIG, help="Evaluation settings YAML")
+    parser.add_argument("--checkpoint", type=Path, help="Use a checkpoint from this workspace")
+    args = parser.parse_args()
+    if args.list_scenarios:
+        print("\n".join(scenario_names()))
+        return
+    try:
+        print(prepare_trial(args.config, args.scenario, args.checkpoint))
+    except (KeyError, OSError, TypeError, ValueError) as exc:
+        parser.exit(2, f"{parser.prog}: {exc}\n")
+
+
+if __name__ == "__main__":
+    main()

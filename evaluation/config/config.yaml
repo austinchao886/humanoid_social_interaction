@@ -1,0 +1,3 @@
+checkpoint: motion_models/outputs/masked_wave_beckon_v1/checkpoint.pt
+scene: execution_backend/sim/scenes/g1_visitor.xml
+default_scenario: turn_in_place

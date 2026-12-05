@@ -1,5 +1,44 @@
 # Interactive G1 evaluation
 
+On the Linux workstation host, from the workspace root:
+
+```bash
+bash evaluation/run_files/evaluate.sh --serve
+```
+
+Open [the console](http://127.0.0.1:8767) on that workstation. From a Mac, keep
+an SSH tunnel to the workstation open and visit the same URL:
+
+```bash
+ssh -S none -o ExitOnForwardFailure=yes -N -L 127.0.0.1:8767:127.0.0.1:8767 adcspublicrobot-codex
+```
+
+1. Select a checkpoint and press **開始試跑**. The list checks `motion_models/outputs/*/checkpoint.pt` against the masked two-skill inference API. The default is `masked_wave_beckon_v1`. A trial starts its own isolated simulation container and takes a fresh model history.
+2. Wait for **操作中**. Hold **W/S** for world +X/−X and **A/D** for +Y/−Y. **Q/E** turn the visitor left/right independently of position. The on-screen buttons work the same way. For an exact pose, enter x and y in metres and world yaw in degrees; zero faces +X. Use **套用位置與朝向**. Keyboard shortcuts operate outside text fields.
+3. Press **1** for `wave_greet` or **2** for `beckon`. The displayed skill is the skill accepted by the model. The 3D view and floor map use measured simulator state.
+4. Press **結束並儲存** to finish. The console links the resulting video, measured wrist plot, CSV, scores and trajectory in `evaluation/outputs/manual_<id>/`. Short segments may have insufficient samples for a score. Closing a browser tab releases movement keys; reopen the page to resume or stop the trial.
+
+## Run a scripted scenario
+
+From the workstation host, list the presets or run one with the configured checkpoint.
+
+```bash
+bash evaluation/run_files/evaluate.sh --list-scenarios
+bash evaluation/run_files/evaluate.sh --scenario wave_left
+```
+
+| Scenario | Visitor in G1 world coordinates (metres) | Skill commands |
+| --- | --- | --- |
+| `front` | Fixed at (2, 0), facing G1 | Wave → beckon → wave at 0, 12, 24 s |
+| `wave_left`, `wave_right` | Fixed at (1.7, +0.85) or (1.7, −0.85), world yaw 180° | Wave for 16 s |
+| `beckon_left`, `beckon_right` | Same left and right positions and yaw | Beckon for 16 s |
+| `turn_in_place` (default) | Fixed at (2, 0), turns from 180° to 0° at 6–8 s and back at 18–20 s | Same 36 s sequence as `front` |
+| `turn_in_place_legacy` | Fixed at (2, 0), follows the archived 180° → 90° → 0° → 180° → 0° sequence | Same 36 s sequence as `front` |
+
+Set the default checkpoint, scene and scenario in `evaluation/config/config.yaml`. To override the checkpoint for one run, add `--checkpoint motion_models/outputs/<run>/checkpoint.pt`. Each file in `evaluation/config/scenarios/` defines one duration, skill schedule and visitor pose timeline. The legacy turn preset follows the original benchmark’s recorded post-step timestamps.
+
+The runner prints its output directory under `evaluation/outputs/<scenario>_<timestamp>/`. It saves the resolved inputs in `scenario.yaml`, the measured trajectory in `executed_trajectory.npz`, the wrist results in `wrist_scores.json` and the video in `wave_beckon.mp4`. An existing self-contained scripted settings file can also be run with `--config PATH`.
+
 ## Export videos from saved trajectories
 
 From the workstation host, run `evaluation/run_files/render.sh` with a completed trial directory and a new MP4 path. Input paths are relative to the workspace root or absolute paths within it. The exporter uses the simulation image for offline rendering and writes a browser-playable H.264 video at 25 fps.

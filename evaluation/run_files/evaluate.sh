@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Run the scripted visitor trial in an isolated MuJoCo + SONIC simulation.
+set -euo pipefail
+
+workspace="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd "$workspace"
+if [[ "${1:-}" == "--serve" ]]; then
+    shift
+    exec python3 -m evaluation.scripts.web_console "$@"
+fi
+for arg in "$@"; do
+    case "$arg" in
+        --help|-h|--list-scenarios) exec python3 -m evaluation.scripts.scenarios "$@" ;;
+    esac
+done
+readarray -t profile < <(python3 -c 'from pathlib import Path
+from execution_backend.sim.scripts.runtime import load_sonic_profile
+s = load_sonic_profile(Path.cwd())
+print(s["image_id"], s["workdir"], s["virtual_env"], sep="\n")')
+container_root="${profile[1]}"
+sonic_python="${profile[2]}/bin/python"
+vendordir=third_party/GR00T-WholeBodyControl
+# Reuse the standing initialization clip used for the checkpoint's benchmark.
+standing_clip="${EVALUATION_STAND_CLIP:-$(dirname "$workspace")/socialnav_humanoid_ws/motion_exchange/motions/greet26-v1-front}"
+test -f "$standing_clip/body_pos.csv"
+if [[ "${1:-}" == "--manual-run" ]]; then
+    trial_id="${2:?Missing web trial id}"
+    [[ "$trial_id" =~ ^manual_[a-f0-9]{16}$ ]] || exit 2
+    out="evaluation/outputs/$trial_id"
+    set -- --config "$out/settings.yaml"
+else
+    out="$(python3 -m evaluation.scripts.scenarios "$@")"
+    set -- --config "$out/scenario.yaml"
+fi
+mkdir -p "$out/controller" "$out/bootstrap/stand"
+printf '%s\n' "$standing_clip" > "$out/bootstrap_source.txt"
+identity_file="$(mktemp)"
+trap 'rm -f "$identity_file"' EXIT
+getent passwd root "$(id -u)" > "$identity_file"
+echo "Trial output: $workspace/$out"
+docker run --rm --pull=never --network=none --cpus 5 --gpus "device=${EVALUATION_GPU:-1}" \
+  --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,mode=1777,exec \
+  -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1 -e OMP_NUM_THREADS=1 -e OPENBLAS_NUM_THREADS=1 \
+  -e MUJOCO_GL=egl -e NVIDIA_DRIVER_CAPABILITIES=all \
+  -e SONIC_SIM_SYNC_REFERENCE_TO_LOWSTATE_TICK=1 -e SONIC_SIM_TICK_DELTA_PER_CONTROL=20 \
+  -e SONIC_SIM_COMMAND_PUBLISH_HZ=50 -e SONIC_SIM_HISTORY_WARMUP_TICKS=10 \
+  -e "PYTHONPATH=$container_root:$container_root/$vendordir:$container_root/$vendordir/external_dependencies/unitree_sdk2_python" \
+  -v "$identity_file:/etc/passwd:ro" -v "$workspace:$container_root:ro" -v "$workspace/$out:$container_root/$out" \
+  -v "$standing_clip:$container_root/$out/bootstrap/stand:ro" \
+  -v "$workspace/$vendordir:/workspace/vendor/GR00T-WholeBodyControl:ro" \
+  -w "$container_root" --entrypoint /bin/bash "${profile[0]}" -ec '
+    python_bin=$1
+    out=$2
+    shift 2
+    if [[ -f "$out/settings.yaml" ]]; then
+      "$python_bin" -m evaluation.scripts.live_view "$out" &
+      preview_pid=$!
+      stop_preview() { touch "$out/preview.stop"; wait "$preview_pid" || true; }
+      trap stop_preview EXIT
+    fi
+    "$python_bin" -u -m evaluation.scripts.run_trial "$out" "$@"
+    [[ -f "$out/trial.json" ]] || exit 0
+    if [[ -n "${preview_pid:-}" ]]; then stop_preview; trap - EXIT; fi
+    "$python_bin" -m evaluation.scripts.inspect_trial "$out"
+    "$python_bin" -m evaluation.scripts.render_trial "$out" "$out/trial.capture.mp4"
+  ' evaluate "$sonic_python" "$out" "$@"
+
+[[ -f "$out/trial.json" ]] || exit 0
+# Reuse the project's H.264 encoder for a browser-playable result.
+docker run --rm --pull=never --network none --cpus 3 --user "$(id -u):$(id -g)" \
+  -v "$workspace/$out:/out" --entrypoint /usr/bin/ffmpeg social-motion/kimodo:1aece8c-workspace-v2 \
+  -nostdin -hide_banner -loglevel error -n -i /out/trial.capture.mp4 \
+  -c:v libx264 -threads 3 -crf 18 -pix_fmt yuv420p -movflags +faststart /out/wave_beckon.mp4
+echo "Video: $workspace/$out/wave_beckon.mp4"
