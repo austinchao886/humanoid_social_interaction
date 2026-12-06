@@ -7,7 +7,17 @@ import mujoco
 import numpy as np
 from gear_sonic.envs.env_utils.joint_utils import G1_ISAACLab_ORDER
 
+from execution_backend.sim.scripts.connection import load_sim_settings
 from execution_backend.sim.scripts.visitor import SimVisitor, VisitorPose
+
+
+def read_joint_layout(workspace, scene=None):
+    """Read the ordered G1 body joints and limits without starting the simulator."""
+    if scene is None:
+        scene = load_sim_settings(workspace)["scene"]
+    model = mujoco.MjModel.from_xml_path(str(workspace / scene))
+    indices = sorted(model.joint(name).id for name in G1_ISAACLab_ORDER)
+    return [model.joint(index).name for index in indices], model.jnt_range[indices]
 
 
 @dataclass

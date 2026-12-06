@@ -16,6 +16,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import yaml
 
+from motion_models.scripts.checkpoints import checkpoint_revision
 from evaluation.scripts.scenarios import load_settings
 from evaluation.scripts.manual import write_json
 from execution_backend.sim.scripts.runtime import load_sonic_profile
@@ -56,8 +57,9 @@ class Console:
         self.instance.close()
 
     def checkpoints(self):
-        paths = sorted((ROOT / "motion_models/outputs").glob("*/checkpoint.pt"))
-        stamp = [(str(p), p.stat().st_mtime_ns, p.stat().st_size) for p in paths]
+        skills = sorted(SKILLS)
+        scene = self.defaults["scene"]
+        stamp = (tuple(skills), scene, checkpoint_revision(ROOT))
         with self.lock:
             if stamp != self.checkpoint_stamp:
                 runtime = load_sonic_profile(ROOT)
@@ -67,9 +69,9 @@ class Console:
                            "-e", "PYTHONPATH=" + cwd + "/third_party/GR00T-WholeBodyControl",
                            "-v", f"{ROOT}:{cwd}:ro", "-w", cwd, "--entrypoint",
                            runtime["virtual_env"] + "/bin/python", runtime["image_id"],
-                           "-m", "evaluation.scripts.checkpoints"]
+                           "-m", "motion_models.scripts.checkpoints", "--scene", scene, *skills]
                 result = subprocess.run(command, capture_output=True, text=True, timeout=90, check=True)
-                self.choices = json.loads(result.stdout)
+                self.choices = [{"path": path, "compatible": True} for path in json.loads(result.stdout)]
                 self.checkpoint_stamp = stamp
             return self.choices
 
