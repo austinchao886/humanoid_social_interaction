@@ -10,7 +10,7 @@
 
 ## Agent authority
 
-Within the agreed scope, the agent can choose internal function boundaries and names, debug failures, add focused tests, run agreed checks and commit to the task branch. Update affected documentation when behavior or usage changes. Carry prior authorization forward for the operation and scope it covers.
+Within the agreed scope, the agent can choose internal function boundaries and names, debug failures, add focused tests, run agreed checks and commit to the task branch. Carry prior authorization forward for the operation and scope it covers.
 
 ## Decisions reserved for the project owner
 
@@ -18,6 +18,16 @@ Within the agreed scope, the agent can choose internal function boundaries and n
 - **Architecture and contracts.** Agree on changes to module ownership or public contracts before implementation. Examples include required Motion Reference fields, coordinate frames, units and Dataset Contract revisions.
 - **Data and equipment.** Obtain explicit scope for moving or overwriting data, replacing a default checkpoint, restarting an in-use container or initiating physical robot motion.
 - **Release decisions.** The owner decides when to merge, promote an experimental model, tag a Foundation release or retire a workflow that is still in use.
+
+## Documentation maintenance
+
+Update the document whose answer changes, in the same change as the code or experiment.
+
+- **Module README.** Update it when a command, prerequisite, input, output or verification step changes. Give a runnable example, say where to run it and describe what success looks like.
+- **Design document.** Update it when an implementation decision or reproduction requirement changes. Record the reason and the settings or dependencies needed to reproduce the behavior.
+- **Experiment results.** Update the report when new evidence changes a conclusion, a known limitation or the choice of checkpoint. Identify the versions compared, test conditions, number of runs, metrics and failure cases. Link to the supporting artifacts and preserve the context of earlier results.
+- **ARCHITECTURE.md.** Update the public interface index and relevant data flow when module ownership, a cross-module API, a shared contract or a dependency between modules changes. Link to the contract or implementation for field-level details.
+- **AGENTS.md.** Update it when the project owner confirms a change to the development workflow, decision authority or project preferences.
 
 ## Project owner preferences
 
