@@ -4,11 +4,11 @@ import json
 import math
 from pathlib import Path
 
-import mujoco
 import numpy as np
 
+from execution_backend.sim.scripts.scene_renderer import ReplayScene
 
-ROOT = Path(__file__).resolve().parents[2]
+
 VIDEO_FPS = 25
 TIME_TOLERANCE_S = 1e-7
 ARCHIVED_SKILLS = {
@@ -20,7 +20,7 @@ ARCHIVED_SKILLS = {
 
 @dataclass
 class Recording:
-    model: mujoco.MjModel
+    scene: ReplayScene
     title: str
     times: np.ndarray
     sample_period: float
@@ -45,12 +45,11 @@ def archived_recording(folder, data):
         raise ValueError("Archived benchmark rendering supports the G1 open-floor scene")
 
     # The archived run stores the floating base and named actuated joints separately.
-    model = mujoco.MjModel.from_xml_path(str(ROOT / "execution_backend/sim/scenes/g1_visitor.xml"))
+    scene = ReplayScene("execution_backend/sim/scenes/g1_visitor.xml")
     times = data["time_s"]
-    qpos = np.tile(model.qpos0, (len(times), 1))
-    addresses = [model.joint(str(name)).qposadr[0] for name in data["joint_names"]]
-    qpos[:, :7] = data["root_pose_wxyz_m"]
-    qpos[:, addresses] = data["joint_pos_rad"]
+    qpos = scene.joint_trajectory_to_qpos(
+        data["root_pose_wxyz_m"], data["joint_names"], data["joint_pos_rad"]
+    )
     visitor = np.column_stack((data["visitor_position_m"], data["visitor_yaw_rad"]))
 
     # The request log and per-tick active intent have different meanings.
@@ -63,7 +62,7 @@ def archived_recording(folder, data):
     index = np.searchsorted(request_times, times + TIME_TOLERANCE_S, side="right") - 1
     active = np.array([ARCHIVED_SKILLS.get(skill, skill) for skill in data["intent_id"]])
     title = f"{manifest['policy']} / {manifest['checkpoint_sha256'][:8]}"
-    return Recording(model, title, times, 0.02, qpos, visitor, skills[index], active, data["collision"], False)
+    return Recording(scene, title, times, 0.02, qpos, visitor, skills[index], active, data["collision"], False)
 
 
 def load_recording(folder):
@@ -71,12 +70,12 @@ def load_recording(folder):
         if (folder / "trial.json").is_file():
             trial = read_json(folder / "trial.json")
             settings = trial["settings"]
-            model = mujoco.MjModel.from_xml_path(str(ROOT / settings["scene"]))
+            scene = ReplayScene(settings["scene"])
             title = Path(settings["checkpoint"]).parent.name
             if trial.get("checkpoint_sha256"):
                 title += " / " + trial["checkpoint_sha256"][:8]
             recording = Recording(
-                model, title, data["time_s"], 1 / trial["nominal_hz"], data["qpos"],
+                scene, title, data["time_s"], 1 / trial["nominal_hz"], data["qpos"],
                 data["visitor_xy_yaw"], data["requested_skill"], data.get("accepted_skill"),
                 None, settings.get("mode") == "manual",
             )
@@ -90,7 +89,7 @@ def load_recording(folder):
         raise ValueError(f"Invalid timestamps: {folder}")
     if not np.allclose(np.diff(recording.times), recording.sample_period, rtol=0, atol=TIME_TOLERANCE_S):
         raise ValueError(f"Missing or irregular simulation ticks: {folder}")
-    if recording.qpos.shape != (count, recording.model.nq) or recording.visitor.shape != (count, 3):
+    if recording.qpos.shape != (count, recording.scene.pose_size) or recording.visitor.shape != (count, 3):
         raise ValueError(f"Pose samples disagree with timestamps or scene: {folder}")
     for series in (recording.requested, recording.accepted, recording.collision):
         if series is not None and series.shape != (count,):

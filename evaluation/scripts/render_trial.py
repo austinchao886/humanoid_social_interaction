@@ -5,26 +5,15 @@ import math
 from pathlib import Path
 
 import cv2
-import mujoco
 import numpy as np
 
-from evaluation.scripts.video_recording import ROOT, VIDEO_FPS, check_alignment, load_recording, video_indices
-from execution_backend.sim.scripts.visitor import SimVisitor
+from evaluation.scripts.video_recording import VIDEO_FPS, check_alignment, load_recording, video_indices
+from execution_backend.sim.scripts.scene_renderer import CameraView
 
 
 WIDTH = 640
 HEIGHT = 448
 FRAME_SIZE = (2 * WIDTH, 590)
-
-
-def camera(target, azimuth, elevation, distance):
-    view = mujoco.MjvCamera()
-    view.type = mujoco.mjtCamera.mjCAMERA_FREE
-    view.lookat[:] = target
-    view.azimuth = azimuth
-    view.elevation = elevation
-    view.distance = distance
-    return view
 
 
 def caption(frame, text, xy, scale=.55, color=(231, 236, 242)):
@@ -34,30 +23,22 @@ def caption(frame, text, xy, scale=.55, color=(231, 236, 242)):
 class TrialView:
     def __init__(self, recording, stack):
         self.recording = recording
-        model = recording.model
-        model.vis.global_.offwidth = WIDTH
-        model.vis.global_.offheight = HEIGHT
-        model.site("com_marker").rgba[3] = 0
-        self.robot = mujoco.MjData(model)
-        self.visitor = SimVisitor(model, self.robot)
-        self.renderer = stack.enter_context(mujoco.Renderer(model, height=HEIGHT, width=WIDTH))
-        self.front = camera([0., 0., .93], 166, -7, 2.35)
-        self.wide = camera([.94, 0., .75], 102, -15, 3.55)
+        self.renderer = stack.enter_context(recording.scene.open_renderer(width=WIDTH, height=HEIGHT))
+        self.front = CameraView([0., 0., .93], 166, -7, 2.35)
+        self.wide = CameraView([.94, 0., .75], 102, -15, 3.55)
 
     def update(self, index):
-        self.robot.qpos[:] = self.recording.qpos[index]
-        x, y, yaw = self.recording.visitor[index]
-        self.visitor.set_pose(x_m=x, y_m=y, yaw_rad=yaw)
-        mujoco.mj_forward(self.recording.model, self.robot)
+        qpos = self.recording.qpos[index]
+        visitor = self.recording.visitor[index]
+        self.renderer.set_pose(qpos, visitor)
         if self.recording.manual:
-            delta = np.array([x, y]) - self.robot.qpos[:2]
-            self.front.lookat[:2] = self.robot.qpos[:2]
-            self.wide.lookat[:2] = self.robot.qpos[:2] + delta / 2
+            delta = visitor[:2] - qpos[:2]
+            self.front.lookat[:2] = qpos[:2]
+            self.wide.lookat[:2] = qpos[:2] + delta / 2
             self.wide.distance = max(3.1, 1.6 + 1.2 * np.linalg.norm(delta))
 
     def picture(self, camera_view):
-        self.renderer.update_scene(self.robot, camera=camera_view)
-        return cv2.cvtColor(self.renderer.render(), cv2.COLOR_RGB2BGR)
+        return cv2.cvtColor(self.renderer.render(camera_view), cv2.COLOR_RGB2BGR)
 
 
 def draw_heading(panel, visitor, robot_xy):
@@ -77,7 +58,7 @@ def draw_panel(panel, view, index, *, title, world=False, comparison=False):
     panel[50:50 + HEIGHT] = view.picture(view.wide if world else view.front)
     caption(panel, title, (22, 33), .72)
     if world:
-        draw_heading(panel, recording.visitor[index], view.robot.qpos[:2])
+        draw_heading(panel, recording.visitor[index], recording.qpos[index, :2])
         caption(panel, f"Visitor yaw {np.degrees(yaw):.0f} deg   |   x {x:.1f}   y {y:.1f} m", (22, 540), .67)
         return
 
