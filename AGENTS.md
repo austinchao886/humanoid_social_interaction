@@ -12,6 +12,12 @@
 
 Within the agreed scope, the agent can choose internal function boundaries and names, debug failures, add focused tests, run agreed checks and commit to the task branch. Carry prior authorization forward for the operation and scope it covers.
 
+## When to propose a Skill
+
+Propose a Skill for discussion when a workflow recurs and the owner repeatedly needs to explain how to choose the verification method, what evidence to collect, or what counts as success. Cite concrete past tasks and summarize the acceptance criteria that have become stable enough to reuse.
+
+Keep fixed, repeatable steps in scripts and their module README. A Skill can guide the agent in choosing those steps and interpreting the results. The owner decides whether to create it; wait for that decision before implementation.
+
 ## Decisions reserved for the project owner
 
 - **Research and behavior.** The owner sets the research question, desired robot behavior and acceptance criteria.
