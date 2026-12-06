@@ -1,14 +1,34 @@
-# Workspace development conventions
+# Working in this repository
 
-- Use readable Python: four-space indentation, one statement per line, descriptive
-  names, and separated setup/action/assertion sections in tests. Do not compress
-  workflows into semicolon chains or nested conditional expressions.
-- Place first-party Python programs and helper modules in the owning component's
-  `scripts/` directory. Keep tests in `tests/` and package markers in their packages.
-- Place shell scripts in the owning component's `run_files/` directory. Use the
-  workspace-level `run_files/` for tools that apply to the whole project.
-- Keep user-editable module defaults in `config/config.yaml` under the module or
-  component that owns them.
+## Development workflow
+
+1. **Discuss and inspect.** For a request to review, explain or propose a change, inspect the relevant code and tests first. Use [ARCHITECTURE.md](ARCHITECTURE.md) to identify the owning module and its public interfaces. If an existing experiment can answer the question, propose that run.
+2. **Agree on scope.** State the goal, owning module, public interfaces involved and acceptance check. An explicit implementation request or the owner's approval of a proposal authorizes the agreed work through verification.
+3. **Implement.** Start code changes on a task branch from the latest main. Use existing public APIs and follow the owning module's conventions. If new findings require a change of scope, explain the impact and resolve that decision with the owner.
+4. **Verify.** Review the diff, run relevant tests and exercise the normal entry point. Match the evidence to the claim. For a renderer refactor, compare frames from identical input. For a behavior change, report the scenario, measured outcome and relevant video. State what remains unverified.
+5. **Deliver.** Prepare one independently reviewable PR per code task. Include the result, verification evidence and any remaining limitations. The owner decides whether to merge. For an experiment with no code changes, deliver the results directly.
+
+## Agent authority
+
+Within the agreed scope, the agent can choose internal function boundaries and names, debug failures, add focused tests, run agreed checks and commit to the task branch. Update affected documentation when behavior or usage changes. Carry prior authorization forward for the operation and scope it covers.
+
+## Decisions reserved for the project owner
+
+- **Research and behavior.** The owner sets the research question, desired robot behavior and acceptance criteria.
+- **Architecture and contracts.** Agree on changes to module ownership or public contracts before implementation. Examples include required Motion Reference fields, coordinate frames, units and Dataset Contract revisions.
+- **Data and equipment.** Obtain explicit scope for moving or overwriting data, replacing a default checkpoint, restarting an in-use container or initiating physical robot motion.
+- **Release decisions.** The owner decides when to merge, promote an experimental model, tag a Foundation release or retire a workflow that is still in use.
+
+## Project owner preferences
+
+- **Source and tests.** Put first-party Python programs and helpers in the owning component's `scripts/` directory. Keep tests in `tests/` and package markers in their packages.
+- **Runnable tools.** Put Bash entry points in the owning component's `run_files/`. For a user-facing tool, document a directly runnable command such as `bash evaluation/run_files/evaluate.sh --scenario turn_in_place`. In the module README, state the working directory and whether the command runs on the host or inside the SONIC container. Use a workspace-level `run_files/` for tools shared across the whole project.
+- **Configuration.** Put user-editable module defaults in the owning component's `config/config.yaml`. Keep dataset manifests, contracts and trial artifacts in their established formats.
+- **Readability.** Use descriptive names, four-space Python indentation and one statement per line. Separate setup, action and assertions in tests. Split dense control flow into steps a reader can follow.
+- **Communication.** Lead with the conclusion. Default to a short reply, usually three to six points. When asked for a code walkthrough, start at the actual entry point and trace the calls in execution order.
+
+## Workspace development conventions
+
 - Use regular package imports and run CLI modules with `python3 -m ...` from the
   workspace root. Do not use importlib file loaders, sys.path manipulation, or
   function __globals__ to reach shared helpers.
