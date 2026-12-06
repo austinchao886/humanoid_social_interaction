@@ -42,7 +42,7 @@ def main(args):
         ref = policy.step(skill=skill, joints=source["measured_joint_pos_rad"][frame],
                           joint_velocities=source["measured_joint_vel_rad_s"][frame], root_pose=root[frame],
                           root_velocity=rates[frame], visitor_xy=source["visitor_position_xy_m"][frame, 0],
-                          torso_yaw=float(pelvis_angles(root[frame, 3:])[2]))
+                          torso_yaw=float(pelvis_angles(root[frame, 3:])[2]), observation_time_s=seconds)
         poses.append(ref.pose)
         if ref.future_pose is not None:
             starts.append(ref.start_frame)
