@@ -1,15 +1,16 @@
 dataset: wave_greet_beckon_recovery_v2
 skills: [wave_greet, beckon]
+target: sonic_reference
 observation_masks:
   wave_greet: [visitor_bearing]
   beckon: [visitor_bearing]
-history_frames: 4
-history_stride: 4
-horizon_frames: 10
-sample_stride: 5
-hidden_units: 128
-epochs: 6
-batch_size: 256
-learning_rate: 0.001
-seed: 26
-device: cpu
+training:
+  seed: 26
+  steps: 1400
+  batch_size: 96
+  flow_learning_rate: 0.00006
+  arm_learning_rate: 0.001
+  transition_oversampling: 3
+  sample_stride: 4
+runtime:
+  heading_rate_deg_s: 32.0

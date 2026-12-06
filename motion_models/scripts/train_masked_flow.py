@@ -151,7 +151,7 @@ if __name__ == "__main__":
     p.add_argument("--prior", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--device", default="cuda")
-    p.add_argument("--config", type=Path, default=ROOT / "motion_models/config/masked_flow/config.yaml")
+    p.add_argument("--config", type=Path, default=ROOT / "motion_models/config/config.yaml")
     p.add_argument("--steps", type=int)
     p.add_argument("--seed", type=int)
     main(p.parse_args())
