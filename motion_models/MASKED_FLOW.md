@@ -26,27 +26,11 @@ docker exec -w /workspace/humanoid_motion_ws sonic_tracker /opt/sonic-teleop/bin
 
 For current Sim Evaluation, use `bash evaluation/run_files/evaluate.sh --scenario turn_in_place` on the Linux host.
 
-## Reproduce the historical benchmark
+## Historical benchmark
 
-For the historical comparison, the host command starts a task-owned worker with isolated loopback networking, GPU 1, native SONIC, and the original MuJoCo physics harness. It prints the output directory. The experiment runner uses SONIC's official ZMQ manager for headless startup. The familiar manual simulator/controller terminals are independent of this worker.
-
-```bash
-python3 -m motion_models.scripts.benchmark candidate combined \
-    --checkpoint motion_models/outputs/masked_wave_beckon_v1/checkpoint.pt
-python3 -m motion_models.scripts.benchmark legacy combined
-python3 -m motion_models.scripts.benchmark main combined \
-    --checkpoint motion_models/outputs/wave_beckon_20261204T221049802445Z/checkpoint.pt
-```
-
-Scenario names are `combined`, `front`, `turn_in_place`, `wave_left`, `wave_right`, `beckon_left`, `beckon_right`, `wide`, and `wide_clearance`. The combined scenario issues wave at 0 s, beckon at 12 s, then wave at 24 s. The pretrained comparison model and historical test harness are read from the sibling workspace `socialnav_humanoid_ws`. The committed 10-frame MLP uses the same neutral warmup as the other policies; the reference transport holds the last predicted pose beyond its 10-frame horizon until its next replan.
-
-Generate the continuous and comparison videos by passing the two printed run paths and a new destination.
-
-```bash
-bash evaluation/run_files/render.sh "$candidate_run" evaluation/outputs/continuous.mp4
-bash evaluation/run_files/render.sh "$legacy_run" evaluation/outputs/comparison.mp4 --compare "$candidate_run"
-```
-
-The checkpoint bundle's `REPRODUCE.md` records the commands at training time. Use the Evaluation commands above to render those recordings with the current workspace.
+The original comparison tools and commands are preserved under the Git tag
+`motion-models-before-baseline-cleanup`. Read the tagged version of this document
+to reproduce those comparisons. The archived checkpoint bundles and measured
+results remain available in their original locations.
 
 The simulation clock in the videos starts after SONIC's standing initialization and the shared 175-tick warmup. The first gesture uses the recorded startup envelope, which begins opening at 3.42 s and reaches full scale at 4.60 s. Subsequent Brain commands use the 0.92 s blend. Measured onset is reported separately in the results. Simulator state and visitor position are read fresh each tick, and scoring and rendering use the post-step physical G1 trajectory.
