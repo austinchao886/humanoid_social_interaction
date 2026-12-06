@@ -13,7 +13,7 @@ Run these commands from the workspace root.
 | Evaluate the default checkpoint in simulation | Linux host | `bash evaluation/run_files/evaluate.sh --scenario turn_in_place` |
 | Select a checkpoint interactively | Linux host | `bash evaluation/run_files/evaluate.sh --serve` |
 
-The active training configuration is [config/masked_flow/config.yaml](config/masked_flow/config.yaml). To run inference or evaluation after cloning, provision the checkpoint at the default path above or select another compatible checkpoint. Git ignores the trained weights.
+The active training configuration is [config/config.yaml](config/config.yaml). To run inference or evaluation after cloning, provision the checkpoint at the default path above or select another compatible checkpoint. Git ignores the trained weights.
 
 Training reads the MLP100 initialization weights from the sibling workspace
 `socialnav_humanoid_ws`. Offline inference uses the trained checkpoint and the

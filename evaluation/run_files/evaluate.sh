@@ -52,6 +52,8 @@ docker run --rm --pull=never --network=none --cpus 5 --gpus "device=${EVALUATION
     python_bin=$1
     out=$2
     shift 2
+    posture_reference=/tmp/posture_reference.npz
+    "$python_bin" -m evaluation.scripts.posture_metrics "$posture_reference"
     if [[ -f "$out/settings.yaml" ]]; then
       "$python_bin" -m evaluation.scripts.live_view "$out" &
       preview_pid=$!
@@ -61,7 +63,7 @@ docker run --rm --pull=never --network=none --cpus 5 --gpus "device=${EVALUATION
     "$python_bin" -u -m evaluation.scripts.run_trial "$out" "$@"
     [[ -f "$out/trial.json" ]] || exit 0
     if [[ -n "${preview_pid:-}" ]]; then stop_preview; trap - EXIT; fi
-    "$python_bin" -m evaluation.scripts.inspect_trial "$out"
+    "$python_bin" -m evaluation.scripts.inspect_trial "$out" --posture-reference "$posture_reference"
     "$python_bin" -m evaluation.scripts.render_trial "$out" "$out/trial.capture.mp4"
   ' evaluate "$sonic_python" "$out" "$@"
 

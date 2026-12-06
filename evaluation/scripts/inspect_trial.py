@@ -30,7 +30,7 @@ def wave_scores(times, side, height):
                 raised_fraction=float(np.mean(height >= -.10)))
 
 
-def inspect(folder):
+def inspect(folder, posture_reference=None):
     report = json.loads((folder / "trial.json").read_text())
     schedule = report["settings"]["skills"]
     with np.load(folder / "executed_trajectory.npz", allow_pickle=False) as data:
@@ -85,7 +85,13 @@ def inspect(folder):
                                 turn=wave_scores(t[turn], right[turn, 1], shoulder[turn]),
                                 max_wave_peak_gap_across_turn_s=max_gap,
                                 facing_away=wave_scores(t[away], right[away, 1], shoulder[away]))
-        midpoint, direction, accuracy = posture_examples()
+        if posture_reference is None:
+            midpoint, direction, accuracy = posture_examples()
+        else:
+            with np.load(posture_reference, allow_pickle=False) as reference:
+                midpoint = reference["midpoint"]
+                direction = reference["direction"]
+                accuracy = json.loads(reference["accuracy"].item())
         events = [dict(time_s=s["time_s"], intent=s["skill"]) for s in schedule]
         timing = switch_latencies(data, midpoint, direction, events)
         result = dict(segments=scores, switches=timing, posture_validation_accuracy=accuracy,
@@ -135,4 +141,6 @@ def inspect(folder):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("trial", type=Path)
-    inspect(parser.parse_args().trial)
+    parser.add_argument("--posture-reference", type=Path, help="Reference prepared before this trial")
+    args = parser.parse_args()
+    inspect(args.trial, args.posture_reference)

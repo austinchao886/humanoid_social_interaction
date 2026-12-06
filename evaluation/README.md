@@ -6,6 +6,7 @@ On the Linux workstation host, start from the workspace root. A manual or script
 
 - A compatible checkpoint on disk. The default is `motion_models/outputs/masked_wave_beckon_v1/checkpoint.pt`.
 - The pinned SONIC image from [the Docker profile](../docker/config/config.yaml), its vendor runtime files, and Docker GPU access (default GPU 1; select another with `EVALUATION_GPU`). H.264 export uses the local `social-motion/kimodo:1aece8c-workspace-v2` image.
+- Gesture scoring data. The [wave and beckon manifest](../data_collection/data/datasets/wave_greet_beckon_recovery_v2/manifest.jsonl) is tracked in Git. Provision the episode metadata and trajectory arrays it references under `data_collection/data/processed/multi_skill/wave_greet_beckon_recovery_v2/`. Before MuJoCo or SONIC starts, the evaluation worker reads the metadata and prepares its posture reference from the single-skill, non-recovery episodes. Both skills need usable training and validation examples. If data is missing, the worker reports the path. Listing scenarios and rendering a saved trajectory work independently of this dataset.
 - A standing clip. The default directory is `../socialnav_humanoid_ws/motion_exchange/motions/greet26-v1-front`. For a different clip, export `EVALUATION_STAND_CLIP=/absolute/path/to/clip` in the host shell before launching the console or scripted trial. Point it to the complete clip directory. The launcher checks for `body_pos.csv` before creating a scripted trial.
 
 ## Open the Web console
