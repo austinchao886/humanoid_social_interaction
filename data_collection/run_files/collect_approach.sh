@@ -21,6 +21,12 @@ git rev-parse HEAD > "$out/source_commit.txt"
 git diff HEAD -- data_collection robot_control > "$out/source.patch"
 cp data_collection/config/config.yaml "$out/settings.yaml"
 printf '%s\n' "${profile[2]}" > "$out/image_id.txt"
+(
+    cd "$vendor/gear_sonic_deploy"
+    sha256sum target/release/g1_deploy_onnx_ref policy/release/{model_*.onnx,*model*.trt,observation_config.yaml} \
+        planner/target_vel/V2/{planner_sonic.onnx,planner_planner_sonic.trt}
+) > "$out/vendor_sha256.txt"
+(cd "$clip" && sha256sum *.csv) > "$out/stand_sha256.txt"
 docker run --rm --pull=never --network none --cpus 6 --gpus "device=${EVALUATION_GPU:-1}" \
     --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,mode=1777,exec \
     -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1 -e OMP_NUM_THREADS=1 -e OPENBLAS_NUM_THREADS=1 \

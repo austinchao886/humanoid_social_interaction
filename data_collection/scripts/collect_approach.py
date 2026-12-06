@@ -25,19 +25,25 @@ def visitor_path(t, origin, cfg):
     return xy, math.pi * (1 - fraction)
 
 
-def command(state, xy, visitor_velocity, walking, cfg):
+def command(state, xy, visitor_velocity, robot_velocity, walking, cfg):
     offset = xy - state.root_pose[:2]
     distance = np.linalg.norm(offset)
     direction = offset / distance
     error = distance - cfg["desired_distance_m"]
-    closing = np.dot(state.root_velocity[:2] - visitor_velocity, direction)
+    closing = np.dot(robot_velocity - visitor_velocity, direction)
     predicted_error = error - cfg["braking_horizon_s"] * closing
     speed = np.dot(visitor_velocity, direction) + cfg["distance_gain_s_inv"] * predicted_error
     threshold = cfg["stop_error_m"] if walking else cfg["start_error_m"]
-    walking = abs(predicted_error) > threshold or np.linalg.norm(visitor_velocity) > 0.02
-    facing = [*direction, 0.0]
+    walking = abs(error) > threshold and (not walking or predicted_error * error > 0)
+    walking = walking or np.linalg.norm(visitor_velocity) > 0.02
+    bearing = math.atan2(direction[1], direction[0])
+    angle = bearing - state.torso_yaw
+    error_yaw = math.atan2(math.sin(angle), math.cos(angle))
+    heading = bearing + np.clip(cfg["facing_feedback_gain"] * error_yaw, -0.32, 0.32)
+    facing = [math.cos(heading), math.sin(heading), 0.0]
     movement = [*(np.sign(speed) * direction), 0.0]
-    return int(walking), movement, facing, min(abs(speed), cfg["speed_limit_m_s"])
+    gait_speed = np.clip(abs(speed), cfg["minimum_walk_speed_m_s"], cfg["speed_limit_m_s"])
+    return int(walking), movement, facing, float(gait_speed) if walking else 0.0
 
 
 def collect(out):
@@ -65,6 +71,7 @@ def collect(out):
         origin = physics.read_state().root_pose[:2] + [cfg["initial_distance_m"], 0]
         previous = origin
         walking = False
+        robot_velocity = np.zeros(2)
         start = physics.data.time
         visitor_geom = physics.model.geom("evaluation_visitor_proxy").id
 
@@ -82,7 +89,9 @@ def collect(out):
             physics.visitor.set_pose(x_m=xy[0], y_m=xy[1], yaw_rad=yaw)
             state = physics.read_state()
             velocity = (xy - previous) * CONTROL_HZ
-            mode, move, face, speed = command(state, xy, velocity, walking, cfg)
+            alpha = 1 - math.exp(-1 / (CONTROL_HZ * cfg["velocity_filter_s"]))
+            robot_velocity += alpha * (state.root_velocity[:2] - robot_velocity)
+            mode, move, face, speed = command(state, xy, velocity, robot_velocity, walking, cfg)
             tracker.send_planner_command(mode, move, face, speed)
             walking = bool(mode)
             previous = xy

@@ -6,10 +6,13 @@ approach_visitor:
   turn_end_s: 12.5
   walk_start_s: 14.0
   walk_end_s: 20.0
-  visitor_speed_m_s: 0.22
+  visitor_speed_m_s: 0.20
   duration_s: 26.0
-  speed_limit_m_s: 0.40
-  distance_gain_s_inv: 1.4
-  braking_horizon_s: 0.30
-  start_error_m: 0.07
-  stop_error_m: 0.035
+  speed_limit_m_s: 0.30
+  distance_gain_s_inv: 0.95
+  braking_horizon_s: 0.45
+  start_error_m: 0.09
+  stop_error_m: 0.045
+  velocity_filter_s: 0.22
+  minimum_walk_speed_m_s: 0.21
+  facing_feedback_gain: 0.8

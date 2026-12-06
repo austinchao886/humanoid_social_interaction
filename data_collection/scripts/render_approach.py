@@ -1,0 +1,119 @@
+"""Plot and replay the same measured MuJoCo trajectory from an approach capture."""
+
+import argparse
+import csv
+from pathlib import Path
+
+import cv2
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import yaml
+
+from execution_backend.sim.scripts.scene_renderer import CameraView, ReplayScene
+
+
+def render(raw):
+    cfg = yaml.safe_load((raw / "settings.yaml").read_text())["approach_visitor"]
+    with np.load(raw / "physics.npz", allow_pickle=False) as archive:
+        times = archive["time_s"]
+        poses = archive["qpos"]
+        visitor = archive["visitor_xy_yaw"]
+    distance = np.linalg.norm(visitor[:, :2] - poses[:, :2], axis=1)
+    target = cfg["desired_distance_m"]
+    with (raw / "distance.csv").open("w", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(
+            [
+                "time_s",
+                "pelvis_x_m",
+                "pelvis_y_m",
+                "visitor_x_m",
+                "visitor_y_m",
+                "visitor_yaw_rad",
+                "distance_m",
+            ]
+        )
+        writer.writerows(zip(times, *poses[:, :2].T, *visitor.T, distance))
+    fig, ax = plt.subplots(figsize=(10.8, 4.4), constrained_layout=True)
+    ax.axhspan(target - 0.1, target + 0.1, color="#53956a", alpha=0.14, label="0.80–1.00 m")
+    ax.axvspan(
+        cfg["turn_start_s"], cfg["turn_end_s"], color="#c78e32", alpha=0.13, label="Visitor turns"
+    )
+    ax.axvspan(
+        cfg["walk_start_s"],
+        cfg["walk_end_s"],
+        color="#3875ad",
+        alpha=0.09,
+        label="Visitor walks away",
+    )
+    ax.axhline(target, color="#397249", ls="--", lw=1, label="0.90 m target")
+    ax.plot(times, distance, color="#123654", lw=1.8, label="Measured distance")
+    ax.set(
+        xlim=(0, times[-1]),
+        xlabel="Simulation time (s)",
+        ylabel="Horizontal distance (m)",
+        title="G1 pelvis to visitor · measured MuJoCo trajectory",
+    )
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.grid(axis="y", color="#dddddd")
+    ax.legend(loc="upper right", frameon=False, ncol=2)
+    fig.savefig(raw / "distance.png", dpi=165)
+    plt.close(fig)
+
+    scene = ReplayScene(cfg["scene"])
+    view = CameraView([1.6, 0, 0.78], 104, -13, 5.1)
+    width, height, fps = 960, 544, 25
+    writer = cv2.VideoWriter(
+        str(raw / "replay.capture.mp4"), cv2.VideoWriter_fourcc(*"mp4v"), fps, (width, height)
+    )
+    if not writer.isOpened():
+        raise RuntimeError("Could not open replay video")
+    try:
+        with scene.open_renderer(width=width, height=height) as renderer:
+            for t in np.arange(0, times[-1], 1 / fps):
+                i = min(len(times) - 1, np.searchsorted(times, t))
+                renderer.set_pose(poses[i], visitor[i])
+                image = cv2.cvtColor(renderer.render(view), cv2.COLOR_RGB2BGR)
+                if t < cfg["turn_start_s"]:
+                    phase = "Approach & settle"
+                elif t < cfg["turn_end_s"]:
+                    phase = "Visitor turns in place"
+                elif t < cfg["walk_start_s"]:
+                    phase = "Hold"
+                elif t < cfg["walk_end_s"]:
+                    phase = "Visitor walks away"
+                else:
+                    phase = "Follow & settle"
+                cv2.rectangle(image, (0, 0), (width, 41), (40, 35, 28), -1)
+                cv2.putText(
+                    image,
+                    phase,
+                    (18, 27),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.68,
+                    (255, 255, 255),
+                    1,
+                    cv2.LINE_AA,
+                )
+                cv2.putText(
+                    image,
+                    f"{times[i]:5.2f} s   |   {distance[i]:.2f} m",
+                    (680, 27),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.68,
+                    (255, 255, 255),
+                    1,
+                    cv2.LINE_AA,
+                )
+                writer.write(image)
+    finally:
+        writer.release()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("raw", type=Path)
+    render(parser.parse_args().raw)
