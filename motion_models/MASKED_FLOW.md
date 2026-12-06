@@ -24,7 +24,11 @@ docker exec -w /workspace/humanoid_motion_ws sonic_tracker /opt/sonic-teleop/bin
     motion_models/outputs/offline_wb_08.npz
 ```
 
-For closed-loop evaluation, the host command starts a task-owned worker with isolated loopback networking, GPU 1, native SONIC, and the original MuJoCo physics harness. It prints the output directory. The experiment runner uses SONIC's official ZMQ manager for headless startup. The familiar manual simulator/controller terminals are independent of this worker.
+For current Sim Evaluation, use `bash evaluation/run_files/evaluate.sh --scenario turn_in_place` on the Linux host.
+
+## Reproduce the historical benchmark
+
+For the historical comparison, the host command starts a task-owned worker with isolated loopback networking, GPU 1, native SONIC, and the original MuJoCo physics harness. It prints the output directory. The experiment runner uses SONIC's official ZMQ manager for headless startup. The familiar manual simulator/controller terminals are independent of this worker.
 
 ```bash
 python3 -m motion_models.scripts.benchmark candidate combined \

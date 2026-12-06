@@ -3,6 +3,11 @@ import argparse
 import json
 from pathlib import Path
 
+from execution_backend.sim.scripts.python_env import use_sonic_python
+
+if __name__ == "__main__":
+    use_sonic_python("motion_models.scripts.predict_masked")
+
 import mujoco
 import numpy as np
 import torch
@@ -26,7 +31,7 @@ def main(args):
     policy = MaskedReferencePolicy(args.checkpoint, names, limits, schedule[0]["skill_id"])
     root = np.column_stack((source["measured_root_position_m"], source["measured_root_quat_wxyz"]))
     rates = np.column_stack((source["measured_root_lin_vel_m_s"], source["measured_root_ang_vel_rad_s"]))
-    for tick in range(175):
+    for tick in range(policy.warmup_ticks):
         policy.warmup(tick, root[0], source["measured_joint_pos_rad"][0])
     plans = []
     starts = []

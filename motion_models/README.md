@@ -1,6 +1,34 @@
 # Motion Models
 
-For the masked wave/beckon checkpoint, closed-loop results, and reproduction commands, see [Masked Flow](MASKED_FLOW.md).
+## Current model: Masked Flow + IntentArm
+
+The default Sim Evaluation checkpoint is `motion_models/outputs/masked_wave_beckon_v1/checkpoint.pt`.
+It contains both the whole-body model and the arm network for `wave_greet` and `beckon`.
+Run these commands from the workspace root.
+
+| Task | Where to run | Command |
+|---|---|---|
+| Train a fresh checkpoint | Linux host | `bash motion_models/run_files/train_masked_flow.sh` |
+| Predict references for one recorded episode | SONIC container | `bash motion_models/run_files/infer_masked_flow.sh "$checkpoint" "$episode" "$output"` |
+| Evaluate the default checkpoint in simulation | Linux host | `bash evaluation/run_files/evaluate.sh --scenario turn_in_place` |
+| Select a checkpoint interactively | Linux host | `bash evaluation/run_files/evaluate.sh --serve` |
+
+Training reads the MLP100 initialization weights from the sibling workspace
+`socialnav_humanoid_ws`. Offline inference uses the trained checkpoint and the
+episode's matching JSON metadata. Choose a new output filename for each prediction.
+
+Example inside the SONIC container:
+
+```bash
+checkpoint=motion_models/outputs/masked_wave_beckon_v1/checkpoint.pt
+episode=data_collection/data/processed/multi_skill/wave_greet_beckon_recovery_v2/episodes/intent26-wb-08-c-normal.npz
+output=motion_models/outputs/offline_wb_08.npz
+bash motion_models/run_files/infer_masked_flow.sh "$checkpoint" "$episode" "$output"
+```
+
+The model architecture, historical benchmark commands and results are documented in [Masked Flow](MASKED_FLOW.md).
+
+## First-generation baseline: short-horizon MLP
 
 The first model learns wave_greet and beckon from normal episodes in
 wave_greet_beckon_recovery_v2. It uses the dataset's train and validation groups.
