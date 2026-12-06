@@ -17,6 +17,29 @@ SONIC_TOPICS = {
 }
 
 
+def resolve_scene(scene):
+    path = Path(scene)
+    if path.is_absolute():
+        raise ValueError("Use a workspace-relative scene path")
+    resolved = (WORKSPACE / path).resolve(strict=True)
+    if not resolved.is_file():
+        raise ValueError(f"Expected a scene file: {scene}")
+    return resolved
+
+
+def prepare_sim_config(*, scene, output_dir):
+    """Save the effective backend settings shared by the simulator and controller."""
+    import yaml
+    from execution_backend.sim.scripts.connection import load_sim_settings
+
+    resolve_scene(scene)
+    settings = load_sim_settings(WORKSPACE)
+    settings["scene"] = str(scene)
+    path = output_dir / "backend.yaml"
+    path.write_text(yaml.safe_dump(settings), encoding="utf-8")
+    return path
+
+
 def create_simulator(config_path=None, *, gui=False):
     """Build the configured SONIC simulator so a caller can own the physics loop."""
     from execution_backend.sim.scripts.connection import configure_sim_dds, load_sim_settings
@@ -29,10 +52,7 @@ def create_simulator(config_path=None, *, gui=False):
         if dds[setting] != topic:
             raise ValueError(f"SONIC's G1 bridge requires {setting} to be {topic!r}")
 
-    scene = Path(backend["scene"])
-    if scene.is_absolute():
-        raise ValueError("Use a workspace-relative scene path")
-    scene = (WORKSPACE / scene).resolve(strict=True)
+    scene = resolve_scene(backend["scene"])
     dds_xml = configure_sim_dds(WORKSPACE, backend)
 
     from gear_sonic.utils.mujoco_sim.configs import SimLoopConfig

@@ -10,9 +10,8 @@ from pathlib import Path
 
 import numpy as np
 import torch
-import yaml
 
-from execution_backend.sim.scripts.simulator import create_simulator
+from execution_backend.sim.scripts.simulator import create_simulator, prepare_sim_config
 from execution_backend.sim.scripts.g1_simulation import G1Simulation
 from evaluation.scripts.scenarios import CONFIG, load_settings
 from evaluation.scripts.manual import ManualControls, StartupCancelled, write_json
@@ -22,7 +21,6 @@ from robot_control.sonic.scripts.reference_stream import CONTROL_HZ
 from robot_control.sonic.scripts.sim_session import open_sim_session
 
 ROOT = Path(__file__).resolve().parents[2]
-SIM_CONFIG = ROOT / "execution_backend/sim/config/config.yaml"
 
 
 def record(rows, seconds, skill, state):
@@ -49,47 +47,53 @@ def run_policy(physics, policy, settings, tracker, out, manual=None):
     rows = defaultdict(list)
     starts = []
     count = round(settings["duration_s"] * CONTROL_HZ)
-    ticks = count_from(-175) if manual else range(-175, count)
+
+    def send_and_advance(reference):
+        window = reference.trajectory_window(physics.names)
+        if window is not None:
+            tracker.send_reference(window)
+            starts.append(reference.start_frame)
+        physics.advance_control_tick()
+
+    for tick in range(policy.warmup_ticks):
+        if manual and manual.stopped():
+            raise StartupCancelled()
+        tracker.check_running()
+        state = physics.read_state()
+        send_and_advance(policy.warmup(tick, state.root_pose, state.joints))
+
+    ticks = count_from() if manual else range(count)
     for tick in ticks:
         if manual and manual.stopped():
             if not rows["time_s"]:
                 raise StartupCancelled()
             break
         tracker.check_running()
-        if tick < 0:
-            state = physics.read_state()
-            reference = policy.warmup(tick + 175, state.root_pose, state.joints)
+        seconds = tick / CONTROL_HZ
+        if manual:
+            skill, xy, yaw = manual.inputs(1 / CONTROL_HZ)
         else:
-            seconds = tick / CONTROL_HZ
-            if manual:
-                skill, xy, yaw = manual.inputs(1 / CONTROL_HZ)
-            else:
-                yaw = math.radians(np.interp(seconds, times, headings))
-                skill = next(s["skill"] for s in reversed(schedule) if seconds >= s["time_s"])
-            physics.visitor.set_pose(x_m=xy[0], y_m=xy[1], yaw_rad=yaw)
-            state = physics.read_state()
-            reference = policy.step(
-                skill=skill,
-                joints=state.joints,
-                joint_velocities=state.joint_velocities,
-                root_pose=state.root_pose,
-                root_velocity=state.root_velocity,
-                visitor_xy=(state.visitor.x_m, state.visitor.y_m),
-                torso_yaw=state.torso_yaw,
-            )
-        window = reference.trajectory_window(physics.names)
-        if window is not None:
-            tracker.send_reference(window)
-            starts.append(reference.start_frame)
-        physics.advance_control_tick()
-        if tick >= 0:
-            state = physics.read_state()
-            record(rows, seconds, skill, state)
-            if manual:
-                rows["accepted_skill"].append(policy.active_skill)
-                manual.update(tick, seconds, state, policy)
-            if tick % 300 == 0:
-                print(f"{seconds:.1f}s  {skill}", flush=True)
+            yaw = math.radians(np.interp(seconds, times, headings))
+            skill = next(s["skill"] for s in reversed(schedule) if seconds >= s["time_s"])
+        physics.visitor.set_pose(x_m=xy[0], y_m=xy[1], yaw_rad=yaw)
+        state = physics.read_state()
+        reference = policy.step(
+            skill=skill,
+            joints=state.joints,
+            joint_velocities=state.joint_velocities,
+            root_pose=state.root_pose,
+            root_velocity=state.root_velocity,
+            visitor_xy=(state.visitor.x_m, state.visitor.y_m),
+            torso_yaw=state.torso_yaw,
+        )
+        send_and_advance(reference)
+        state = physics.read_state()
+        record(rows, seconds, skill, state)
+        if manual:
+            rows["accepted_skill"].append(policy.active_skill)
+            manual.update(tick, seconds, state, policy)
+        if tick % 300 == 0:
+            print(f"{seconds:.1f}s  {skill}", flush=True)
 
     np.savez_compressed(out / "executed_trajectory.npz", **rows, joint_names=physics.names,
                         reference_start_frames=starts)
@@ -103,10 +107,7 @@ def run_policy(physics, policy, settings, tracker, out, manual=None):
 def run(out, settings_path):
     settings = load_settings(settings_path)
     out = out.resolve()
-    backend = yaml.safe_load(SIM_CONFIG.read_text())
-    backend["scene"] = settings["scene"]
-    backend_path = out / "backend.yaml"
-    backend_path.write_text(yaml.safe_dump(backend))
+    backend_path = prepare_sim_config(scene=settings["scene"], output_dir=out)
     manual = ManualControls(out, settings) if settings.get("mode") == "manual" else None
     if manual:
         manual.check_startup()

@@ -36,6 +36,8 @@ class Reference:
 
 
 class MaskedReferencePolicy:
+    warmup_ticks = 175
+
     def __init__(self, checkpoint, joint_names, joint_limits, first_skill="wave_greet"):
         state = torch.load(checkpoint, map_location="cpu", weights_only=True)
         spec = state.get("masked_policy", {})
@@ -81,9 +83,9 @@ class MaskedReferencePolicy:
         return True
 
     def warmup(self, tick, root_pose, joints):
-        """Use 175 initialization ticks before the first live skill observation."""
-        if not 0 <= tick < 175:
-            raise ValueError("Warmup tick must be in [0, 174]")
+        """Generate one initialization reference before the first live skill observation."""
+        if not 0 <= tick < self.warmup_ticks:
+            raise ValueError(f"Warmup tick must be in [0, {self.warmup_ticks})")
         if self.start_pose is None:
             self.start_pose = np.r_[joints, pelvis_angles(root_pose[3:7])]
         if tick % 10 == 0:
@@ -147,7 +149,7 @@ class MaskedReferencePolicy:
         frame = masked_frames(np.asarray(joints), np.asarray(joint_velocities), root, np.asarray(root_velocity),
                               visitor, seconds, conditioning_at(seconds, self.timeline), self.mx, self.masks[active])
         self.history.append(frame)
-        cursor = self.frame + 175
+        cursor = self.frame + self.warmup_ticks
         publish = self.frame % 10 == 0
         if publish:
             self._replan(cursor, joints, root, visitor, torso_yaw)
