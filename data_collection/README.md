@@ -15,7 +15,6 @@ The old workspace is a preserved source, not the destination for new data.
   split definitions are separate from collections.
 - `configs/`: canonical original recipes; generation/capture has not been run.
 - `contracts/dataset/1.0.0/`: core contract and recognized annotation profiles.
-- `scripts/processing/`: tested smoke, fast and general conversion/migration tools.
 - `scripts/validation/`: read-only numerical, metadata, path and hash checks.
 - `scripts/validation/validate_selection.py`: read-only selected-file and group/split checks.
 - `tests/`: synthetic fixtures, no real robot or simulation launch.
@@ -79,9 +78,19 @@ python3 -m data_collection.scripts.validation.validate_selection data_collection
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s data_collection/tests -q
 ```
 
-CLI validation writes JSON to stdout, never changes a trajectory. The migration
-command requires explicit source/target and preserves originals. Do not rerun capture
-or regenerate motions merely to inspect or validate data.
+CLI validation writes JSON to stdout and preserves the input trajectories.
+
+## Archived v1 migration tools
+
+The tag `data-collection-before-migration-cleanup` contains the four historical
+converters, their tests and the migration instructions. Read the original guide
+from the workspace root:
+
+```sh
+git show data-collection-before-migration-cleanup:data_collection/scripts/processing/README.md
+```
+
+Migration reports and provenance remain in `docs/migration/`.
 
 ## Existing generation/capture tools
 
