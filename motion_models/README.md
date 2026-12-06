@@ -13,6 +13,8 @@ Run these commands from the workspace root.
 | Evaluate the default checkpoint in simulation | Linux host | `bash evaluation/run_files/evaluate.sh --scenario turn_in_place` |
 | Select a checkpoint interactively | Linux host | `bash evaluation/run_files/evaluate.sh --serve` |
 
+The active training configuration is [config/masked_flow/config.yaml](config/masked_flow/config.yaml). To run inference or evaluation after cloning, provision the checkpoint at the default path above or select another compatible checkpoint. Git ignores the trained weights.
+
 Training reads the MLP100 initialization weights from the sibling workspace
 `socialnav_humanoid_ws`. Offline inference uses the trained checkpoint and the
 episode's matching JSON metadata. Choose a new output filename for each prediction.
@@ -25,6 +27,8 @@ episode=data_collection/data/processed/multi_skill/wave_greet_beckon_recovery_v2
 output=motion_models/outputs/offline_wb_08.npz
 bash motion_models/run_files/infer_masked_flow.sh "$checkpoint" "$episode" "$output"
 ```
+
+A successful prediction prints the reference-frame and replan counts. The new NPZ contains `time_s`, `joint_names`, the per-frame `sonic_reference`, and the planned windows in `future_references` with their `future_start_frames`.
 
 The model architecture, historical benchmark commands and results are documented in [Masked Flow](MASKED_FLOW.md).
 

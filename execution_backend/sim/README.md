@@ -52,7 +52,7 @@ LowCmd test, start [Robot Control](../../robot_control/README.md) in a second te
 
 ## Simulated visitor
 
-Select the visitor scene in `execution_backend/sim/config/config.yaml` when a
+For a standalone simulator, select the visitor scene in `execution_backend/sim/config/config.yaml` when a
 trial needs a visitor on the flat G1 floor:
 
 ```yaml
@@ -64,7 +64,9 @@ The gold marker shows its forward direction. The backend uses world coordinates
 (+X forward, +Y left), metres for position, and radians for yaw. Zero yaw faces
 +X. An in-place turn changes the yaw while keeping the current x and y.
 
-A runner in the simulation process can use the following API from the physics
+Scripted and Web trials select their own scene through Evaluation settings. The runner calls `prepare_sim_config()` to write the effective settings into the trial directory. See the [public interface index](../../ARCHITECTURE.md#public-interface-index) for state reads, control ticks and rendering through `G1Simulation` and `ReplayScene`.
+
+The following Backend-internal example accesses MuJoCo directly from the physics
 thread between steps. `read_pose()` reads the visitor body's world transform.
 The standalone simulator command above opens the same scene when selected.
 

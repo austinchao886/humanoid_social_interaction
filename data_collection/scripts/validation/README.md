@@ -26,7 +26,7 @@ A collection has `collection.json`, `manifest.jsonl`, a referenced robot-spec JS
 and `episodes/ID.npz` + `episodes/ID.json`. Manifest paths and robot-spec paths are
 relative to the collection root and must remain inside it. Contract and registry
 are supplied explicitly, verified against collection ID/version/SHA256, and inherited
-by every episode. This v1 is a pre-migration draft; the user-approved 2D visitor correction updates it in place. Once published for admitted data, revised rules require a new version.
+by every episode. Existing collections and dataset selections identify the published 1.0.0 contract by version and SHA256. It represents visitor position and velocity in 2D. Publish revised rules as a new contract version so earlier collections remain verifiable.
 SHA256 always refers to exact file bytes, not reserialized JSON.
 
 The robot spec contains `robot_model`, ordered unique `joint_names`, and optionally

@@ -1,6 +1,14 @@
 # Interactive G1 evaluation
 
-On the Linux workstation host, from the workspace root:
+## Before running a trial
+
+On the Linux workstation host, start from the workspace root. A manual or scripted trial needs:
+
+- A compatible checkpoint on disk. The default is `motion_models/outputs/masked_wave_beckon_v1/checkpoint.pt`.
+- The pinned SONIC image from [the Docker profile](../docker/config/config.yaml), its vendor runtime files, and Docker GPU access (default GPU 1; select another with `EVALUATION_GPU`). H.264 export uses the local `social-motion/kimodo:1aece8c-workspace-v2` image.
+- A standing clip. The default directory is `../socialnav_humanoid_ws/motion_exchange/motions/greet26-v1-front`. For a different clip, export `EVALUATION_STAND_CLIP=/absolute/path/to/clip` in the host shell before launching the console or scripted trial. Point it to the complete clip directory. The launcher checks for `body_pos.csv` before creating a scripted trial.
+
+## Open the Web console
 
 ```bash
 bash evaluation/run_files/evaluate.sh --serve

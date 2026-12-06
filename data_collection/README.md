@@ -3,6 +3,8 @@
 Canonical skills live in `data/skills.json`. Collections use Dataset Contract v1.
 The old workspace is a preserved source, not the destination for new data.
 
+For existing data, use the validation commands below to check a collection or dataset selection, then choose an episode for replay. The files in [configs/](configs/README.md) preserve collection recipes from the original workspace.
+
 ## Structure
 
 - `data/raw/`: byte-preserved Kimodo and PICO inputs, including unlabeled recordings.

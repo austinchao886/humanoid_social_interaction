@@ -16,6 +16,8 @@ another whole-body policy or replace native SONIC keyboard handling.
 - `execution_backend/sim/scripts/runtime.py`: shared Docker inspection/creation/reuse; Robot Control delegates runtime management to it.
 - `run_files/run.sh`: source-safe wrapper. Sourcing starts nothing.
 
+Operators use `run_files/run.sh` for an interactive SONIC session. Sim Evaluation uses [open_sim_session()](sonic/scripts/sim_session.py) to coordinate tracker readiness and reference streaming with the trial. See the [public interface index](../ARCHITECTURE.md#public-interface-index).
+
 ## Check now
 
 The launcher uses PyYAML to read the module settings and Docker profile.
@@ -27,7 +29,7 @@ From humanoid_motion_ws:
 bash robot_control/run_files/run.sh check
 ```
 
-This reads config/files and queries Docker image/container metadata. It does not
+On the host, this checks configuration files and inspects Docker image/container metadata. Inside the configured SONIC container, it checks the mounted paths and configuration directly. It does not
 create/start a container, run the SONIC binary, publish DDS, or start simulation.
 Exit 0 means launch configuration is complete, 1 means errors, 2 means prerequisites
 remain pending. It does **not** certify shared libraries, a running simulator,
