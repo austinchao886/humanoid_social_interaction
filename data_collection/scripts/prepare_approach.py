@@ -11,6 +11,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 import yaml
 
+from data_collection.scripts.approach_quality import turn_first_metrics
 from data_collection.scripts.common.paths import DATASET_CONTRACT_PATH, DATA_COLLECTION_ROOT
 from data_collection.scripts.common.serialization import write_json
 from data_collection.scripts.validation.validate_dataset import sha256_file, validate
@@ -75,7 +76,9 @@ def prepare(raw, dest):
         sim = dict(bundle)
     with np.load(raw / "planner.npz", allow_pickle=False) as bundle:
         planner = dict(bundle)
-    metrics = measure(sim, cfg)
+    route_id = cfg.get("route_id")
+    episode_id = route_id.replace("_","-") + "-001" if route_id else EPISODE
+    metrics = turn_first_metrics(sim, cfg) if route_id else measure(sim, cfg)
     write_json(raw / "metrics.json", metrics)
     if not metrics["behavior_passed"]:
         raise ValueError(f"Behavior gates failed: {metrics}")
@@ -153,8 +156,8 @@ def prepare(raw, dest):
         folder = Path(tmp) / dest.name
         episodes = folder / "episodes"
         episodes.mkdir(parents=True)
-        npz = episodes / f"{EPISODE}.npz"
-        metadata = episodes / f"{EPISODE}.json"
+        npz = episodes / f"{episode_id}.npz"
+        metadata = episodes / f"{episode_id}.json"
         times = t - t[0]
         np.savez_compressed(
             npz,
@@ -166,10 +169,10 @@ def prepare(raw, dest):
         write_json(
             metadata,
             dict(
-                episode_id=EPISODE,
+                episode_id=episode_id,
                 collection_id=dest.name,
                 provenance=provenance,
-                group_id="straight-turn-away-v1",
+                group_id=route_id or "straight-turn-away-v1",
                 frames=frames,
                 skill_schedule=[
                     dict(start_s=0.0, end_s=float(times[-1] + 0.02), skill_id="approach_visitor")
@@ -212,7 +215,7 @@ def prepare(raw, dest):
             ),
         )
         entry = dict(
-            episode_id=EPISODE,
+            episode_id=episode_id,
             trajectory_path=str(npz.relative_to(folder)),
             trajectory_sha256=sha256_file(npz),
             metadata_path=str(metadata.relative_to(folder)),

@@ -22,8 +22,8 @@ approach_visitor:
 approach_routes:
   static_left:  {bearing_deg: 65, visitor_yaw_deg: -35, speed_m_s: 0}
   static_right: {bearing_deg: -55, visitor_yaw_deg: 70, speed_m_s: 0}
-  incoming_left:  {bearing_deg: 50, course_offset_deg: 8, speed_m_s: 0.12}
-  incoming_right: {bearing_deg: -55, course_offset_deg: -10, speed_m_s: 0.16}
+  incoming_left:  {bearing_deg: 50, course_offset_deg: 5, speed_m_s: 0.10, walk_end_s: 12}
+  incoming_right: {bearing_deg: -55, course_offset_deg: -7, speed_m_s: 0.15, walk_end_s: 12.5}
 approach_route_defaults:
   duration_s: 23
   walk_start_s: 3
@@ -31,4 +31,5 @@ approach_route_defaults:
   turn_release_deg: 12
   turn_dwell_s: 0.20
   turn_lead_rad: 0.55
-  incoming_lead_s: 0.38
+  incoming_lead_s: 0.12
+  max_retreat_gait_m_s: 0.48

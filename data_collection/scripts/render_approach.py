@@ -21,6 +21,10 @@ def render(raw):
         times = archive["time_s"]
         poses = archive["qpos"]
         visitor = archive["visitor_xy_yaw"]
+        route = cfg.get("route_id")
+        if route:
+            released = np.flatnonzero(~archive["aligning"])
+            release_s = archive["commands"][released[0], 0] if released.size else times[-1]
     distance = np.linalg.norm(visitor[:, :2] - poses[:, :2], axis=1)
     target = cfg["desired_distance_m"]
     with (raw / "distance.csv").open("w", newline="") as stream:
@@ -39,16 +43,14 @@ def render(raw):
         writer.writerows(zip(times, *poses[:, :2].T, *visitor.T, distance))
     fig, ax = plt.subplots(figsize=(10.8, 4.4), constrained_layout=True)
     ax.axhspan(target - 0.1, target + 0.1, color="#53956a", alpha=0.14, label="0.80–1.00 m")
-    ax.axvspan(
-        cfg["turn_start_s"], cfg["turn_end_s"], color="#c78e32", alpha=0.13, label="Visitor turns"
-    )
-    ax.axvspan(
-        cfg["walk_start_s"],
-        cfg["walk_end_s"],
-        color="#3875ad",
-        alpha=0.09,
-        label="Visitor walks away",
-    )
+    if route:
+        ax.axvspan(0, release_s, color="#c78e32", alpha=0.13, label="G1 turns")
+    else:
+        ax.axvspan(cfg["turn_start_s"], cfg["turn_end_s"], color="#c78e32", alpha=0.13,
+                   label="Visitor turns")
+    if not route or cfg["speed_m_s"] > 0:
+        ax.axvspan(cfg["walk_start_s"], cfg["walk_end_s"], color="#3875ad", alpha=0.09,
+                   label="Visitor approaches" if route else "Visitor walks away")
     ax.axhline(target, color="#397249", ls="--", lw=1, label="0.90 m target")
     ax.plot(times, distance, color="#123654", lw=1.8, label="Measured distance")
     ax.set(
@@ -65,6 +67,10 @@ def render(raw):
 
     scene = ReplayScene(cfg["scene"])
     view = CameraView([1.6, 0, 0.78], 104, -13, 5.1)
+    if route:
+        all_xy = np.vstack([poses[:, :2], visitor[:, :2]])
+        center = (all_xy.min(axis=0) + all_xy.max(axis=0)) * 0.5
+        view = CameraView([*center, 0.65], 105 + cfg["bearing_deg"], -26, 4.4)
     width, height, fps = 960, 544, 25
     writer = cv2.VideoWriter(
         str(raw / "replay.capture.mp4"), cv2.VideoWriter_fourcc(*"mp4v"), fps, (width, height)
@@ -77,7 +83,14 @@ def render(raw):
                 i = min(len(times) - 1, np.searchsorted(times, t))
                 renderer.set_pose(poses[i], visitor[i])
                 image = cv2.cvtColor(renderer.render(view), cv2.COLOR_RGB2BGR)
-                if t < cfg["turn_start_s"]:
+                if route:
+                    if t < release_s:
+                        phase = "G1 turns toward visitor"
+                    elif cfg["speed_m_s"] and cfg["walk_start_s"] <= t < cfg["walk_end_s"]:
+                        phase = "Incoming visitor"
+                    else:
+                        phase = "Stationary visitor"
+                elif t < cfg["turn_start_s"]:
                     phase = "Approach & settle"
                 elif t < cfg["turn_end_s"]:
                     phase = "Visitor turns in place"
@@ -87,6 +100,8 @@ def render(raw):
                     phase = "Visitor walks away"
                 else:
                     phase = "Follow & settle"
+                if route:
+                    phase = f"{route.replace('_', ' ')}  |  {phase}"
                 cv2.rectangle(image, (0, 0), (width, 41), (40, 35, 28), -1)
                 cv2.putText(
                     image,

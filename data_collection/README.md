@@ -84,6 +84,46 @@ over the whole run and zero visitor contacts. The validator accepted one episode
 with 1,300 paired samples and zero warnings. Three earlier tuning runs were
 excluded for distance, idle or facing errors.
 
+### Turn toward stationary and incoming visitors
+
+From the Linux GPU host in the workspace root, select an optional route:
+
+```sh
+bash data_collection/run_files/collect_approach.sh incoming_right
+bash data_collection/run_files/finish_approach.sh run-ID approach_incoming_right_v1
+```
+
+Choose `static_left`, `static_right`, `incoming_left` or `incoming_right`.
+Omitting the route selects the original `turn_follow` demonstration. Bearings and
+initial visitor headings are relative to G1's torso at the end of standing
+initialization. Incoming visitors walk in a straight line with a small course
+offset toward the starting robot location. The settings snapshot includes the
+selected route, visitor speed, walk interval and teacher parameters.
+
+The teacher sends zero translational speed while turning until the measured torso
+faces within 12° for ten consecutive control ticks. For a closing visitor it
+projects relative velocity onto the line of sight to anticipate the gap, then
+commands a slower forward step, idle or a backward step. The facing command
+continues to point toward the visitor. Each route has its own episode and group ID.
+
+| Recorded route | Initial bearing | Visitor speed | Start of translation | Final gap | Largest measured retreat |
+|---|---:|---:|---:|---:|---:|
+| `static_left` · `run-dHEYDxoP` | +65° | 0 | 1.40 s | 0.915 m | — |
+| `static_right` · `run-yHJRk3vg` | −55° | 0 | 1.56 s | 0.917 m | — |
+| `incoming_left` · `run-LDk49lB4` | +50° | 0.10 m/s | 1.18 s | 0.865 m | 0.625 m |
+| `incoming_right` · `run-t4JC2B0S` | −55° | 0.15 m/s | 1.72 s | 0.985 m | 0.840 m |
+
+The translation times mark release of the first walking command. During the turn,
+maximum measured pelvis displacement ranged from 2.0 to 5.0 cm. For incoming
+visitors, the fraction of physics samples within 0.80–1.00 m after first entering
+the band and before the visitor stopped was 100% (left) and 96.1% (right). Retreat
+is the largest drop in cumulative measured pelvis travel projected onto torso
+forward during the visitor walk. All four runs ended in band, with zero visitor
+contacts. After turn release, the largest 95th-percentile facing error was 10.7°
+and the single largest error was 15.2°. Each accepted episode spans 23 s with
+1,150 aligned planner packets. Two earlier incoming runs were excluded, one for
+contact and one for spending too little of its tracking interval in band.
+
 ## Replay one episode in MuJoCo
 
 Edit `collection` and `episode` at the top of `run_files/replay.sh`. Use a path
