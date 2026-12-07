@@ -2,6 +2,7 @@
 import argparse
 from collections import defaultdict
 from contextlib import ExitStack
+import json
 import math
 from pathlib import Path
 
@@ -11,6 +12,7 @@ import numpy as np
 import yaml
 import zmq
 
+from data_collection.scripts.approach_takeover import StallDetector, load_learner, send_learner
 from data_collection.scripts.approach_route import RouteGeometry, TurnFirst
 from data_collection.scripts.yield_response import CorridorFootprint, YieldResponse
 from execution_backend.sim.scripts.g1_simulation import G1Simulation
@@ -70,6 +72,12 @@ def collect(out):
         tracker.enter_control(lambda: physics.step(hold=True))
         physics.advance_for(3.5, hold=True)
         physics.wait_for_standing()
+        takeover = cfg.get("takeover")
+        learner = load_learner(takeover, physics, tracker) if takeover else None
+        detector = None
+        if takeover:
+            phase = "sidestep" if cfg["pass_speed_m_s"] else "retreat"
+            detector = StallDetector(takeover, phase)
         initial = physics.read_state()
         route = RouteGeometry(initial.root_pose[:2], initial.torso_yaw, cfg) if "route_id" in cfg else None
         origin = route.origin if route else initial.root_pose[:2] + [cfg["initial_distance_m"], 0]
@@ -112,7 +120,15 @@ def collect(out):
                         (mode, move, face, speed),
                     )
                 rows["response_phase"].append(yielding.phase)
-            tracker.send_planner_command(mode, move, face, speed)
+            if detector:
+                axis = yielding.normal if yielding.phase == "sidestep" else -np.asarray(face[:2])
+                detector.update(t, state.root_pose[:2], yielding.phase, axis)
+            if detector and detector.trigger is None:
+                send_learner(learner, state, physics, tracker)
+            else:
+                if detector and t - detector.trigger["request_s"] < .16:
+                    tracker.request_planner()
+                tracker.send_planner_command(mode, move, face, speed)
             walking = bool(mode)
             previous = xy
             commands.append([t, mode, *move[:2], *face[:2], speed])
@@ -136,6 +152,12 @@ def collect(out):
                 physics.step()
             drain()
             tracker.check_running()
+            if detector and detector.trigger and t - detector.trigger["request_s"] >= takeover["label_duration_s"] + .8:
+                break
+        if detector:
+            if not detector.trigger:
+                raise RuntimeError("Learner never met the stall condition")
+            (out / "intervention.json").write_text(json.dumps(detector.trigger, indent=2))
         np.savez_compressed(out / "physics.npz", **rows, names=physics.names, commands=commands)
         np.savez_compressed(out / "planner.npz", **native)
 
