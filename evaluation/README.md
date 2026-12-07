@@ -71,3 +71,7 @@ bash evaluation/run_files/render.sh "$left" evaluation/outputs/comparison.mp4 \
 ```
 
 The same clip options apply to a comparison. Completed open-floor G1 runs from the original benchmark are also supported. Their recorded base and named joints are displayed in the Evaluation G1 scene.
+
+## Measure a near-visitor Teacher handover
+
+From the root of the materialized terminal-approach workspace on the simulation host, run `bash evaluation/run_files/test_teacher_turn.sh torso30_replay paced left 1`. The launcher creates a fresh output directory. Use `right` for the other placement, `baseline` for the current Teacher and a new repeat number for each fresh simulation. In the pinned SONIC environment run `python -m evaluation.scripts.assess_torso_turn_probe evaluation/outputs/torso30_replay` to score the completed runs. Acceptance requires 2 s of uninterrupted torso alignment within 15°, horizontal distance in 0.80–1.00 m throughout, and zero visitor contact. See the [runtime prerequisites, replay and results](experiments/torso30_teacher_v1/README.md).

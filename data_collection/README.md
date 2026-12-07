@@ -109,3 +109,7 @@ Edited motions and cycles are Reference Episodes in normal Collections. The arm
 Collection explicitly uses 14 arm joints; the Beckon reference uses 29 joints.
 No missing leg joints, measured execution or neutral hold durations are fabricated.
 See docs/migration/collection_normalization_report.json for the latest changes.
+
+## Near-visitor Teacher handover in simulation
+
+The optional `HandoverFrame.near_turn` command is for a stationary visitor already near the target distance. Evaluation starts it at the recorded 12 s handoff. It uses the torso bearing and converts navigation commands into the native planner's initial pelvis frame. The evaluation launcher accepts `paced` to use the adjusted Teacher and `baseline` to use the original Teacher. See the [experiment and measured range](../evaluation/experiments/torso30_teacher_v1/README.md).
