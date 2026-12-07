@@ -3,8 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 root="$PWD"
-if (( $# > 2 )); then
-    echo "Usage: bash data_collection/run_files/collect_approach.sh [ROUTE [TAKEOVER_CHECKPOINT]]" >&2
+if (( $# > 3 )); then
+    echo "Usage: bash data_collection/run_files/collect_approach.sh [ROUTE [TAKEOVER_CHECKPOINT [brake]]]" >&2
     exit 2
 fi
 clip="${EVALUATION_STAND_CLIP:-$(dirname "$root")/socialnav_humanoid_ws/motion_exchange/motions/greet26-v1-front}"
@@ -24,7 +24,8 @@ getent passwd root "$(id -u)" > "$out/passwd"
 git rev-parse HEAD > "$out/source_commit.txt"
 git diff HEAD -- data_collection robot_control > "$out/source.patch"
 options=()
-if [[ $# == 2 ]]; then options=(--takeover-checkpoint "$2"); fi
+if (( $# >= 2 )); then options=(--takeover-checkpoint "$2"); fi
+if (( $# == 3 )); then options+=(--focus "$3"); fi
 python3 -m data_collection.scripts.approach_route "${1:-turn_follow}" "$out/settings.yaml" "${options[@]}"
 printf '%s\n' "${profile[2]}" > "$out/image_id.txt"
 (

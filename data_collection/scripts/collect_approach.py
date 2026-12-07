@@ -12,7 +12,7 @@ import numpy as np
 import yaml
 import zmq
 
-from data_collection.scripts.approach_takeover import StallDetector, load_learner, send_learner
+from data_collection.scripts.approach_takeover import BrakeDetector, StallDetector, load_learner, send_learner
 from data_collection.scripts.approach_route import RouteGeometry, TurnFirst
 from data_collection.scripts.yield_response import CorridorFootprint, YieldResponse
 from execution_backend.sim.scripts.g1_simulation import G1Simulation
@@ -77,7 +77,7 @@ def collect(out):
         detector = None
         if takeover:
             phase = "sidestep" if cfg["pass_speed_m_s"] else "retreat"
-            detector = StallDetector(takeover, phase)
+            detector = BrakeDetector(takeover) if takeover.get("focus") == "brake" else StallDetector(takeover, phase)
         initial = physics.read_state()
         route = RouteGeometry(initial.root_pose[:2], initial.torso_yaw, cfg) if "route_id" in cfg else None
         origin = route.origin if route else initial.root_pose[:2] + [cfg["initial_distance_m"], 0]
@@ -120,7 +120,10 @@ def collect(out):
                         (mode, move, face, speed),
                     )
                 rows["response_phase"].append(yielding.phase)
-            if detector:
+            if isinstance(detector, BrakeDetector):
+                course = route.velocity / np.linalg.norm(route.velocity)
+                detector.update(t, initial.root_pose[:2], state.root_pose[:2], xy, course, robot_velocity)
+            elif detector:
                 axis = yielding.normal if yielding.phase == "sidestep" else -np.asarray(face[:2])
                 detector.update(t, state.root_pose[:2], yielding.phase, axis)
             if detector and detector.trigger is None:
@@ -152,7 +155,7 @@ def collect(out):
                 physics.step()
             drain()
             tracker.check_running()
-            if detector and detector.trigger and t - detector.trigger["request_s"] >= takeover["label_duration_s"] + .8:
+            if detector and detector.trigger and "label_until_s" not in takeover and t - detector.trigger["request_s"] >= takeover["label_duration_s"] + .8:
                 break
         if detector:
             if not detector.trigger:

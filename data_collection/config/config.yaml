@@ -76,3 +76,9 @@ approach_takeover:
   label_duration_s: 2.60
   teacher_step_window_s: 1.50
   step_m: {retreat: 0.05, sidestep: 0.10}
+
+approach_braking:
+  capture_tolerance_m: 0.16
+  min_travel_m: 0.05
+  min_back_speed_m_s: 0.08
+  settled_speed_m_s: 0.06
