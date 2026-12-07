@@ -40,8 +40,16 @@ def validate_timeline(times, duration, label):
         raise ValueError(f"{label} must be in increasing order within the trial")
 
 
-def prepare_trial(path, scenario, checkpoint, pilot_route=None, yield_route=None):
+def prepare_trial(path, scenario, checkpoint, pilot_route=None, yield_route=None, approach_feedback=False):
     settings = load_settings(path, scenario)
+    if approach_feedback:
+        if yield_route not in settings.get("feedback_routes", {}):
+            raise ValueError("Choose a configured --yield-route for --approach-feedback")
+        profile = settings["feedback_routes"][yield_route]
+        settings.update(approach_feedback=profile["mode"], replan_ticks=profile["replan_ticks"])
+        if ("paired_start" in settings and
+                settings["paired_start"]["replan_ticks"] != profile["replan_ticks"]):
+            raise ValueError("Paired start and feedback route require the same replan period")
     if pilot_route or yield_route:
         from data_collection.scripts.approach_route import PILOT_MOTIONS, pilot_settings, yield_settings
 
@@ -97,6 +105,8 @@ def main():
     parser.add_argument("--scenario", help="Override the default scenario")
     parser.add_argument("--config", type=Path, default=CONFIG, help="Evaluation settings YAML")
     parser.add_argument("--checkpoint", type=Path, help="Use a checkpoint from this workspace")
+    parser.add_argument("--approach-feedback", action="store_true",
+                        help="Apply the configured live heading or braking feedback for a yielding route")
     routes = parser.add_mutually_exclusive_group()
     routes.add_argument("--pilot-route", metavar="GROUP:MOTION")
     routes.add_argument("--yield-route", metavar="ROUTE")
@@ -105,7 +115,7 @@ def main():
         print("\n".join(scenario_names()))
         return
     try:
-        print(prepare_trial(args.config, args.scenario, args.checkpoint, args.pilot_route, args.yield_route))
+        print(prepare_trial(args.config, args.scenario, args.checkpoint, args.pilot_route, args.yield_route, args.approach_feedback))
     except (KeyError, OSError, TypeError, ValueError) as exc:
         parser.exit(2, f"{parser.prog}: {exc}\n")
 

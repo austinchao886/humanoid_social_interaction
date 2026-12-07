@@ -63,6 +63,17 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
         from evaluation.scripts.paired_start import PairedStart
 
         pair = PairedStart(physics, policy, settings, ROOT, out)
+    feedback = None
+    if settings.get("approach_feedback"):
+        from motion_models.scripts.approach_feedback import ApproachFeedback
+
+        if not pilot or probe or manual or schedule != [{"time_s": 0., "skill": "approach_visitor"}]:
+            raise ValueError("Approach feedback requires a live, single-skill approach trial")
+        mode = settings["approach_feedback"]
+        feedback = ApproachFeedback(settings["approach_feedback_settings"], mode, policy, physics.names)
+    period = settings.get("replan_ticks", 10) if feedback is not None else 10
+    if period not in (10, 20):
+        raise ValueError("Approach reference inference supports 10 or 20 control ticks")
     advance = physics.step if pair is None else pair.advance
 
     def send_and_advance(window):
@@ -141,8 +152,11 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
                 visitor_xy=(state.visitor.x_m, state.visitor.y_m),
                 torso_yaw=state.torso_yaw,
                 observation_time_s=state.physics_time_s,
-                allow_replan=pair is None or pair.allow_replan(tick),
+                allow_replan=pair.allow_replan(tick) if pair else (tick % period == 0),
             )
+            if feedback is not None and (pair is None or tick >= pair.fork):
+                reference = feedback.update(reference, tick, state.root_pose, state.root_velocity,
+                                            xy, state.torso_yaw)
             window = reference.trajectory_window(physics.names)
             if pair and tick == pair.fork:
                 pair.record_plan(reference)

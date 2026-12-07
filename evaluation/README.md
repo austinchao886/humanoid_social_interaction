@@ -203,3 +203,33 @@ This reports when the pelvis first sustains 3 cm of backward displacement,
 average backward speed during both halves of visitor motion, the last
 sustained quiet period along the visitor's course and the actual horizontal gap.
 See the [checkpoint comparison](REPLAN_COMPARISON.md) for route outcomes and plots.
+
+## Test facing and braking with a fixed approach checkpoint
+
+From the Linux GPU workspace root, run the opt-in feedback preset on each route.
+
+```sh
+for route in pass_left retreat_stop pass_right; do
+  bash evaluation/run_files/evaluate.sh --yield-route "$route" --approach-feedback \
+    --checkpoint motion_models/outputs/approach_left_brake_v1/final.pt
+done
+```
+
+The operator chooses the route. Its entry in `feedback_routes` selects a
+0.4 s model period for left yielding and 0.2 s for retreat and right yielding.
+The same existing tracker receives a trajectory every 0.2 s. Lateral feedback
+adjusts the waist yaw and pelvis yaw reference from live visitor bearing and
+measured torso yaw. Retreat feedback uses measured relative radial velocity
+to project the gap and blend the learned gait toward the checkpoint standing
+pose. A bounded alternating joint correction helps close a remaining gap
+after visitor motion stops. Near the target, a standing hold dampens the gait. Recovery requires a persistent low-speed miss. Parameters are in `approach_feedback_settings`.
+The runner can combine this preset with a matching paired-start YAML.
+
+A completed trial writes `approach.mp4`, `pilot_metrics.json` and the measured
+`pilot_trajectory.npz`. The assessment uses the horizontal pelvis-to-visitor
+distance and the measured torso yaw error to the visitor. See the
+[measured outcomes and curves](APPROACH_FACING_STOP.md).
+
+From the workspace root inside the SONIC runtime, export the 200 Hz time series
+with `python -m evaluation.scripts.approach_tracking evaluation/outputs/TRIAL/pilot_trajectory.npz /tmp/tracking.csv`.
+The signed yaw error wraps to ±180° and is positive when the visitor lies to the torso's left.
