@@ -1,0 +1,151 @@
+diff --git a/evaluation/scripts/render_pelvis_yaw.py b/evaluation/scripts/render_pelvis_yaw.py
+index 3bd44b3..2091c75 100644
+--- a/evaluation/scripts/render_pelvis_yaw.py
++++ b/evaluation/scripts/render_pelvis_yaw.py
+@@ -21,13 +21,13 @@ def arrow(image, origin, angle, color):
+     cv2.arrowedLine(image, origin, tip, color, 2, cv2.LINE_AA, tipLength=0.3)
+
+
+-def render(folder, repeat, *, cache_resend=False, cached_heading=False):
++def render(folder, repeat, *, cache_resend=False, cached_heading=False, compare_starts=False):
+     modes = ("resend", "fresh") if cache_resend else ("current", "model")
+     titles = ("Resend cached motion", "New plans only") if cache_resend else ("Current output", "Model pelvis yaw")
+     if cached_heading:
+         modes = ("reset", "keep")
+         titles = ("Reset heading on cache", "Keep heading on cache")
+-    comparison_view = cache_resend or cached_heading
++    comparison_view = cache_resend or cached_heading or compare_starts
+     size = (1280, 546)
+     writer = cv2.VideoWriter(
+         str(folder / f"repeat_{repeat}.capture.mp4"), cv2.VideoWriter_fourcc(*"mp4v"), 25, size
+@@ -35,11 +35,16 @@ def render(folder, repeat, *, cache_resend=False, cached_heading=False):
+     if not writer.isOpened():
+         raise OSError("Cannot open comparison capture")
+     try:
+-        for g, origin in (("A", "0.99 m / +6 deg"), ("B", "1.02 m / -8 deg")):
++        origins = {"A": "0.99 m / +6 deg", "B": "1.02 m / -8 deg"}
++        if compare_starts:
++            sections = [[("keep", g, f"Start {g}  |  {origins[g]}") for g in origins]]
++        else:
++            sections = [[(mode, g, title) for mode, title in zip(modes, titles)] for g in origins]
++        for panels in sections:
+             with ExitStack() as stack:
+                 data = []
+                 renderers = []
+-                for mode in modes:
++                for mode, g, _ in panels:
+                     trial = trial_dir(folder, mode, g, repeat)
+                     data.append(stack.enter_context(np.load(trial / "pilot_trajectory.npz")))
+                     scene = ReplayScene(read(trial / "trial.json")["settings"]["scene"])
+@@ -49,6 +54,11 @@ def render(folder, repeat, *, cache_resend=False, cached_heading=False):
+                 np.testing.assert_allclose(data[0]["time_s"], data[1]["time_s"], rtol=0, atol=1e-7)
+                 # Load compressed arrays once before the frame loop.
+                 data = [dict(x) for x in data]
++                axes = []
++                for bundle in data:
++                    course = bundle["visitor_xy_yaw"][-1, :2] - bundle["visitor_xy_yaw"][0, :2]
++                    ax = np.array([course[1], -course[0]])
++                    axes.append(ax / np.linalg.norm(ax))
+                 for t in np.arange(0, 16.5, 1 / 25):
+                     canvas = np.full((size[1], size[0], 3), (37, 30, 25), np.uint8)
+                     for j, (bundle, renderer) in enumerate(zip(data, renderers)):
+@@ -66,12 +76,15 @@ def render(folder, repeat, *, cache_resend=False, cached_heading=False):
+                         canvas[45:459, x : x + 640] = cv2.cvtColor(
+                             renderer.render(view), cv2.COLOR_RGB2BGR
+                         )
+-                        title = titles[j]
++                        _, g, title = panels[j]
+                         text(canvas, title, (x + 16, 30), 0.8)
+                         bearing = np.arctan2(delta[1], delta[0])
+                         torso = bundle["torso_yaw"][idx]
+                         angle = np.degrees(abs(wrap(bearing - torso)))
+-                        text(canvas, f"Start {g}   {origin}    |    {t:05.2f} s", (x + 16, 485))
++                        shift = (q[:2] - bundle["qpos"][0, :2]) @ axes[j]
++                        caption = (f"Time {t:05.2f} s    Lateral shift {shift:+.2f} m" if compare_starts
++                                   else f"Start {g}   {origins[g]}    |    {t:05.2f} s")
++                        text(canvas, caption, (x + 16, 485))
+                         text(
+                             canvas,
+                             f"Gap {np.linalg.norm(delta):.2f} m    Facing error {angle:.1f} deg",
+@@ -97,5 +110,6 @@ if __name__ == "__main__":
+     modes = parser.add_mutually_exclusive_group()
+     modes.add_argument("--cache-resend", action="store_true")
+     modes.add_argument("--cached-heading", action="store_true")
++    modes.add_argument("--compare-starts", action="store_true")
+     args = parser.parse_args()
+-    render(args.directory, args.repeat, cache_resend=args.cache_resend, cached_heading=args.cached_heading)
++    render(args.directory, args.repeat, cache_resend=args.cache_resend, cached_heading=args.cached_heading, compare_starts=args.compare_starts)
+diff --git a/evaluation/scripts/run_trial.py b/evaluation/scripts/run_trial.py
+index a7b4312..e1d56ff 100644
+--- a/evaluation/scripts/run_trial.py
++++ b/evaluation/scripts/run_trial.py
+@@ -227,7 +227,7 @@ def run(out, settings_path):
+                     or settings.get("replan_ticks") != 20 or settings.get("paired_probe") or manual):
+                 raise ValueError("Yaw comparison requires a live left-yield policy at 0.4 s")
+             policy.direct_model_yaw = mode == "model"
+-            policy.yaw_trace = YawTrace()
++            policy.yaw_trace = YawTrace(record_poses=settings.get("record_motion_signals", False))
+             stack.callback(policy.yaw_trace.close)
+         keep_heading = settings.get("keep_cached_heading", False)
+         if "keep_cached_heading" in settings and (
+diff --git a/evaluation/scripts/yaw_trace.py b/evaluation/scripts/yaw_trace.py
+index 093e817..9e839d8 100644
+--- a/evaluation/scripts/yaw_trace.py
++++ b/evaluation/scripts/yaw_trace.py
+@@ -7,10 +7,13 @@ import zmq
+
+
+ class YawTrace:
+-    def __init__(self):
++    def __init__(self, *, record_poses=False):
+         self.socket = zmq.Context.instance().socket(zmq.SUB)
+         self.socket.setsockopt(zmq.SUBSCRIBE, b"g1_debug")
+         self.socket.connect("tcp://127.0.0.1:5557")
++        self.record_poses = record_poses
++        self.raw_pose = []
++        self.sent_joints = []
+         self.native = []
+         self.predictions = []
+         self.publications = []
+@@ -19,13 +22,17 @@ class YawTrace:
+         self.socket.close(0)
+
+     def prediction(self, tick, anchor, knots, interpolated):
+-        self.predictions.append((tick, float(anchor), knots.copy(), interpolated.copy()))
++        self.predictions.append((tick, float(anchor), knots.copy(), interpolated[:, 31].copy()))
++        if self.record_poses:
++            self.raw_pose.append(interpolated.copy())
+
+     def publication(self, tick, warmup, window):
+         if window is not None:
+             # Match the protocol-v1 transport precision, normalization and frame numbering.
+             q = np.asarray(window["root_quat_wxyz"], dtype=np.float32)
+             q = q / np.linalg.norm(q, axis=1, keepdims=True)
++            if self.record_poses:
++                self.sent_joints.append(np.asarray(window["joint_pos_rad"], dtype=np.float32).copy())
+             self.publications.append((tick, window["first_frame"] - warmup, q.copy()))
+         self.drain()
+
+@@ -38,6 +45,9 @@ class YawTrace:
+
+     def save(self, out, trace, joint_positions):
+         self.drain()
++        if self.record_poses:
++            np.savez_compressed(out / "lateral_plans.npz", raw_pose=self.raw_pose,
++                                sent_joints=np.concatenate(self.sent_joints))
+         decision, anchor, knots, dense = map(np.asarray, zip(*self.predictions))
+         packet, first, chunks = zip(*self.publications)
+         index, measured, native_q = map(np.asarray, zip(*self.native))
+diff --git a/motion_models/scripts/masked_inference.py b/motion_models/scripts/masked_inference.py
+index 7fcc5db..d688a5e 100644
+--- a/motion_models/scripts/masked_inference.py
++++ b/motion_models/scripts/masked_inference.py
+@@ -127,7 +127,7 @@ class MaskedReferencePolicy:
+         samples = np.arange(61)
+         plan = PchipInterpolator(np.r_[0, KNOTS], np.vstack((anchor, knots)), axis=0)(samples)
+         if self.yaw_trace is not None:
+-            self.yaw_trace.prediction(self.frame, anchor[31], knots[:, 31], plan[:, 31])
++            self.yaw_trace.prediction(self.frame, anchor[31], knots[:, 31], plan)
+         times = (self.frame + samples) / 50.
+         if self.active_skill != "approach_visitor":
+             plan[:, 15:29] = self.arm(torch.from_numpy(conditioning_at(times, self.timeline))).numpy()
