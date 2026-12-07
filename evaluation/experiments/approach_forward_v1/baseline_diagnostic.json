@@ -1,0 +1,20 @@
+{
+  "teacher_first_in_band_s": 3.4300000000017548,
+  "teacher_distance_7s": 0.8957797288894653,
+  "teacher_hip_pitch_range_rad": 0.8637081384658813,
+  "model_hip_pitch_range_rad": 0.26897233724594116,
+  "leg_mae_rad": 0.16452887654304504,
+  "windows": 30,
+  "mask": {
+    "approach_visitor": [
+      "current_skill",
+      "robot_state",
+      "visitor_relative_xy",
+      "visitor_velocity_xy"
+    ]
+  },
+  "std_xy": [
+    0.7211623191833496,
+    1.4690663814544678
+  ]
+}
