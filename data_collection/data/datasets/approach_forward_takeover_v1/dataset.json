@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "dataset_id": "approach_forward_takeover_v1",
+  "collection_contracts": {
+    "data/processed/approach_visitor/approach_visitor_v1": {
+      "id": "humanoid_motion_dataset",
+      "version": "1.0.0",
+      "sha256": "edfdfbcd1d6a4e820a6561929c3cbe129d9c0c69469bdd410a9ab2dc2c432efc"
+    },
+    "data/processed/approach_visitor/approach_static_left_v1": {
+      "id": "humanoid_motion_dataset",
+      "version": "1.0.0",
+      "sha256": "edfdfbcd1d6a4e820a6561929c3cbe129d9c0c69469bdd410a9ab2dc2c432efc"
+    },
+    "data/processed/approach_visitor/pilot_d_hold_igi5W6AR": {
+      "id": "humanoid_motion_dataset",
+      "version": "1.0.0",
+      "sha256": "edfdfbcd1d6a4e820a6561929c3cbe129d9c0c69469bdd410a9ab2dc2c432efc"
+    },
+    "data/processed/approach_visitor/pilot_a_hold_e4hn4PUf": {
+      "id": "humanoid_motion_dataset",
+      "version": "1.0.0",
+      "sha256": "edfdfbcd1d6a4e820a6561929c3cbe129d9c0c69469bdd410a9ab2dc2c432efc"
+    },
+    "data/processed/approach_visitor/approach_static_right_v1": {
+      "id": "humanoid_motion_dataset",
+      "version": "1.0.0",
+      "sha256": "edfdfbcd1d6a4e820a6561929c3cbe129d9c0c69469bdd410a9ab2dc2c432efc"
+    },
+    "data/processed/approach_visitor/pilot_f_hold_pRlxrrPr": {
+      "id": "humanoid_motion_dataset",
+      "version": "1.0.0",
+      "sha256": "edfdfbcd1d6a4e820a6561929c3cbe129d9c0c69469bdd410a9ab2dc2c432efc"
+    },
+    "data/processed/approach_visitor/forward_stall_02": {
+      "id": "humanoid_motion_dataset",
+      "version": "1.0.0",
+      "sha256": "edfdfbcd1d6a4e820a6561929c3cbe129d9c0c69469bdd410a9ab2dc2c432efc"
+    },
+    "data/processed/approach_visitor/forward_stall_05": {
+      "id": "humanoid_motion_dataset",
+      "version": "1.0.0",
+      "sha256": "edfdfbcd1d6a4e820a6561929c3cbe129d9c0c69469bdd410a9ab2dc2c432efc"
+    },
+    "data/processed/approach_visitor/forward_stall_06": {
+      "id": "humanoid_motion_dataset",
+      "version": "1.0.0",
+      "sha256": "edfdfbcd1d6a4e820a6561929c3cbe129d9c0c69469bdd410a9ab2dc2c432efc"
+    },
+    "data/processed/approach_visitor/forward_stall_07": {
+      "id": "humanoid_motion_dataset",
+      "version": "1.0.0",
+      "sha256": "edfdfbcd1d6a4e820a6561929c3cbe129d9c0c69469bdd410a9ab2dc2c432efc"
+    }
+  },
+  "skill_registry": "1.0.0",
+  "episode_count": 10
+}

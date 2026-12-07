@@ -38,3 +38,5 @@ The Git tag `motion-models-before-baseline-cleanup` contains the first-generatio
 MLP, its shell entry points, and the historical benchmark and scoring scripts.
 For their original commands, run
 `git show motion-models-before-baseline-cleanup:motion_models/MASKED_FLOW.md`.
+
+The [forward-step fine-tuning experiment](../evaluation/experiments/approach_forward_takeover_v1/README.md) records the validated intervention selection, independent candidate weights and training command.

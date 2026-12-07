@@ -109,3 +109,5 @@ Edited motions and cycles are Reference Episodes in normal Collections. The arm
 Collection explicitly uses 14 arm joints; the Beckon reference uses 29 joints.
 No missing leg joints, measured execution or neutral hold durations are fabricated.
 See docs/migration/collection_normalization_report.json for the latest changes.
+
+The [forward-stall intervention experiment](../evaluation/experiments/approach_forward_takeover_v1/README.md) documents the simulated learner-to-Native-Teacher capture, paired trajectory admission and source checks.

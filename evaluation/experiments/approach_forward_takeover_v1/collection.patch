@@ -1,0 +1,212 @@
+diff --git a/data_collection/config/config.yaml b/data_collection/config/config.yaml
+index 5dea5f5..cc0a1f7 100644
+--- a/data_collection/config/config.yaml
++++ b/data_collection/config/config.yaml
+@@ -115,3 +115,15 @@ approach_braking:
+   min_travel_m: 0.05
+   min_back_speed_m_s: 0.08
+   settled_speed_m_s: 0.06
++
++forward_stall_capture:
++  min_travel_m: 0.05
++  speed_window_s: 0.32
++  moving_m_s: 0.06
++  slowing_m_s: 0.035
++  far_gap_m: 1.25
++  teacher_progress_m: 0.10
++  settled_speed_m_s: 0.06
++  replan_ticks: 20
++  direct_model_yaw: true
++  keep_cached_heading: true
+diff --git a/data_collection/scripts/approach_route.py b/data_collection/scripts/approach_route.py
+index 860eb42..5d9827f 100644
+--- a/data_collection/scripts/approach_route.py
++++ b/data_collection/scripts/approach_route.py
+@@ -151,7 +151,12 @@ def main():
+     path = Path(__file__).resolve().parents[1] / "config/config.yaml"
+     config = yaml.safe_load(path.read_text())
+     settings = config["approach_visitor"]
+-    if args.route in config["yield_routes"]:
++    if args.route == "forward_stall":
++        if not args.takeover_checkpoint:
++            parser.error("Forward stall capture requires a learner checkpoint")
++        settings = pilot_settings(config, "h", "hold")
++        settings.update(route_id=args.route, group_id="forward-stall-front", bearing_deg=0, initial_distance_m=2.0)
++    elif args.route in config["yield_routes"]:
+         settings = yield_settings(config, args.route)
+     elif args.route.startswith("pilot_"):
+         parts = args.route.split("_")
+@@ -171,13 +176,17 @@ def main():
+         }
+     if args.takeover_checkpoint:
+         import hashlib
+-        if args.route not in config["yield_routes"]:
++        if args.route != "forward_stall" and args.route not in config["yield_routes"]:
+             parser.error("Takeover needs a configured yielding route")
+         checkpoint = args.takeover_checkpoint.resolve(strict=True).relative_to(Path.cwd())
+         settings["takeover"] = {
+             **config["approach_takeover"], "checkpoint": str(checkpoint),
+             "checkpoint_sha256": hashlib.sha256(checkpoint.read_bytes()).hexdigest(),
+         }
++    if args.route == "forward_stall":
++        settings["takeover"].update(config["forward_stall_capture"], focus="forward", target_m=settings["desired_distance_m"],
++                                    label_until_s=settings["duration_s"] - .12)
++        settings["native_observation_checkpoint"] = str(checkpoint)
+     if args.focus:
+         if args.route != "retreat_stop" or not args.takeover_checkpoint:
+             parser.error("Braking capture requires retreat_stop and a learner checkpoint")
+diff --git a/data_collection/scripts/approach_takeover.py b/data_collection/scripts/approach_takeover.py
+index 9625afd..1360d75 100644
+--- a/data_collection/scripts/approach_takeover.py
++++ b/data_collection/scripts/approach_takeover.py
+@@ -1,5 +1,7 @@
+ """Reactive learner-to-teacher intervention and admission of first-step corrections."""
+
++from collections import deque
++
+ import numpy as np
+
+
+@@ -34,6 +36,40 @@ class StallDetector:
+                 self.start = None
+
+
++class ForwardStall:
++    """Arm on closing motion and transfer after sustained slowing while still far away."""
++
++    def __init__(self, config):
++        self.config = config
++        self.samples = deque()
++        self.origin = None
++        self.armed = False
++        self.trigger = None
++
++    def update(self, time, pelvis, visitor):
++        if self.trigger is not None:
++            return
++        offset = visitor - pelvis
++        gap = float(np.linalg.norm(offset))
++        if self.origin is None:
++            self.origin = gap
++        self.samples.append((time, gap))
++        window = self.config["speed_window_s"]
++        while len(self.samples) > 1 and self.samples[1][0] <= time - window:
++            self.samples.popleft()
++        elapsed = time - self.samples[0][0]
++        if elapsed < window - 1e-8:
++            return
++        speed = (self.samples[0][1] - gap) / elapsed
++        travel = self.origin - gap
++        if travel >= self.config["min_travel_m"] and speed >= self.config["moving_m_s"]:
++            self.armed = True
++        elif (self.armed and travel >= self.config["min_travel_m"]
++              and gap > self.config["far_gap_m"] and speed <= self.config["slowing_m_s"]):
++            self.trigger = dict(request_s=round(time, 6), phase="forward", request_gap_m=gap,
++                                pre_progress_m=travel, pre_speed_m_s=speed, axis=(offset/gap).tolist())
++
++
+ class BrakeDetector:
+     """Transfer a moving learner near the desired gap so the planner finishes the retreat."""
+
+@@ -77,6 +113,7 @@ def load_learner(cfg, physics, tracker):
+     policy = MaskedReferencePolicy(
+         cfg["checkpoint"], physics.names, physics.limits, "approach_visitor"
+     )
++    policy.direct_model_yaw = cfg.get("direct_model_yaw", False)
+     tracker.enable_streaming(physics.step)
+     for tick in range(policy.warmup_ticks):
+         state = physics.read_state()
+@@ -88,7 +125,7 @@ def load_learner(cfg, physics, tracker):
+     return policy
+
+
+-def send_learner(policy, state, physics, tracker):
++def send_learner(policy, state, physics, tracker, *, allow_replan=True):
+     ref = policy.step(
+         skill="approach_visitor",
+         joints=state.joints,
+@@ -98,6 +135,7 @@ def send_learner(policy, state, physics, tracker):
+         visitor_xy=(state.visitor.x_m, state.visitor.y_m),
+         torso_yaw=state.torso_yaw,
+         observation_time_s=state.physics_time_s,
++        allow_replan=allow_replan,
+     )
+     window = ref.trajectory_window(physics.names)
+     if window is not None:
+@@ -132,7 +170,7 @@ def correction_segment(sim, times, modes, event, config):
+     step = float(progress[during].max() - np.interp(requested, t, progress))
+     clip = t <= times[stop - 1]
+     contacts = int(np.sum(sim["contact"][clip]))
+-    if event["phase"] == "brake":
++    if event["phase"] in ("brake", "forward"):
+         final = clip & (t >= times[stop - 1] - 2.0)
+         pelvis = xy[final]
+         gap = np.linalg.norm(sim["visitor_xy_yaw"][final, :2] - pelvis, axis=1)
+@@ -148,6 +186,9 @@ def correction_segment(sim, times, modes, event, config):
+         details = dict(
+             final_gap_m=float(gap[-1]), final_2s_drift_m=drift, final_speed_p95_m_s=still_speed
+         )
++        if event["phase"] == "forward":
++            stable = stable and step >= config["teacher_progress_m"]
++            details["teacher_step_m"] = step
+     else:
+         stable = step >= config["step_m"][event["phase"]]
+         details = dict(teacher_step_m=step)
+diff --git a/data_collection/scripts/collect_approach.py b/data_collection/scripts/collect_approach.py
+index 0eaebbf..d3e4ff4 100644
+--- a/data_collection/scripts/collect_approach.py
++++ b/data_collection/scripts/collect_approach.py
+@@ -12,7 +12,7 @@ import numpy as np
+ import yaml
+ import zmq
+
+-from data_collection.scripts.approach_takeover import BrakeDetector, StallDetector, load_learner, send_learner
++from data_collection.scripts.approach_takeover import BrakeDetector, ForwardStall, StallDetector, load_learner, send_learner
+ from data_collection.scripts.approach_route import RouteGeometry, TurnFirst
+ from data_collection.scripts.yield_response import CorridorFootprint, YieldResponse
+ from execution_backend.sim.scripts.g1_simulation import G1Simulation
+@@ -67,7 +67,9 @@ def collect(out):
+         sim = create_simulator(backend, gui=False)
+         stack.callback(sim.close)
+         physics = G1Simulation(sim, out / "bootstrap/stand", CONTROL_HZ)
+-        tracker = stack.enter_context(open_sim_session(config, out, planner_only=True))
++        takeover = cfg.get("takeover")
++        keep = takeover.get("keep_cached_heading", False) if takeover else False
++        tracker = stack.enter_context(open_sim_session(config, out, planner_only=True, keep_cached_heading=keep))
+         telemetry = zmq.Context.instance().socket(zmq.SUB)
+         stack.callback(telemetry.close, 0)
+         telemetry.setsockopt(zmq.SUBSCRIBE, b"g1_debug")
+@@ -76,10 +78,11 @@ def collect(out):
+         tracker.enter_control(lambda: physics.step(hold=True))
+         physics.advance_for(3.5, hold=True)
+         physics.wait_for_standing()
+-        takeover = cfg.get("takeover")
+         learner = load_learner(takeover, physics, tracker) if takeover else None
+         detector = None
+-        if takeover:
++        if takeover and takeover.get("focus") == "forward":
++            detector = ForwardStall(takeover)
++        elif takeover:
+             phase = "sidestep" if cfg["pass_speed_m_s"] else "retreat"
+             detector = BrakeDetector(takeover) if takeover.get("focus") == "brake" else StallDetector(takeover, phase)
+         initial = physics.read_state()
+@@ -126,7 +129,9 @@ def collect(out):
+                         (mode, move, face, speed),
+                     )
+                 rows["response_phase"].append(yielding.phase)
+-            if isinstance(detector, BrakeDetector):
++            if isinstance(detector, ForwardStall):
++                detector.update(t, state.root_pose[:2], xy)
++            elif isinstance(detector, BrakeDetector):
+                 course = route.velocity / np.linalg.norm(route.velocity)
+                 if t >= cfg["walk_start_s"]:
+                     detector.update(t, initial.root_pose[:2], state.root_pose[:2], xy, course, robot_velocity)
+@@ -134,7 +139,7 @@ def collect(out):
+                 axis = yielding.normal if yielding.phase == "sidestep" else -np.asarray(face[:2])
+                 detector.update(t, state.root_pose[:2], yielding.phase, axis)
+             if detector and detector.trigger is None:
+-                send_learner(learner, state, physics, tracker)
++                send_learner(learner, state, physics, tracker, allow_replan=tick % takeover.get("replan_ticks", 10) == 0)
+             else:
+                 if detector and t - detector.trigger["request_s"] < .16:
+                     tracker.request_planner()
