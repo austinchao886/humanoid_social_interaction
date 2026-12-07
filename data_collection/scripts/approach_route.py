@@ -37,6 +37,14 @@ class RouteGeometry:
 
     def pose(self, t):
         elapsed = max(0, min(t, self.cfg["walk_end_s"]) - self.cfg["walk_start_s"])
+        if "yield_response" in self.cfg:
+            duration = self.cfg["walk_end_s"] - self.cfg["walk_start_s"]
+            span = self.cfg["speed_m_s"] * ramp_travel(elapsed, duration, .7)
+            acceleration_start = 2.
+            if self.cfg["pass_speed_m_s"]:
+                extra = ramp_travel(max(0.,elapsed-acceleration_start), duration-acceleration_start, .8)
+                span += (self.cfg["pass_speed_m_s"] - self.cfg["speed_m_s"]) * extra
+            return self.origin + self.velocity / self.cfg["speed_m_s"] * span, self.yaw
         if self.cfg.get("motion_ramp_s") and self.kind != "hold":
             duration = self.cfg["walk_end_s"] - self.cfg["walk_start_s"]
             if self.kind == "reverse":
@@ -128,7 +136,11 @@ def main():
     path = Path(__file__).resolve().parents[1] / "config/config.yaml"
     config = yaml.safe_load(path.read_text())
     settings = config["approach_visitor"]
-    if args.route.startswith("pilot_"):
+    if args.route in config["yield_routes"]:
+        settings = {**settings, **config["approach_route_defaults"], **config["yield_routes"][args.route],
+                    "route_id": args.route, "group_id": "yield-"+args.route, "initial_distance_m": .98,
+                    "speed_m_s": .10, "walk_start_s": 2.5, "yield_response": config["approach_yield"]}
+    elif args.route.startswith("pilot_"):
         parts = args.route.split("_")
         if len(parts) != 3 or parts[1] not in config["approach_pilot"] or parts[2] not in PILOT_MOTIONS:
             parser.error("Expected pilot_GROUP_MOTION from the configured approach pilot")

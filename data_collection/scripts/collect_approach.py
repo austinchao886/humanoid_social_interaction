@@ -12,6 +12,7 @@ import yaml
 import zmq
 
 from data_collection.scripts.approach_route import RouteGeometry, TurnFirst
+from data_collection.scripts.yield_response import CorridorFootprint, YieldResponse
 from execution_backend.sim.scripts.g1_simulation import G1Simulation
 from execution_backend.sim.scripts.simulator import create_simulator, prepare_sim_config
 from robot_control.sonic.scripts.config import load_configuration
@@ -79,6 +80,9 @@ def collect(out):
         start = physics.data.time
         visitor_geom = physics.model.geom("evaluation_visitor_proxy").id
 
+        yielding = YieldResponse(cfg["yield_response"], CONTROL_HZ) if "yield_response" in cfg else None
+        footprint = CorridorFootprint(physics.model, origin, route.velocity, visitor_geom) if yielding else None
+
         def drain():
             while telemetry.poll(0):
                 packet = msgpack.unpackb(telemetry.recv()[len(b"g1_debug"):], raw=False)
@@ -101,6 +105,11 @@ def collect(out):
                     state, xy, velocity, robot_velocity, (mode, move, face, speed)
                 )
                 rows["aligning"].append(not turn_first.released)
+            if yielding:
+                if turn_first.released:
+                    mode, move, face, speed = yielding.command(state.root_pose[:2], xy, velocity, robot_velocity,
+                                                               (mode, move, face, speed))
+                rows["response_phase"].append(yielding.phase)
             tracker.send_planner_command(mode, move, face, speed)
             walking = bool(mode)
             previous = xy
@@ -110,6 +119,8 @@ def collect(out):
             for _ in range(physics.substeps):
                 data = physics.data
                 mujoco.mj_kinematics(physics.model, data)
+                if footprint:
+                    rows["corridor_margin_m"].append(footprint.margin(data))
                 rows["time_s"].append(data.time - start)
                 rows["qpos"].append(data.qpos.copy())
                 rows["joints"].append(data.qpos[physics.positions].copy())

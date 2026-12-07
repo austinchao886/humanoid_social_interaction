@@ -1,0 +1,95 @@
+"""Reactive open-floor retreat and path clearing using measured planar state."""
+import math
+
+import numpy as np
+
+
+class YieldResponse:
+    def __init__(self, settings, hz):
+        self.settings = settings
+        self.dt = 1.0 / hz
+        self.origin = None
+        self.normal = None
+        self.course = None
+        self.risk_s = 0.
+        self.still_s = 0.
+        self.phase = "track"
+
+    def command(self, robot, visitor, velocity, robot_velocity, normal_command):
+        mode, movement, facing, speed = normal_command
+        cfg = self.settings
+        delta = visitor - robot
+        distance = np.linalg.norm(delta)
+        sight = delta / max(distance, 1e-8)
+        person_speed = np.linalg.norm(velocity)
+        if self.origin is None:
+            if person_speed > .035:
+                course = velocity / person_speed
+                edge = np.array([-course[1], course[0]])
+                lateral = np.dot(robot-visitor, edge)
+                ahead = np.dot(robot-visitor, course)
+                retreat = np.clip(np.dot(robot_velocity, course), cfg["assumed_retreat_m_s"], .24)
+                predicted = distance - cfg["prediction_s"] * max(0., -np.dot(velocity,sight) - retreat)
+                risk = (ahead > 0 and abs(lateral) < cfg["path_half_width_m"]
+                        and predicted < cfg["yield_gap_m"] and np.dot(velocity,sight) < -.025)
+                self.risk_s = self.risk_s + self.dt if risk else 0.
+                if self.risk_s >= cfg["risk_dwell_s"]:
+                    self.origin = visitor.copy()
+                    self.course = course.copy()
+                    # Choose the nearer edge. For a centered encounter use the robot's left.
+                    self.normal = edge if lateral > .025 else -edge
+            else:
+                self.risk_s = 0.
+        if self.origin is None:
+            reverse = mode and np.dot(movement[:2], sight) < -.1 and speed > 0
+            if reverse and distance >= cfg["target_m"] and np.dot(velocity,sight) < -.025:
+                self.phase = "track"
+                return 0, [0.,0.,0.], facing, 0.
+            self.phase = "retreat" if reverse else "track"
+            return normal_command
+
+        self.still_s = self.still_s + self.dt if person_speed < .02 else 0.
+        if self.still_s >= cfg["rearm_stop_s"]:
+            self.origin = None
+            self.normal = None
+            self.course = None
+            self.still_s = self.risk_s = 0.
+            self.phase = "track"
+            return normal_command
+
+        lateral = np.dot(robot-self.origin,self.normal)
+        remaining = cfg["lateral_target_m"] - lateral
+        if remaining > .055:
+            self.phase = "sidestep"
+            sideways = np.clip(1.35*remaining, .22, cfg["sidestep_speed_m_s"])
+            buffering = np.clip((cfg["target_m"] + .05 - distance)*.9 + person_speed*.65, 0., .27)
+            request = sideways*self.normal + buffering*self.course
+            gait = np.linalg.norm(request)
+            return 1, [*(request/gait),0.], facing, float(gait)
+        self.phase = "clear"
+        # Continue facing the passing visitor without following back into the lane.
+        return 0, [0.,0.,0.], facing, 0.
+
+
+class CorridorFootprint:
+    """Conservative collision-geometry margin to the visitor's straight swept lane."""
+    def __init__(self, model, origin, velocity, visitor_geom):
+        self.origin = origin
+        course = velocity / np.linalg.norm(velocity)
+        self.normal = np.array([-course[1],course[0]])
+        pelvis = model.body("pelvis").id
+        descendants = {pelvis}
+        for b, parent in enumerate(model.body_parentid):
+            if parent in descendants:
+                descendants.add(b)
+        self.geoms = np.array([i for i, b in enumerate(model.geom_bodyid)
+                               if b in descendants and (model.geom_contype[i] or model.geom_conaffinity[i])])
+        if not self.geoms.size:
+            raise ValueError("No G1 collision geometry")
+        self.radii = model.geom_rbound[self.geoms]
+        self.visitor_radius = model.geom_size[visitor_geom, 0]
+
+    def margin(self, data):
+        perpendicular = (data.geom_xpos[self.geoms,:2] - self.origin) @ self.normal
+        return float(np.min(abs(perpendicular) - self.radii) - self.visitor_radius)
+
