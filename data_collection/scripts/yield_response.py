@@ -16,6 +16,8 @@ class YieldResponse:
         self.still_s = 0.0
         self.phase = "track"
         self.retreating = False
+        self.retreat_origin = None
+        self.retreat_normal = None
 
     def command(self, robot, visitor, velocity, robot_velocity, torso_yaw, normal_command):
         facing = normal_command[2]
@@ -66,10 +68,22 @@ class YieldResponse:
                 self.retreating = False
             elif (approaching and distance < target) or (still and distance < target - 0.055):
                 self.retreating = True
+            if radial_speed > 0.025:
+                self.retreat_origin = None
             if self.retreating:
+                if self.retreat_origin is None:
+                    self.retreat_origin = robot.copy()
+                    self.retreat_normal = np.array([-sight[1], sight[0]])
                 self.phase = "retreat"
                 gait = cfg["reverse_gait_m_s"]
-                return 1, [*(-sight), 0.0], facing, gait
+                # Use the original line of retreat to prevent cumulative sideways drift.
+                normal = self.retreat_normal
+                cross_error = np.dot(robot - self.retreat_origin, normal)
+                cross_speed = np.dot(robot_velocity, normal)
+                correction = np.clip(2.8 * cross_error + 0.65 * cross_speed, -0.33, 0.33)
+                back = np.array([-normal[1], normal[0]])
+                request = gait * back - correction * normal
+                return 1, [*(request / np.linalg.norm(request)), 0.0], facing, gait
             self.phase = "track"
             if (approaching and distance < target + 0.22) or (
                 still and abs(distance - target) <= 0.085
@@ -90,6 +104,7 @@ class YieldResponse:
             self.normal = None
             self.course = None
             self.still_s = self.risk_s = 0.0
+            self.retreat_origin = None
             self.retreating = False
             self.phase = "track"
             return normal_command

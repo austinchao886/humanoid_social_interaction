@@ -21,12 +21,18 @@ class YieldTests(unittest.TestCase):
         self.ctrl = YieldResponse(config["approach_yield"], 50)
         self.normal = (0, [0.0, 0.0, 0.0], [1.0, 0.0, 0.0], 0.0)
 
-    def command(self, visitor=(0.89, 0.0), velocity=(-0.085, 0.0), robot=(0.0, 0.0)):
+    def command(
+        self,
+        visitor=(0.89, 0.0),
+        velocity=(-0.085, 0.0),
+        robot=(0.0, 0.0),
+        robot_velocity=(0.0, 0.0),
+    ):
         return self.ctrl.command(
             self.np.array(robot),
             self.np.array(visitor),
             self.np.array(velocity),
-            self.np.zeros(2),
+            self.np.array(robot_velocity),
             0.0,
             self.normal,
         )
@@ -36,6 +42,14 @@ class YieldTests(unittest.TestCase):
         self.assertLess(self.command()[1][0], 0)
         self.assertEqual(self.ctrl.phase, "retreat")
         self.assertEqual(self.command(velocity=(0.085, 0.0))[0], 0)
+
+    def test_finish_retreat_after_visitor_stops_and_brake_when_gap_opens(self):
+        self.command(visitor=(0.81, 0.0), velocity=(0.0, 0.0))
+        self.assertEqual(self.ctrl.phase, "retreat")
+
+        result = self.command(visitor=(0.87, 0.0), velocity=(0.0, 0.0), robot_velocity=(-0.25, 0.0))
+        self.assertEqual(self.ctrl.phase, "track")
+        self.assertEqual(result[0], 0)
 
     def test_mirrored_courses_select_opposite_sides_and_hold_until_stopped(self):
         for offset in (-0.12, 0.12):
