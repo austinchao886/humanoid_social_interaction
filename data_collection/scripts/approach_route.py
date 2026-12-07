@@ -11,6 +11,16 @@ def unit(angle):
     return math.cos(angle), math.sin(angle)
 
 
+def ramp_travel(t, duration, ramp):
+    """Integral of a unit-speed trapezoid, clamped outside its motion interval."""
+    t = min(duration,max(0., t))
+    if t < ramp:
+        return t*t/(2*ramp)
+    if t < duration-ramp:
+        return t-ramp/2
+    return duration-ramp-(duration-t)**2/(2*ramp)
+
+
 class RouteGeometry:
     def __init__(self, robot_xy, initial_yaw, cfg):
         import numpy as np
@@ -27,6 +37,18 @@ class RouteGeometry:
 
     def pose(self, t):
         elapsed = max(0, min(t, self.cfg["walk_end_s"]) - self.cfg["walk_start_s"])
+        if self.cfg.get("motion_ramp_s") and self.kind != "hold":
+            duration = self.cfg["walk_end_s"] - self.cfg["walk_start_s"]
+            if self.kind == "reverse":
+                pause = self.cfg["reverse_pause_s"]
+                leg = (duration - pause)/2
+                outward = ramp_travel(elapsed, leg, self.cfg["motion_ramp_s"])
+                inward = ramp_travel(elapsed-leg-pause, leg, self.cfg["motion_ramp_s"])
+                yaw = self.yaw + math.pi * (1. - min(1., max(0., (elapsed-leg)/pause)))
+                return self.origin + self.velocity*(inward-outward), yaw
+            sign = -1. if self.kind == "away" else 1.
+            span = ramp_travel(elapsed, duration, self.cfg["motion_ramp_s"])
+            return self.origin + sign*self.velocity*span, self.yaw + (math.pi if sign<0 else 0.)
         if self.kind in ("away", "reverse"):
             # Reverse midway through the recorded motion interval, then stop.
             duration = self.cfg["walk_end_s"] - self.cfg["walk_start_s"]
@@ -63,7 +85,8 @@ class TurnFirst:
                 return 1, [0.0, 0.0, 0.0], [*unit(heading), 0.0], 0.0
 
         visitor_radial = np.dot(visitor_velocity, direction)
-        if visitor_radial >= -0.01:
+        pilot_outgoing = cfg.get("motion_ramp_s") and visitor_radial > 0.01
+        if visitor_radial >= -0.01 and not pilot_outgoing:
             return normal
         # The visitor keeps closing while SONIC brakes and changes step direction.
         error_m = distance - cfg["desired_distance_m"]
@@ -89,6 +112,7 @@ def pilot_settings(config, group, motion):
     near = family["initial_distance_m"] <= 1.
     start = 3. if near else 6.
     return {**config["approach_visitor"], **config["approach_route_defaults"], **family,
+            "motion_ramp_s": 0.9, "reverse_pause_s": 0.8, "incoming_lead_s": 0.32,
             "route_id": f"pilot_{group}_{motion}", "group_id": f"pilot-{group}",
             "pilot_motion": motion, "visitor_yaw_deg": 70., "walk_start_s": start,
             "walk_end_s": start + (7. if motion == "reverse" else 5.),
