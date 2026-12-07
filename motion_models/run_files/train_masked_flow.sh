@@ -8,7 +8,8 @@ if [[ ! "$output_name" =~ ^[A-Za-z0-9_-]+$ ]]; then
     exit 2
 fi
 legacy="$(dirname "$workspace")/socialnav_humanoid_ws"
-prior="$legacy/motion_pipeline/motion_pipeline/evaluation/runs/mlp-visitors-20261127a/startup-diagnostic/100/initial-pose.pt"
+prior="${MOTION_PRIOR:-$legacy/motion_pipeline/motion_pipeline/evaluation/runs/mlp-visitors-20261127a/startup-diagnostic/100/initial-pose.pt}"
+if (( $# )); then shift; fi
 docker run --rm --network none --cpus 4 --gpus device=1 --user "$(id -u):$(id -g)" \
     -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONPATH=/new \
     --mount "type=bind,src=$workspace,dst=/new,readonly" \
@@ -16,4 +17,4 @@ docker run --rm --network none --cpus 4 --gpus device=1 --user "$(id -u):$(id -g
     --mount "type=bind,src=$prior,dst=/prior.pt,readonly" \
     -w /new pytorch/pytorch:2.6.0-cuda12.4-cudnn9-runtime \
     python -u -m motion_models.scripts.train_masked_flow --prior /prior.pt \
-    --output "/new/motion_models/outputs/$output_name"
+    --output "/new/motion_models/outputs/$output_name" "$@"

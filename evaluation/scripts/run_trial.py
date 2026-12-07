@@ -48,12 +48,32 @@ def run_policy(physics, policy, settings, tracker, out, manual=None):
     starts = []
     count = round(settings["duration_s"] * CONTROL_HZ)
 
+    trace = defaultdict(list)
+    geometry = None
+    pilot = settings.get("pilot")
     def send_and_advance(reference):
         window = reference.trajectory_window(physics.names)
         if window is not None:
             tracker.send_reference(window)
             starts.append(reference.start_frame)
-        physics.advance_control_tick()
+        if geometry is None:
+            physics.advance_control_tick()
+            return
+        for substep in range(physics.substeps):
+            state = physics.read_state()
+            trace["time_s"].append(state.physics_time_s - origin_time)
+            trace["qpos"].append(state.qpos)
+            trace["torso_yaw"].append(state.torso_yaw)
+            pose = state.visitor
+            trace["visitor_xy_yaw"].append([pose.x_m,pose.y_m,pose.yaw_rad])
+            trace["contact"].append(any(visitor_geom in (c.geom1,c.geom2) for c in physics.data.contact))
+            try:
+                physics.step()
+            except RuntimeError as exc:
+                np.savez_compressed(out / "pilot_trajectory.npz", **trace)
+                write_json(out / "pilot_metrics.json", {"behavior_passed": False, "reason": str(exc),
+                           "last_time_s": trace["time_s"][-1], "contact_samples": int(np.sum(trace["contact"]))})
+                raise
 
     for tick in range(policy.warmup_ticks):
         if manual and manual.stopped():
@@ -61,6 +81,14 @@ def run_policy(physics, policy, settings, tracker, out, manual=None):
         tracker.check_running()
         state = physics.read_state()
         send_and_advance(policy.warmup(tick, state.root_pose, state.joints))
+
+    if pilot:
+        from data_collection.scripts.approach_route import RouteGeometry
+
+        initial = physics.read_state()
+        origin_time = initial.physics_time_s
+        geometry = RouteGeometry(initial.root_pose[:2], initial.torso_yaw, pilot)
+        visitor_geom = physics.model.geom("evaluation_visitor_proxy").id
 
     ticks = count_from() if manual else range(count)
     for tick in ticks:
@@ -75,6 +103,8 @@ def run_policy(physics, policy, settings, tracker, out, manual=None):
         else:
             yaw = math.radians(np.interp(seconds, times, headings))
             skill = next(s["skill"] for s in reversed(schedule) if seconds >= s["time_s"])
+        if geometry is not None:
+            xy, yaw = geometry.pose(seconds)
         physics.visitor.set_pose(x_m=xy[0], y_m=xy[1], yaw_rad=yaw)
         state = physics.read_state()
         reference = policy.step(
@@ -98,6 +128,12 @@ def run_policy(physics, policy, settings, tracker, out, manual=None):
 
     np.savez_compressed(out / "executed_trajectory.npz", **rows, joint_names=physics.names,
                         reference_start_frames=starts)
+    if pilot:
+        from data_collection.scripts.pilot_metrics import pilot_metrics
+
+        measured = {k: np.asarray(v) for k,v in trace.items()}
+        np.savez_compressed(out / "pilot_trajectory.npz", **measured)
+        write_json(out / "pilot_metrics.json", pilot_metrics(measured, pilot))
     count = len(rows["time_s"])
     if manual:
         settings["skills"] = manual.schedule

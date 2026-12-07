@@ -17,43 +17,54 @@ from motion_models.scripts.masked_flow import (
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data_collection"
-MANIFEST = DATA / "data/datasets/wave_greet_beckon_recovery_v2/manifest.jsonl"
+
 
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def read_episodes(state, settings, masks):
+def read_episodes(state, settings, masks, manifest):
     pools = {"train": [], "val": []}
     origins = []
     groups = {}
     train_skills = set()
     mean = state["mean_x"].numpy()
-    for line in MANIFEST.read_text().splitlines():
+    for line in manifest.read_text().splitlines():
         row = json.loads(line)
         split = {"validation": "val"}.get(row["split"], row["split"])
         if split not in pools:
             continue
         meta_path = DATA / row["metadata_path"]
         meta = json.loads(meta_path.read_text())
-        if meta["provenance"]["parameters"]["source_metadata"]["recovery"] is not None:
+        if meta["provenance"]["parameters"].get("source_metadata", {}).get("recovery") is not None:
             continue
         if groups.setdefault(row["group_id"], split) != split:
             raise ValueError("Route group crosses training and validation")
         trajectory = DATA / row["trajectory_path"]
-        annotations = meta_path.parent.parent / meta["annotations"]["path"]
-        for path, expected in [(trajectory, row["trajectory_sha256"]), (annotations, meta["annotations"]["sha256"]), (meta_path, row["metadata_sha256"])]:
+        for path, expected in [(trajectory, row["trajectory_sha256"]), (meta_path, row["metadata_sha256"])]:
             if digest(path) != expected:
                 raise ValueError(f"Source changed: {path}")
         schedule = schedule_for(meta["skill_schedule"])
-        with np.load(trajectory, allow_pickle=False) as core, np.load(annotations, allow_pickle=False) as extra:
+        with np.load(trajectory, allow_pickle=False) as core:
             t = core["time_s"]
-            if core["joint_names"].tolist() != state["joint_names"] or not np.allclose(t, extra["time_s"], rtol=0, atol=1e-6):
-                raise ValueError("Pairing or joint order differs")
-            target = extra["sonic_reference"].astype(np.float32)
-            if not np.allclose(target[:, :29], core["reference_joint_pos_rad"], rtol=0, atol=1e-6):
-                raise ValueError("Target must be the SONIC command")
+            if core["joint_names"].tolist() != state["joint_names"]:
+                raise ValueError("Joint order differs from checkpoint")
+            if "annotations" in meta:
+                annotations = meta_path.parent.parent / meta["annotations"]["path"]
+                if digest(annotations) != meta["annotations"]["sha256"]:
+                    raise ValueError(f"Source changed: {annotations}")
+                with np.load(annotations, allow_pickle=False) as extra:
+                    if not np.allclose(t, extra["time_s"], rtol=0, atol=1e-6):
+                        raise ValueError("Annotation timestamps differ")
+                    target = extra["sonic_reference"].astype(np.float32)
+                if not np.allclose(target[:, :29], core["reference_joint_pos_rad"], rtol=0, atol=1e-6):
+                    raise ValueError("Target must be the SONIC command")
+            else:
+                if row["skill_ids"] != ["approach_visitor"]:
+                    raise ValueError("Expected a paired approach collection with native SONIC targets")
+                target = np.column_stack((core["reference_joint_pos_rad"],
+                                          pelvis_angles(core["reference_root_quat_wxyz"]))).astype(np.float32)
             root = np.column_stack([core["measured_root_position_m"], core["measured_root_quat_wxyz"]])
             velocity = np.column_stack([core["measured_root_lin_vel_m_s"], core["measured_root_ang_vel_rad_s"]])
             condition = conditioning_at(t, schedule)
@@ -78,7 +89,10 @@ def read_episodes(state, settings, masks):
         y = target[future].copy()
         y[..., 31] = wrap(y[..., 31] - yaw[samples, None])
         pools[split].append((x, y, condition[future]))
-        origins.append({**row, "split": split, "annotations_sha256": meta["annotations"]["sha256"]})
+        origin = {**row, "split": split}
+        if "annotations" in meta:
+            origin["annotations_sha256"] = meta["annotations"]["sha256"]
+        origins.append(origin)
     if train_skills != {list(LABELS).index(skill) for skill in masks}:
         raise ValueError("Every advertised skill must have examples in the training split")
     return {key: [torch.from_numpy(np.concatenate(arrays)) for arrays in zip(*pairs)] for key, pairs in pools.items()}, origins
@@ -86,10 +100,13 @@ def read_episodes(state, settings, masks):
 
 def main(args):
     config = yaml.safe_load(args.config.read_text())
+    if args.profile:
+        config.update(config["profiles"][args.profile])
+    manifest = DATA / "data/datasets" / config["dataset"] / "manifest.jsonl"
     settings = config["training"]
     definitions = observation_masks(config["observation_masks"], config.get("observation_version", 1))
     masks = {skill: definitions[skill] for skill in config["skills"]}
-    if config["target"] != "sonic_reference" or config["dataset"] != MANIFEST.parent.name:
+    if config["target"] != "sonic_reference":
         raise ValueError("This training run requires the paired dataset and SONIC reference target")
     steps = args.steps if args.steps is not None else settings["steps"]
     seed = args.seed if args.seed is not None else settings["seed"]
@@ -98,7 +115,7 @@ def main(args):
     torch.manual_seed(seed)
     torch.set_num_threads(3)
     warm = torch.load(args.prior, map_location="cpu", weights_only=True)
-    pools, origins = read_episodes(warm, settings, masks)
+    pools, origins = read_episodes(warm, settings, masks, manifest)
     print("Paired normal episodes", dict(Counter(r["split"] for r in origins)), flush=True)
     device = torch.device(args.device)
     flow = whole_body_policy(warm).to(device).train()
@@ -112,17 +129,33 @@ def main(args):
     vx, vy, vc = [a[::12].to(device) for a in pools["val"]]
     x = (x - mx) / sx
     vx = (vx - mx) / sx
+    balanced = config.get("balance_skill_samples", False)
+    approach_id = list(LABELS).index("approach_visitor")
+    train_ids = c[:, 0, 0].long()
+    skill_pools = [torch.where(train_ids == list(LABELS).index(skill))[0] for skill in masks]
+    val_ids = vc[:, 0, 0].long()
+    if balanced and any(not (val_ids == list(LABELS).index(skill)).any() for skill in masks):
+        raise ValueError("Balanced checkpoint selection needs each skill in validation")
     logs = []
     best = float("inf")
     for step in range(1, steps + 1):
-        pick = torch.randint(len(x), (settings['batch_size'],), device=device)
+        if balanced:
+            block = settings["batch_size"] // len(skill_pools)
+            picks = []
+            for index, pool in enumerate(skill_pools):
+                size = block + int(index < settings["batch_size"] % len(skill_pools))
+                picks.append(pool[torch.randint(len(pool), (size,), device=device)])
+            pick = torch.cat(picks)
+        else:
+            pick = torch.randint(len(x), (settings['batch_size'],), device=device)
         goal = (y[pick] - my) / sy
         prior = torch.randn_like(goal)
         instant = torch.rand((len(pick), 1), device=device)
         interpolated = prior + instant[..., None] * (goal - prior)
         residual = flow.field(interpolated, instant, flow.encode_context(x[pick])) - (goal - prior)
-        arm_error = arm(c[pick]) - y[pick, :, 15:29]
-        loss = residual.square().mean() + 12 * arm_error.square().mean()
+        gestures = c[pick, 0, 0] != approach_id
+        arm_error = arm(c[pick][gestures]) - y[pick][gestures, :, 15:29]
+        loss = residual.square().mean() + 12 * arm_error.square().sum() / max(arm_error.numel(), 1)
         optimizer.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(list(flow.parameters()) + list(arm.parameters()), 1.)
@@ -131,10 +164,17 @@ def main(args):
             continue
         with torch.no_grad():
             pred = torch.cat([flow.sample(batch) for batch in vx.split(80)]) * sy + my
-            pred[..., 15:29] = arm(vc)
+            gestures = vc[:, 0, 0] != approach_id
+            pred[gestures, :, 15:29] = arm(vc[gestures])
             error = (pred - vy).abs()
             score = float(error[..., :29].mean())
-            logs.append({"step": step, "joint_mae_rad": score, "arm_mae_rad": float(error[..., 15:29].mean())})
+            per_skill = {skill: float(error[val_ids == list(LABELS).index(skill), :, :29].mean())
+                         for skill in masks if (val_ids == list(LABELS).index(skill)).any()}
+            if balanced:
+                score = sum(per_skill.values()) / len(per_skill)
+            logs.append({"step": step, "joint_mae_rad": float(error[..., :29].mean()),
+                         "selection_score_rad": score, "per_skill_joint_mae_rad": per_skill,
+                         "arm_mae_rad": float(error[..., 15:29].mean())})
             print(logs[-1], flush=True)
             if score < best:
                 best = score
@@ -144,13 +184,13 @@ def main(args):
                 selected["architecture"]["arm_branch"] = "intent_arm"
                 selected["conditioning_version"] = 2
                 selected["masked_policy"] = {"version": 2, "masks": masks, "target": "sonic_reference",
-                                             "dataset_sha256": digest(MANIFEST), "prior_sha256": digest(args.prior), "step": step,
+                                             "dataset_sha256": digest(manifest), "prior_sha256": digest(args.prior), "step": step,
                                              "heading_rate_deg_s": config["runtime"]["heading_rate_deg_s"], "seed": seed}
                 torch.save(selected, output / "checkpoint.partial")
                 (output / "checkpoint.partial").replace(output / "checkpoint.pt")
     (output / "training.json").write_text(json.dumps({"validation": logs, "episodes": origins,
         "steps": steps, "seed": seed, "mask": masks, "target": "sonic_reference",
-        "dataset_sha256": digest(MANIFEST), "pretrained_sha256": digest(args.prior)}, indent=2))
+        "dataset_sha256": digest(manifest), "pretrained_sha256": digest(args.prior)}, indent=2))
 
 
 if __name__ == "__main__":
@@ -159,6 +199,7 @@ if __name__ == "__main__":
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--device", default="cuda")
     p.add_argument("--config", type=Path, default=ROOT / "motion_models/config/config.yaml")
+    p.add_argument("--profile", choices=["approach_pilot"])
     p.add_argument("--steps", type=int)
     p.add_argument("--seed", type=int)
     main(p.parse_args())

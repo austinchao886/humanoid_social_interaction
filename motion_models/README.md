@@ -69,3 +69,20 @@ The Git tag `motion-models-before-baseline-cleanup` contains the first-generatio
 MLP, its shell entry points, and the historical benchmark and scoring scripts.
 For their original commands, run
 `git show motion-models-before-baseline-cleanup:motion_models/MASKED_FLOW.md`.
+
+## Three-skill approach pilot
+
+From the Linux GPU host in the workspace root, after provisioning the collections
+listed in the `approach_three_skill_pilot_v1` manifest, run:
+
+```sh
+bash motion_models/run_files/train_masked_flow.sh approach_pilot_rerun --profile approach_pilot
+```
+
+`MOTION_PRIOR` can point a worktree to the installed initialization checkpoint.
+The pilot uses the same 86-slot input and each skill's configured mask. For
+planner demonstrations the target is the paired joint reference plus native
+pelvis orientation converted from wxyz to roll, pitch and yaw. Gesture annotations
+still supply the original SONIC target. The pilot samples skills equally and
+selects the checkpoint by mean per-skill validation joint MAE. The whole-body
+network supplies locomotion arm swing; IntentArm supplies gestural arms.

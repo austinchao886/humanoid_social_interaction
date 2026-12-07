@@ -17,3 +17,9 @@ training:
   sample_stride: 4
 runtime:
   heading_rate_deg_s: 32.0
+
+profiles:
+  approach_pilot:
+    balance_skill_samples: true
+    dataset: approach_three_skill_pilot_v1
+    skills: [wave_greet, beckon, approach_visitor]
