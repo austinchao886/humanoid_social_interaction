@@ -1,0 +1,9 @@
+{
+  "dataset_id": "approach_left_brake_v1",
+  "status": "passed",
+  "episodes": 23,
+  "collections": 23,
+  "errors": [],
+  "training_blockers": [],
+  "model_requirements": "not checked; this validates files, contracts and split grouping only"
+}

@@ -48,9 +48,19 @@ class BrakeDetector:
         speed = float(velocity @ direction)
         gap = float(np.linalg.norm(visitor - pelvis))
         near = abs(gap - self.config["target_m"]) <= self.config["capture_tolerance_m"]
-        if near and progress >= self.config["min_travel_m"] and speed >= self.config["min_back_speed_m_s"]:
-            self.trigger = dict(request_s=round(time, 6), phase="brake", axis=direction.tolist(),
-                                pre_progress_m=progress, pre_speed_m_s=speed, request_gap_m=gap)
+        if (
+            near
+            and progress >= self.config["min_travel_m"]
+            and speed >= self.config["min_back_speed_m_s"]
+        ):
+            self.trigger = dict(
+                request_s=round(time, 6),
+                phase="brake",
+                axis=direction.tolist(),
+                pre_progress_m=progress,
+                pre_speed_m_s=speed,
+                request_gap_m=gap,
+            )
 
 
 def load_learner(cfg, physics, tracker):
@@ -123,17 +133,21 @@ def correction_segment(sim, times, modes, event, config):
     clip = t <= times[stop - 1]
     contacts = int(np.sum(sim["contact"][clip]))
     if event["phase"] == "brake":
-        final = clip & (t >= times[stop - 1] - 2.)
+        final = clip & (t >= times[stop - 1] - 2.0)
         pelvis = xy[final]
         gap = np.linalg.norm(sim["visitor_xy_yaw"][final, :2] - pelvis, axis=1)
         drift = float(np.linalg.norm(pelvis - pelvis[0], axis=1).max())
         # A trailing 0.4-s velocity average separates actual settling from gait oscillation.
-        previous = np.column_stack([np.interp(t[final] - .4, t, xy[:, i]) for i in range(2)])
-        still_speed = float(np.percentile(np.linalg.norm(pelvis-previous, axis=1)/.4, 95))
-        stable = (np.all(np.abs(gap-config["target_m"]) <= .10) and drift <= .05
-                  and still_speed <= config["settled_speed_m_s"])
-        details = dict(final_gap_m=float(gap[-1]), final_2s_drift_m=drift,
-                       final_speed_p95_m_s=still_speed)
+        previous = np.column_stack([np.interp(t[final] - 0.4, t, xy[:, i]) for i in range(2)])
+        still_speed = float(np.percentile(np.linalg.norm(pelvis - previous, axis=1) / 0.4, 95))
+        stable = (
+            np.all(np.abs(gap - config["target_m"]) <= 0.10)
+            and drift <= 0.05
+            and still_speed <= config["settled_speed_m_s"]
+        )
+        details = dict(
+            final_gap_m=float(gap[-1]), final_2s_drift_m=drift, final_speed_p95_m_s=still_speed
+        )
     else:
         stable = step >= config["step_m"][event["phase"]]
         details = dict(teacher_step_m=step)

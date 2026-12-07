@@ -107,3 +107,18 @@ gradient updates. Three pilot family-f episodes form the validation split.
 The runner saves the lowest validation error checkpoint at `checkpoint.pt`
 and the requested fixed-horizon snapshot at `final.pt`. See the
 [first-step experiment](APPROACH_TAKEOVER_RESULTS.md) for the physical results.
+
+## Fine-tune left yielding and retreat stopping
+
+From the Linux GPU workspace root, provision the collections in the
+`approach_left_brake_v1` selection and the previous takeover checkpoint.
+
+```sh
+MOTION_PRIOR="$PWD/motion_models/outputs/approach_takeover_v1/final.pt" \
+  bash motion_models/run_files/train_masked_flow.sh approach_left_brake_rerun --profile approach_left_brake --save-final
+```
+
+This profile retains the original three full routes and nine earlier corrections,
+adds four left-start and four retreat-braking corrections, and holds out three
+pilot family-f episodes. Use the fixed 2,400-step snapshot for the primary
+comparison. See the [measured outcomes](APPROACH_LEFT_BRAKE_RESULTS.md).

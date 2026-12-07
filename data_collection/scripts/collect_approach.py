@@ -122,7 +122,8 @@ def collect(out):
                 rows["response_phase"].append(yielding.phase)
             if isinstance(detector, BrakeDetector):
                 course = route.velocity / np.linalg.norm(route.velocity)
-                detector.update(t, initial.root_pose[:2], state.root_pose[:2], xy, course, robot_velocity)
+                if t >= cfg["walk_start_s"]:
+                    detector.update(t, initial.root_pose[:2], state.root_pose[:2], xy, course, robot_velocity)
             elif detector:
                 axis = yielding.normal if yielding.phase == "sidestep" else -np.asarray(face[:2])
                 detector.update(t, state.root_pose[:2], yielding.phase, axis)

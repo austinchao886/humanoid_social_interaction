@@ -105,7 +105,7 @@ def prepare(raw, dest):
         section, metrics = correction_segment(sim, t, modes, event, cfg["takeover"])
         write_json(raw / "metrics.json", metrics)
         if not metrics["behavior_passed"]:
-            raise ValueError(f"First-step correction failed: {metrics}")
+            raise ValueError(f"Correction failed: {metrics}")
         rows, t, errors = rows[section], t[section], errors[section]
         planner = {key: values[section] for key, values in planner.items()}
     if (
