@@ -38,3 +38,7 @@ The Git tag `motion-models-before-baseline-cleanup` contains the first-generatio
 MLP, its shell entry points, and the historical benchmark and scoring scripts.
 For their original commands, run
 `git show motion-models-before-baseline-cleanup:motion_models/MASKED_FLOW.md`.
+
+## Terminal approach from 2 m
+
+The [terminal approach fit](../evaluation/experiments/approach_terminal_v1/README.md) fine-tunes the step-1200 midrange checkpoint on verified expert windows. It archives separate validation-selected and fixed-horizon weights. From the reconstructed workspace root on the host, run `MOTION_PRIOR="$PWD/motion_models/outputs/approach_midrange_v1/final.pt" bash motion_models/run_files/train_masked_flow.sh approach_terminal_v1 --config motion_models/config/approach_terminal_v1.yaml --save-final` into a fresh model output directory.

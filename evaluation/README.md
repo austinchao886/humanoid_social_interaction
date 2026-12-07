@@ -71,3 +71,7 @@ bash evaluation/run_files/render.sh "$left" evaluation/outputs/comparison.mp4 \
 ```
 
 The same clip options apply to a comparison. Completed open-floor G1 runs from the original benchmark are also supported. Their recorded base and named joints are displayed in the Evaluation G1 scene.
+
+## Terminal approach from 2 m
+
+The [terminal approach evaluation](experiments/approach_terminal_v1/README.md) compares the step-1200 parent and two independently archived snapshots against a stationary visitor. The report provides the host rollout command, packet audit, synchronized MuJoCo replay and distance/facing curves.
