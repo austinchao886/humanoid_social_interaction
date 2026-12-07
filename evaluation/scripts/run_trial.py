@@ -51,11 +51,16 @@ def run_policy(physics, policy, settings, tracker, out, manual=None):
     trace = defaultdict(list)
     geometry = None
     pilot = settings.get("pilot")
-    def send_and_advance(reference):
-        window = reference.trajectory_window(physics.names)
+    probe = None
+    if settings.get("paired_probe"):
+        from evaluation.scripts.paired_probe import PairedProbe
+
+        probe = PairedProbe(ROOT / settings["paired_probe"], physics.names, pilot)
+
+    def send_and_advance(window):
         if window is not None:
             tracker.send_reference(window)
-            starts.append(reference.start_frame)
+            starts.append(window["first_frame"])
         if geometry is None:
             physics.advance_control_tick()
             return
@@ -80,7 +85,7 @@ def run_policy(physics, policy, settings, tracker, out, manual=None):
             raise StartupCancelled()
         tracker.check_running()
         state = physics.read_state()
-        send_and_advance(policy.warmup(tick, state.root_pose, state.joints))
+        send_and_advance(policy.warmup(tick, state.root_pose, state.joints).trajectory_window(physics.names))
 
     if pilot:
         from data_collection.scripts.approach_route import RouteGeometry
@@ -107,17 +112,21 @@ def run_policy(physics, policy, settings, tracker, out, manual=None):
             xy, yaw = geometry.pose(seconds)
         physics.visitor.set_pose(x_m=xy[0], y_m=xy[1], yaw_rad=yaw)
         state = physics.read_state()
-        reference = policy.step(
-            skill=skill,
-            joints=state.joints,
-            joint_velocities=state.joint_velocities,
-            root_pose=state.root_pose,
-            root_velocity=state.root_velocity,
-            visitor_xy=(state.visitor.x_m, state.visitor.y_m),
-            torso_yaw=state.torso_yaw,
-            observation_time_s=state.physics_time_s,
-        )
-        send_and_advance(reference)
+        if probe is not None:
+            window = probe.window(tick, policy.warmup_ticks)
+        else:
+            reference = policy.step(
+                skill=skill,
+                joints=state.joints,
+                joint_velocities=state.joint_velocities,
+                root_pose=state.root_pose,
+                root_velocity=state.root_velocity,
+                visitor_xy=(state.visitor.x_m, state.visitor.y_m),
+                torso_yaw=state.torso_yaw,
+                observation_time_s=state.physics_time_s,
+            )
+            window = reference.trajectory_window(physics.names)
+        send_and_advance(window)
         state = physics.read_state()
         record(rows, seconds, skill, state)
         if manual:

@@ -88,3 +88,11 @@ directory. A stability stop preserves the physical prefix and records failure.
 Review distance, turn drift, reaction direction and contact before testing
 transitions. Use `EVALUATION_STAND_CLIP` and `APPROACH_VENDOR` to locate the
 installed assets from a separate worktree.
+
+For a reference-path diagnostic, use the saved probe YAML with `--config`, for
+example `bash evaluation/run_files/evaluate.sh --config evaluation/outputs/approach_pilot_assessment/pilot_g_away_VS3wjVL0.yaml`.
+The YAML contains a `paired_probe` episode NPZ and its exact `pilot` scenario
+from episode metadata. After the standard checkpoint warmup, validated recorded
+joint targets and root orientations drive the streamed windows. Joint velocity
+is differentiated on the measured timestamps. The experiment report distinguishes
+these open-loop diagnostic trials from learned behavior scores.

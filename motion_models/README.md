@@ -86,3 +86,5 @@ pelvis orientation converted from wxyz to roll, pitch and yaw. Gesture annotatio
 still supply the original SONIC target. The pilot samples skills equally and
 selects the checkpoint by mean per-skill validation joint MAE. The whole-body
 network supplies locomotion arm swing; IntentArm supplies gestural arms.
+
+The [pilot results](APPROACH_PILOT_RESULTS.md) list the fixed checkpoint, held-out trials, and recorded-reference diagnostic.
