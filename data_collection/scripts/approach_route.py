@@ -20,12 +20,19 @@ class RouteGeometry:
         self.origin = robot_xy + cfg["initial_distance_m"] * np.array(unit(bearing))
         course = bearing + math.pi + math.radians(cfg.get("course_offset_deg", 0))
         self.velocity = cfg["speed_m_s"] * np.array(unit(course))
+        self.kind = cfg.get("pilot_motion")
         self.yaw = (
             course if cfg["speed_m_s"] else initial_yaw + math.radians(cfg["visitor_yaw_deg"])
         )
 
     def pose(self, t):
         elapsed = max(0, min(t, self.cfg["walk_end_s"]) - self.cfg["walk_start_s"])
+        if self.kind in ("away", "reverse"):
+            # Reverse midway through the recorded motion interval, then stop.
+            duration = self.cfg["walk_end_s"] - self.cfg["walk_start_s"]
+            sign = -1. if self.kind == "away" or elapsed <= duration/2 else 1.
+            span = elapsed if self.kind == "away" else min(elapsed, duration-elapsed)
+            return self.origin - self.velocity * span, self.yaw + (math.pi if sign < 0 else 0.)
         return self.origin + self.velocity * elapsed, self.yaw
 
 
@@ -74,6 +81,21 @@ class TurnFirst:
         return 1, [*(np.sign(speed) * direction), 0.0], normal[2], float(gait)
 
 
+PILOT_MOTIONS = ("hold", "incoming", "away", "reverse")
+
+
+def pilot_settings(config, group, motion):
+    family = config["approach_pilot"][group]
+    near = family["initial_distance_m"] <= 1.
+    start = 3. if near else 6.
+    return {**config["approach_visitor"], **config["approach_route_defaults"], **family,
+            "route_id": f"pilot_{group}_{motion}", "group_id": f"pilot-{group}",
+            "pilot_motion": motion, "visitor_yaw_deg": 70., "walk_start_s": start,
+            "walk_end_s": start + (7. if motion == "reverse" else 5.),
+            "duration_s": start + (12. if motion == "reverse" else 10.),
+            "speed_m_s": 0. if motion == "hold" else family["speed_m_s"]}
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("route")
@@ -82,7 +104,12 @@ def main():
     path = Path(__file__).resolve().parents[1] / "config/config.yaml"
     config = yaml.safe_load(path.read_text())
     settings = config["approach_visitor"]
-    if args.route != "turn_follow":
+    if args.route.startswith("pilot_"):
+        parts = args.route.split("_")
+        if len(parts) != 3 or parts[1] not in config["approach_pilot"] or parts[2] not in PILOT_MOTIONS:
+            parser.error("Expected pilot_GROUP_MOTION from the configured approach pilot")
+        settings = pilot_settings(config, parts[1], parts[2])
+    elif args.route != "turn_follow":
         if args.route not in config["approach_routes"]:
             parser.error(
                 f"Unknown route {args.route}. Choose from {', '.join(config['approach_routes'])}."

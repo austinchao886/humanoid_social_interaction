@@ -33,3 +33,14 @@ approach_route_defaults:
   turn_lead_rad: 0.55
   incoming_lead_s: 0.12
   max_retreat_gait_m_s: 0.48
+
+# Entire matched route families are assigned before collection.
+approach_pilot:
+  a: {split: train, bearing_deg: 0,   initial_distance_m: 0.90, speed_m_s: 0.10}
+  b: {split: train, bearing_deg: 22,  initial_distance_m: 0.90, speed_m_s: 0.12}
+  c: {split: train, bearing_deg: -30, initial_distance_m: 0.90, speed_m_s: 0.08}
+  d: {split: train, bearing_deg: 48,  initial_distance_m: 1.75, speed_m_s: 0.12}
+  e: {split: train, bearing_deg: -52, initial_distance_m: 1.65, speed_m_s: 0.10}
+  f: {split: validation, bearing_deg: -16, initial_distance_m: 0.90, speed_m_s: 0.11}
+  g: {split: test, bearing_deg: 14,  initial_distance_m: 0.90, speed_m_s: 0.09}
+  h: {split: test, bearing_deg: -43, initial_distance_m: 1.80, speed_m_s: 0.13}
