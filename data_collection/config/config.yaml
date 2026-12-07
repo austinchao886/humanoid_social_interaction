@@ -53,9 +53,15 @@ approach_yield:
   yield_gap_m: 0.79
   path_half_width_m: 0.62
   risk_dwell_s: 0.12
+  slow_approach_m_s: 0.13
+  slow_risk_dwell_s: 0.80
   lateral_target_m: 1.02
   sidestep_speed_m_s: 0.52
   rearm_stop_s: 1.20
+yield_route_defaults:
+  initial_distance_m: 0.94
+  speed_m_s: 0.085
+  walk_start_s: 2.5
 yield_routes:
   retreat_stop: {bearing_deg: 0, course_offset_deg: 0,  pass_speed_m_s: 0,    walk_end_s: 8.0, duration_s: 14.0}
   pass_left:    {bearing_deg: 0, course_offset_deg: 9,  pass_speed_m_s: 0.26, walk_end_s: 17.0, duration_s: 16.5}

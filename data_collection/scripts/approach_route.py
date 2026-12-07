@@ -128,6 +128,13 @@ def pilot_settings(config, group, motion):
             "speed_m_s": 0. if motion == "hold" else family["speed_m_s"]}
 
 
+def yield_settings(config, route):
+    """Keep the trial geometry separate from the teacher's shared response settings."""
+    return {**config["approach_visitor"], **config["approach_route_defaults"],
+            **config["yield_route_defaults"], **config["yield_routes"][route],
+            "route_id": route, "group_id": "yield-"+route, "yield_response": config["approach_yield"]}
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("route")
@@ -137,9 +144,7 @@ def main():
     config = yaml.safe_load(path.read_text())
     settings = config["approach_visitor"]
     if args.route in config["yield_routes"]:
-        settings = {**settings, **config["approach_route_defaults"], **config["yield_routes"][args.route],
-                    "route_id": args.route, "group_id": "yield-"+args.route, "initial_distance_m": .98,
-                    "speed_m_s": .10, "walk_start_s": 2.5, "yield_response": config["approach_yield"]}
+        settings = yield_settings(config, args.route)
     elif args.route.startswith("pilot_"):
         parts = args.route.split("_")
         if len(parts) != 3 or parts[1] not in config["approach_pilot"] or parts[2] not in PILOT_MOTIONS:

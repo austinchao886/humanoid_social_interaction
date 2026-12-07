@@ -107,7 +107,7 @@ def collect(out):
                 rows["aligning"].append(not turn_first.released)
             if yielding:
                 if turn_first.released:
-                    mode, move, face, speed = yielding.command(state.root_pose[:2], xy, velocity, robot_velocity,
+                    mode, move, face, speed = yielding.command(state.root_pose[:2], xy, velocity, robot_velocity, state.torso_yaw,
                                                                (mode, move, face, speed))
                 rows["response_phase"].append(yielding.phase)
             tracker.send_planner_command(mode, move, face, speed)

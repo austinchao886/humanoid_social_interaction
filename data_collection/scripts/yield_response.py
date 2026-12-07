@@ -1,4 +1,5 @@
 """Reactive open-floor retreat and path clearing using measured planar state."""
+
 import math
 
 import numpy as np
@@ -11,11 +12,12 @@ class YieldResponse:
         self.origin = None
         self.normal = None
         self.course = None
-        self.risk_s = 0.
-        self.still_s = 0.
+        self.risk_s = 0.0
+        self.still_s = 0.0
         self.phase = "track"
+        self.retreating = False
 
-    def command(self, robot, visitor, velocity, robot_velocity, normal_command):
+    def command(self, robot, visitor, velocity, robot_velocity, torso_yaw, normal_command):
         mode, movement, facing, speed = normal_command
         cfg = self.settings
         delta = visitor - robot
@@ -23,73 +25,107 @@ class YieldResponse:
         sight = delta / max(distance, 1e-8)
         person_speed = np.linalg.norm(velocity)
         if self.origin is None:
-            if person_speed > .035:
+            if person_speed > 0.035:
                 course = velocity / person_speed
                 edge = np.array([-course[1], course[0]])
-                lateral = np.dot(robot-visitor, edge)
-                ahead = np.dot(robot-visitor, course)
-                retreat = np.clip(np.dot(robot_velocity, course), cfg["assumed_retreat_m_s"], .24)
-                predicted = distance - cfg["prediction_s"] * max(0., -np.dot(velocity,sight) - retreat)
-                risk = (ahead > 0 and abs(lateral) < cfg["path_half_width_m"]
-                        and predicted < cfg["yield_gap_m"] and np.dot(velocity,sight) < -.025)
-                self.risk_s = self.risk_s + self.dt if risk else 0.
-                if self.risk_s >= cfg["risk_dwell_s"]:
+                lateral = np.dot(robot - visitor, edge)
+                ahead = np.dot(robot - visitor, course)
+                retreat = np.clip(np.dot(robot_velocity, course), cfg["assumed_retreat_m_s"], 0.24)
+                predicted = distance - cfg["prediction_s"] * max(
+                    0.0, -np.dot(velocity, sight) - retreat
+                )
+                risk = (
+                    ahead > 0
+                    and abs(lateral) < cfg["path_half_width_m"]
+                    and predicted < cfg["yield_gap_m"]
+                    and np.dot(velocity, sight) < -0.025
+                )
+                self.risk_s = self.risk_s + self.dt if risk else 0.0
+                # Allow a slow approach one gait cycle to recover from a transient dip.
+                dwell = (
+                    cfg["slow_risk_dwell_s"]
+                    if person_speed < cfg["slow_approach_m_s"]
+                    else cfg["risk_dwell_s"]
+                )
+                if self.risk_s >= dwell:
                     self.origin = visitor.copy()
                     self.course = course.copy()
                     # Choose the nearer edge. For a centered encounter use the robot's left.
-                    self.normal = edge if lateral > .025 else -edge
+                    self.normal = edge if lateral > 0.025 else -edge
             else:
-                self.risk_s = 0.
+                self.risk_s = 0.0
         if self.origin is None:
-            reverse = mode and np.dot(movement[:2], sight) < -.1 and speed > 0
-            if reverse and distance >= cfg["target_m"] and np.dot(velocity,sight) < -.025:
-                self.phase = "track"
-                return 0, [0.,0.,0.], facing, 0.
-            self.phase = "retreat" if reverse else "track"
+            approaching = np.dot(velocity, sight) < -0.025
+            if not approaching or distance > cfg["target_m"] + 0.025:
+                self.retreating = False
+            elif distance < cfg["target_m"]:
+                self.retreating = True
+            if self.retreating:
+                self.phase = "retreat"
+                gait = np.clip(2.0 * person_speed + 1.8 * (cfg["target_m"] - distance), 0.30, 0.45)
+                return 1, [*(-sight), 0.0], facing, float(gait)
+            self.phase = "track"
+            if abs(distance - cfg["target_m"]) <= 0.085:
+                return 0, [0.0, 0.0, 0.0], facing, 0.0
             return normal_command
 
-        self.still_s = self.still_s + self.dt if person_speed < .02 else 0.
+        # Account for changing line of sight during the sideways step and pass.
+        relative_v = velocity - robot_velocity
+        yaw_rate = (delta[0] * relative_v[1] - delta[1] * relative_v[0]) / max(distance**2, 0.01)
+        bearing = math.atan2(delta[1], delta[0])
+        error = math.atan2(math.sin(bearing - torso_yaw), math.cos(bearing - torso_yaw))
+        heading = bearing + np.clip(0.95 * error + 0.50 * yaw_rate, -0.48, 0.48)
+        facing = [math.cos(heading), math.sin(heading), 0.0]
+        self.still_s = self.still_s + self.dt if person_speed < 0.02 else 0.0
         if self.still_s >= cfg["rearm_stop_s"]:
             self.origin = None
             self.normal = None
             self.course = None
-            self.still_s = self.risk_s = 0.
+            self.still_s = self.risk_s = 0.0
+            self.retreating = False
             self.phase = "track"
             return normal_command
 
-        lateral = np.dot(robot-self.origin,self.normal)
+        lateral = np.dot(robot - self.origin, self.normal)
         remaining = cfg["lateral_target_m"] - lateral
-        if remaining > .055:
+        if remaining > 0.055:
             self.phase = "sidestep"
-            sideways = np.clip(1.35*remaining, .22, cfg["sidestep_speed_m_s"])
-            buffering = np.clip((cfg["target_m"] + .05 - distance)*.9 + person_speed*.65, 0., .27)
-            request = sideways*self.normal + buffering*self.course
+            sideways = np.clip(1.35 * remaining, 0.22, cfg["sidestep_speed_m_s"])
+            buffering = np.clip(
+                (cfg["target_m"] + 0.05 - distance) * 0.9 + person_speed * 0.65, 0.0, 0.27
+            )
+            request = sideways * self.normal + buffering * self.course
             gait = np.linalg.norm(request)
-            return 1, [*(request/gait),0.], facing, float(gait)
+            return 1, [*(request / gait), 0.0], facing, float(gait)
         self.phase = "clear"
         # Continue facing the passing visitor without following back into the lane.
-        return 0, [0.,0.,0.], facing, 0.
+        return 0, [0.0, 0.0, 0.0], facing, 0.0
 
 
 class CorridorFootprint:
     """Conservative collision-geometry margin to the visitor's straight swept lane."""
+
     def __init__(self, model, origin, velocity, visitor_geom):
         self.origin = origin
         course = velocity / np.linalg.norm(velocity)
-        self.normal = np.array([-course[1],course[0]])
+        self.normal = np.array([-course[1], course[0]])
         pelvis = model.body("pelvis").id
         descendants = {pelvis}
         for b, parent in enumerate(model.body_parentid):
             if parent in descendants:
                 descendants.add(b)
-        self.geoms = np.array([i for i, b in enumerate(model.geom_bodyid)
-                               if b in descendants and (model.geom_contype[i] or model.geom_conaffinity[i])])
+        self.geoms = np.array(
+            [
+                i
+                for i, b in enumerate(model.geom_bodyid)
+                if b in descendants and (model.geom_contype[i] or model.geom_conaffinity[i])
+            ]
+        )
         if not self.geoms.size:
             raise ValueError("No G1 collision geometry")
         self.radii = model.geom_rbound[self.geoms]
         self.visitor_radius = model.geom_size[visitor_geom, 0]
 
     def margin(self, data):
-        perpendicular = (data.geom_xpos[self.geoms,:2] - self.origin) @ self.normal
+        perpendicular = (data.geom_xpos[self.geoms, :2] - self.origin) @ self.normal
         return float(np.min(abs(perpendicular) - self.radii) - self.visitor_radius)
-
