@@ -157,3 +157,49 @@ python -m evaluation.scripts.reference_smoothness evaluation/outputs/TRIAL/motio
 The same command accepts an original paired dataset episode. It reports RMS
 angle oscillation in degrees across leg or arm joints in the 1–5 and 6–18 Hz
 bands. Compare the same physical phase, excluding visitor contact.
+
+## Compare replan intervals from a measured start
+
+From the Linux GPU workspace root, create an experiment YAML by copying the
+defaults and adding the paired-start settings. The following example records
+a live left-yield trial through the decision at 4.60 s (tick 230 at 50 Hz).
+
+```sh
+mkdir -p evaluation/outputs/replan_inputs
+cp evaluation/config/config.yaml evaluation/outputs/replan_inputs/capture.yaml
+cat >> evaluation/outputs/replan_inputs/capture.yaml <<'YAML'
+paired_start:
+  fork_tick: 230
+  replan_ticks: 10
+YAML
+bash evaluation/run_files/evaluate.sh --config evaluation/outputs/replan_inputs/capture.yaml --yield-route pass_left --checkpoint motion_models/outputs/approach_left_brake_v1/final.pt
+```
+
+Copy this YAML to a second file and add `source: evaluation/outputs/TRIAL/prefix.npz`
+under `paired_start`, replacing TRIAL with the recorded output ID. Run the same
+command using the second file, once at `replan_ticks: 10` and once at 20.
+Repeat the 10-tick branch as a same-period control. Use a fresh capture for
+each route and independent starting state. Retreat uses fork tick 130 (2.60 s).
+Both branches keep the 50 Hz observation clock and the 10-tick publication
+interval. The 20-tick branch skips the inference at the fork and reuses the
+previous plan, then predicts ten ticks later and every twenty ticks thereafter.
+
+The replay drives the native tracker with the recorded warmup and measured
+prefix at 200 Hz. MuJoCo and the policy resume closed loop at the fork.
+`fork.json` verifies the physics and policy fingerprint and records the
+latest DDS joint command. `fork_plan.npz` retains the first published plan.
+Each process starts its own native SONIC session. Internal native state and
+DDS scheduling can vary even with identical measured history.
+
+For a retreat, align native and learned trajectories by the visitor schedule.
+In the SONIC Python environment at the workspace root, use either a native
+`physics.npz` or a trial's `pilot_trajectory.npz`.
+
+```sh
+python -m evaluation.scripts.retreat_timing evaluation/outputs/TRIAL/pilot_trajectory.npz --walk-start 2.5 --walk-end 8.0 --csv /tmp/retreat.csv
+```
+
+This reports when the pelvis first sustains 3 cm of backward displacement,
+average backward speed during both halves of visitor motion, the last
+sustained quiet period along the visitor's course and the actual horizontal gap.
+See the [checkpoint comparison](REPLAN_COMPARISON.md) for route outcomes and plots.
