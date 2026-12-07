@@ -31,6 +31,14 @@ class SonicSimSessionTests(unittest.TestCase):
         free_step.assert_called_once_with()
         self.assertGreaterEqual(self.stream.send.call_count, 2)
 
+    def test_request_planner_keeps_the_running_controller(self):
+        from gear_sonic.utils.teleop.zmq.zmq_planner_sender import build_command_message
+
+        self.session.request_planner()
+
+        self.stream.send.assert_called_once_with(build_command_message(False, False, True))
+        self.child.terminate.assert_not_called()
+
     def test_next_status_in_same_read_is_preserved(self):
         advance = Mock()
         self.log.read.side_effect = ["Init Done\ntransitioning to CONTROL\n", ""]

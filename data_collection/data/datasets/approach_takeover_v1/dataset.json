@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "skill_registry": "1.0.0",
+  "admission": {
+    "status": "split_checks_passed_model_requirements_pending",
+    "issues": []
+  },
+  "dataset_id": "approach_takeover_v1",
+  "episode_count": 12,
+  "collection_contracts": {
+    "data/processed/approach_visitor/correction_pass_left_01": {
+      "id": "humanoid_motion_dataset",
+      "version": "1.0.0",
+      "sha256": "edfdfbcd1d6a4e820a6561929c3cbe129d9c0c69469bdd410a9ab2dc2c432efc"
+    },
+    "data/processed/approach_visitor/correction_pass_left_02": {
+      "id": "humanoid_motion_dataset",
+      "version": "1.0.0",
+      "sha256": "edfdfbcd1d6a4e820a6561929c3cbe129d9c0c69469bdd410a9ab2dc2c432efc"
+    },
+    "data/processed/approach_visitor/correction_pass_left_03": {
+      "id": "humanoid_motion_dataset",
+      "version": "1.0.0",
+      "sha256": "edfdfbcd1d6a4e820a6561929c3cbe129d9c0c69469bdd410a9ab2dc2c432efc"
+    },
+    "data/processed/approach_visitor/correction_pass_right_01": {
+      "id": "humanoid_motion_dataset",
+      "version": "1.0.0",
+      "sha256": "edfdfbcd1d6a4e820a6561929c3cbe129d9c0c69469bdd410a9ab2dc2c432efc"
+    },
+    "data/processed/approach_visitor/correction_pass_right_02": {
+      "id": "humanoid_motion_dataset",
+      "version": "1.0.0",
+      "sha256": "edfdfbcd1d6a4e820a6561929c3cbe129d9c0c69469bdd410a9ab2dc2c432efc"
+    },
+    "data/processed/approach_visitor/correction_pass_right_03": {
+      "id": "humanoid_motion_dataset",
+      "version": "1.0.0",
+      "sha256": "edfdfbcd1d6a4e820a6561929c3cbe129d9c0c69469bdd410a9ab2dc2c432efc"
+    },
+    "data/processed/approach_visitor/correction_retreat_stop_01": {
+      "id": "humanoid_motion_dataset",
+      "version": "1.0.0",
+      "sha256": "edfdfbcd1d6a4e820a6561929c3cbe129d9c0c69469bdd410a9ab2dc2c432efc"
+    },
+    "data/processed/approach_visitor/correction_retreat_stop_02": {
+      "id": "humanoid_motion_dataset",
+      "version": "1.0.0",
+      "sha256": "edfdfbcd1d6a4e820a6561929c3cbe129d9c0c69469bdd410a9ab2dc2c432efc"
+    },
+    "data/processed/approach_visitor/correction_retreat_stop_03": {
+      "id": "humanoid_motion_dataset",
+      "version": "1.0.0",
+      "sha256": "edfdfbcd1d6a4e820a6561929c3cbe129d9c0c69469bdd410a9ab2dc2c432efc"
+    },
+    "data/processed/approach_visitor/pilot_f_away_nWWm4yNk": {
+      "id": "humanoid_motion_dataset",
+      "version": "1.0.0",
+      "sha256": "edfdfbcd1d6a4e820a6561929c3cbe129d9c0c69469bdd410a9ab2dc2c432efc"
+    },
+    "data/processed/approach_visitor/pilot_f_hold_pRlxrrPr": {
+      "id": "humanoid_motion_dataset",
+      "version": "1.0.0",
+      "sha256": "edfdfbcd1d6a4e820a6561929c3cbe129d9c0c69469bdd410a9ab2dc2c432efc"
+    },
+    "data/processed/approach_visitor/pilot_f_reverse_Mw2neZ1N": {
+      "id": "humanoid_motion_dataset",
+      "version": "1.0.0",
+      "sha256": "edfdfbcd1d6a4e820a6561929c3cbe129d9c0c69469bdd410a9ab2dc2c432efc"
+    }
+  },
+  "approach_source_manifests": {
+    "data/processed/approach_visitor/correction_pass_left_01": "2894e89ce4f2e5aa74d42ce233dba50f6b6cf226f251dc8cb947a5650000e4a3",
+    "data/processed/approach_visitor/correction_pass_left_02": "c7a8642829da92361a544267f3c89bed47ab52b60839bc519a2359d207eacbf0",
+    "data/processed/approach_visitor/correction_pass_left_03": "2bfb7ab76b289d14292b46763c6fbbf41ab31d5d397ea66adfbddaa2b0f25fce",
+    "data/processed/approach_visitor/correction_pass_right_01": "79661025b57b050bada0fd0fcbb85d87729a868877dfdf586824f8b22dd60318",
+    "data/processed/approach_visitor/correction_pass_right_02": "3e3a1ca1fd3ff05ad3b7eff3d44947efce9a56fabc9b0885d524f51be6ca0fa4",
+    "data/processed/approach_visitor/correction_pass_right_03": "ec5a80bf8bd68590a5ece92da293321a68b714adf503d31c81bfff530b712c28",
+    "data/processed/approach_visitor/correction_retreat_stop_01": "7636cd0e9754e751593f81996c2bc11ad7dd6ac9e9937435d70167588c0a84e5",
+    "data/processed/approach_visitor/correction_retreat_stop_02": "cb8d4cc4e1a14f7f0b3dd82f34ab27e05646f1e406f7b2d62bc0013977f60f75",
+    "data/processed/approach_visitor/correction_retreat_stop_03": "05d31f8d235e6a94b76bbca4e0ec4bb3fa90ec784eba7dd84717c3b74ea3eab2",
+    "data/processed/approach_visitor/pilot_f_away_nWWm4yNk": "b41b3b8620a5376a7ae7b9ad9ec9e0f27f8089a553c08892c319b2913ddb8ea5",
+    "data/processed/approach_visitor/pilot_f_hold_pRlxrrPr": "9b1fc00552624205062b24fc5fc5ace838f21eb38ef84add4c2631f31a4cde2a",
+    "data/processed/approach_visitor/pilot_f_reverse_Mw2neZ1N": "abc1e55e52d6e43411f2c4ab896177e1cebb17c02cf403a084ea81dfd7a19e02"
+  }
+}

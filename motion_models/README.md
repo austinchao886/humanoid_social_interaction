@@ -88,3 +88,22 @@ selects the checkpoint by mean per-skill validation joint MAE. The whole-body
 network supplies locomotion arm swing; IntentArm supplies gestural arms.
 
 The [pilot results](APPROACH_PILOT_RESULTS.md) list the fixed checkpoint, held-out trials, and recorded-reference diagnostic.
+
+## Train the first-step correction experiment
+
+From the Linux GPU workspace root, provision the collections in
+`data_collection/data/datasets/approach_takeover_v1/manifest.jsonl` and the prior
+checkpoint from the preceding three-demonstration fit. Choose a fresh output ID.
+
+```sh
+MOTION_PRIOR="$PWD/motion_models/outputs/approach_yield_fit_v1_step2400/fixed_step.pt" \
+  bash motion_models/run_files/train_masked_flow.sh approach_takeover_rerun --profile approach_takeover --save-final
+```
+
+The profile fine-tunes approach only using the existing 86-slot mask. Native
+planner targets supervise each future knot. Observations preceding the switch
+supply the trajectory that led to the stall. Nine correction episodes supply
+gradient updates. Three pilot family-f episodes form the validation split.
+The runner saves the lowest validation error checkpoint at `checkpoint.pt`
+and the requested fixed-horizon snapshot at `final.pt`. See the
+[first-step experiment](APPROACH_TAKEOVER_RESULTS.md) for the physical results.

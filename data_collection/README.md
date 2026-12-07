@@ -177,6 +177,33 @@ references, and Dataset Contract v1 training validation. The pass checks use
 the G1 collision geometry and visitor proxy radius to measure clearance from
 the visitor's entire straight lane. See the [measured trials](docs/approach_yield.md).
 
+## Collect a correction from a stalled model
+
+From the Linux GPU workspace root, pass the experimental learner as the second
+argument. Provision it inside the worktree used by the simulation.
+
+```sh
+learner=motion_models/outputs/approach_yield_fit_v1_step2400/fixed_step.pt
+bash data_collection/run_files/collect_approach.sh pass_left "$learner"
+bash data_collection/run_files/finish_approach.sh run-ID correction_pass_left_new
+```
+
+Use `retreat_stop`, `pass_left` or `pass_right`. The model controls the tracker
+from its normal streaming warmup. A shadow copy of the yielding teacher observes
+the evolving robot. It requests an intervention after 0.20 s of desired motion
+with less than 0.035 m of pelvis progress in the requested direction. The
+tracker switches to native planner mode in the same physics session. The
+visitor continues on its original clock.
+
+The raw capture preserves the whole approach to the switch, native motion names,
+measured joints, target packets and the exact learner digest. The paired
+correction retains 0.60 s of pre-request history and 2.60 s of planner labels.
+A contiguous planner suffix, exact joint-to-physics alignment, zero visitor
+contact and a directed teacher step are required. The metadata field
+`provenance.parameters.behavior.first_teacher_frame` is the first confirmed
+expert-target index in the packaged episode. Supervised future knots must all
+fall on or after this index. The existing `group_id` keeps route repeats together.
+
 ## Replay one episode in MuJoCo
 
 Edit `collection` and `episode` at the top of `run_files/replay.sh`. Use a path

@@ -1,3 +1,10 @@
 checkpoint: motion_models/outputs/masked_wave_beckon_v1/checkpoint.pt
 scene: execution_backend/sim/scenes/g1_visitor.xml
 default_scenario: turn_in_place
+# Starts at visitor movement or acceleration and ends 1 s after the original demonstration response.
+first_step:
+  hold_end_s: 2.50
+  hold_max_drift_m: 0.10
+  retreat_stop: {window_s: [2.50, 3.80], pelvis_m: 0.05}
+  pass_left: {window_s: [4.50, 6.12], pelvis_m: 0.10, side: 1}
+  pass_right: {window_s: [4.50, 6.60], pelvis_m: 0.10, side: -1}

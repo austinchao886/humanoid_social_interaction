@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import json
 from pathlib import Path
 
 import cv2
@@ -27,6 +28,9 @@ def render(raw):
         if route:
             released = np.flatnonzero(~archive["aligning"])
             release_s = archive["commands"][released[0], 0] if released.size else times[-1]
+    transfer = None
+    if "takeover" in cfg:
+        transfer = json.loads((raw / "intervention.json").read_text())["request_s"]
     distance = np.linalg.norm(visitor[:, :2] - poses[:, :2], axis=1)
     target = cfg["desired_distance_m"]
     with (raw / "distance.csv").open("w", newline="") as stream:
@@ -110,6 +114,9 @@ def render(raw):
                     command_index = max(0, np.searchsorted(phase_times, t, side="right") - 1)
                     current = phases[command_index]
                     phase = f"{route.replace('_',' ')}  |  {current}"
+                if transfer is not None:
+                    owner = "learner" if t < transfer else "teacher requested"
+                    phase = f"{route.replace('_', ' ')} | {owner}"
                 cv2.rectangle(image, (0, 0), (width, 41), (40, 35, 28), -1)
                 cv2.putText(
                     image,

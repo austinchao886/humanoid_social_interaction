@@ -153,6 +153,10 @@ def run_policy(physics, policy, settings, tracker, out, manual=None):
             from data_collection.scripts.yield_metrics import yield_metrics
 
             metrics = yield_metrics(measured, pilot)
+            if pilot["route_id"] in settings.get("first_step", {}):
+                from evaluation.scripts.first_step import first_step
+                score = first_step(measured, pilot["route_id"], settings["first_step"], settings["scene"])
+                write_json(out / "first_step.json", score)
         else:
             metrics = pilot_metrics(measured, pilot)
         write_json(out / "pilot_metrics.json", metrics)
