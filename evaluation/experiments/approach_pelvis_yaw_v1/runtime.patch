@@ -1,0 +1,127 @@
+diff --git a/evaluation/scripts/paired_start.py b/evaluation/scripts/paired_start.py
+index df48840..37f005f 100644
+--- a/evaluation/scripts/paired_start.py
++++ b/evaluation/scripts/paired_start.py
+@@ -24,10 +24,11 @@ class PairedStart:
+         cfg = settings["paired_start"]
+         self.fork = cfg["fork_tick"]
+         self.period = cfg["replan_ticks"]
++        self.initial_yaw_study = "pelvis_yaw_study" in settings and self.fork == 0 and self.period == 20
+         if (
+             self.period not in (10, 20)
+             or type(self.fork) is not int
+-            or self.fork < 10
++            or (self.fork < 10 and not self.initial_yaw_study)
+             or self.fork % 10
+             or self.fork >= round(settings["duration_s"] * 50)
+         ):
+@@ -63,7 +64,7 @@ class PairedStart:
+             if self.states.shape != (self.limit + 1, self.size):
+                 raise ValueError("Incomplete physics prefix")
+         else:
+-            if self.period != 10:
++            if self.period != 10 and not self.initial_yaw_study:
+                 raise ValueError("Capture common history at the default inference period")
+             self.states = np.empty((self.limit + 1, self.size))
+             self.derived = {
+@@ -92,6 +93,8 @@ class PairedStart:
+             self.sync()
+
+     def allow_replan(self, tick):
++        if self.initial_yaw_study:
++            return tick % self.period == 0
+         return tick < self.fork or (tick - self.fork + 10) % self.period == 0
+
+     def verify(self, policy, state, geometry):
+@@ -110,9 +113,9 @@ class PairedStart:
+             np.asarray(policy.history),
+             policy.plan,
+             policy.rates,
+-            policy.last_pose,
+-            policy.previous_visitor_xy,
+-            [policy.previous_time_s, policy.frame, policy.plan_start],
++            [] if policy.last_pose is None else policy.last_pose,
++            [] if policy.previous_visitor_xy is None else policy.previous_visitor_xy,
++            [-1.0 if policy.previous_time_s is None else policy.previous_time_s, policy.frame, policy.plan_start],
+         )
+         if self.replay and fingerprint != self.source_digest:
+             raise ValueError(
+diff --git a/evaluation/scripts/run_trial.py b/evaluation/scripts/run_trial.py
+index d698eee..6de1846 100644
+--- a/evaluation/scripts/run_trial.py
++++ b/evaluation/scripts/run_trial.py
+@@ -153,6 +153,8 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
+             current = probe.positions[min(tick, len(probe.positions)-1)] if probe else reference.pose[:29]
+             signals.tick(tick, current, window, policy.warmup_ticks)
+         send_and_advance(window)
++        if policy.yaw_trace is not None:
++            policy.yaw_trace.publication(tick, policy.warmup_ticks, window)
+         state = physics.read_state()
+         record(rows, seconds, skill, state)
+         if manual:
+@@ -179,6 +181,8 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
+         else:
+             metrics = pilot_metrics(measured, pilot)
+         write_json(out / "pilot_metrics.json", metrics)
++        if policy.yaw_trace is not None:
++            policy.yaw_trace.save(out, measured, physics.positions)
+         if signals:
+             signals.save(out, measured, physics.positions, physics.names)
+     count = len(rows["time_s"])
+@@ -207,6 +211,16 @@ def run(out, settings_path):
+         torch.manual_seed(26)
+         torch.set_num_threads(1)
+         policy = MaskedReferencePolicy(checkpoint, physics.names, physics.limits, settings["skills"][0]["skill"])
++        if "pelvis_yaw_study" in settings:
++            from evaluation.scripts.yaw_trace import YawTrace
++            mode = settings["pelvis_yaw_study"]
++            if (mode not in ("current", "model") or settings.get("pilot", {}).get("route_id") != "pass_left"
++                    or settings["skills"] != [{"time_s": 0.0, "skill": "approach_visitor"}]
++                    or settings.get("replan_ticks") != 20 or settings.get("paired_probe") or manual):
++                raise ValueError("Yaw comparison requires a live left-yield policy at 0.4 s")
++            policy.direct_model_yaw = mode == "model"
++            policy.yaw_trace = YawTrace()
++            stack.callback(policy.yaw_trace.close)
+         tracker = stack.enter_context(open_sim_session(config, out))
+         if manual:
+             physics.startup_check = manual.check_startup
+diff --git a/motion_models/scripts/masked_inference.py b/motion_models/scripts/masked_inference.py
+index f2982d5..7fcc5db 100644
+--- a/motion_models/scripts/masked_inference.py
++++ b/motion_models/scripts/masked_inference.py
+@@ -59,6 +59,8 @@ class MaskedReferencePolicy:
+             raise ValueError("Provide 29 joint limits in checkpoint order")
+         limits = state["reference_processing"]
+         self.step_limit = np.r_[np.full(15, limits["body_step_rad"]), np.full(14, limits["arm_step_rad"])]
++        self.direct_model_yaw = False
++        self.yaw_trace = None
+         self.reset(first_skill)
+
+     def reset(self, first_skill="wave_greet"):
+@@ -124,6 +126,8 @@ class MaskedReferencePolicy:
+         knots[:, 31] += anchor[31]
+         samples = np.arange(61)
+         plan = PchipInterpolator(np.r_[0, KNOTS], np.vstack((anchor, knots)), axis=0)(samples)
++        if self.yaw_trace is not None:
++            self.yaw_trace.prediction(self.frame, anchor[31], knots[:, 31], plan[:, 31])
+         times = (self.frame + samples) / 50.
+         if self.active_skill != "approach_visitor":
+             plan[:, 15:29] = self.arm(torch.from_numpy(conditioning_at(times, self.timeline))).numpy()
+@@ -138,11 +142,12 @@ class MaskedReferencePolicy:
+         for index in range(1, len(plan)):
+             last = plan[index-1, :29]
+             plan[index, :29] = last + np.clip(plan[index, :29] - last, -self.step_limit, self.step_limit)
+-        offset = visitor_xy - root[:2]
+-        bearing = np.arctan2(offset[1], offset[0])
+-        goal_yaw = pelvis_angles(root[3:7])[2] + wrap(bearing - torso_yaw)
+-        reach = samples * self.heading_step
+-        plan[:, 31] = heading_anchor + np.clip(wrap(goal_yaw - heading_anchor), -reach, reach)
++        if not self.direct_model_yaw:
++            offset = visitor_xy - root[:2]
++            bearing = np.arctan2(offset[1], offset[0])
++            goal_yaw = pelvis_angles(root[3:7])[2] + wrap(bearing - torso_yaw)
++            reach = samples * self.heading_step
++            plan[:, 31] = heading_anchor + np.clip(wrap(goal_yaw - heading_anchor), -reach, reach)
+         prefix = self.plan[cursor - 4 - self.plan_start:cursor - self.plan_start] if self.plan is not None else plan[:0]
+         self.plan_start = cursor - len(prefix)
+         self.plan = np.vstack((prefix, plan))
