@@ -38,3 +38,5 @@ The Git tag `motion-models-before-baseline-cleanup` contains the first-generatio
 MLP, its shell entry points, and the historical benchmark and scoring scripts.
 For their original commands, run
 `git show motion-models-before-baseline-cleanup:motion_models/MASKED_FLOW.md`.
+
+The [midrange approach fit](../evaluation/experiments/approach_midrange_v1/README.md) records new expert-only windows, the independent checkpoints and the host training command.
