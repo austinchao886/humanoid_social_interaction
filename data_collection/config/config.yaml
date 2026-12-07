@@ -16,3 +16,19 @@ approach_visitor:
   velocity_filter_s: 0.22
   minimum_walk_speed_m_s: 0.21
   facing_feedback_gain: 0.8
+
+# Angles are relative to the initial torso-forward axis. Course offsets are
+# relative to a straight path from the visitor toward the initial G1 position.
+approach_routes:
+  static_left:  {bearing_deg: 65, visitor_yaw_deg: -35, speed_m_s: 0}
+  static_right: {bearing_deg: -55, visitor_yaw_deg: 70, speed_m_s: 0}
+  incoming_left:  {bearing_deg: 50, course_offset_deg: 8, speed_m_s: 0.12}
+  incoming_right: {bearing_deg: -55, course_offset_deg: -10, speed_m_s: 0.16}
+approach_route_defaults:
+  duration_s: 23
+  walk_start_s: 3
+  walk_end_s: 14
+  turn_release_deg: 12
+  turn_dwell_s: 0.20
+  turn_lead_rad: 0.55
+  incoming_lead_s: 0.38
