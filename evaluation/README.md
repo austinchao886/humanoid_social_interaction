@@ -71,3 +71,7 @@ bash evaluation/run_files/render.sh "$left" evaluation/outputs/comparison.mp4 \
 ```
 
 The same clip options apply to a comparison. Completed open-floor G1 runs from the original benchmark are also supported. Their recorded base and named joints are displayed in the Evaluation G1 scene.
+
+## Random-distance approach benchmark
+
+From the materialized workspace root on the simulation host, run `bash evaluation/run_files/evaluate_range_fit.sh evaluation/experiments/approach_ranges_v1` with the published candidate checkpoint installed and the SONIC vendor and standing clip configured. This starts eight independent MuJoCo trials and creates a fresh output bundle. In the pinned SONIC environment run `python -m evaluation.scripts.assess_range_fit evaluation/outputs/approach_ranges_v1_heldout` to verify the measured distances, torso headings, contacts and actual robot travel. See the [source runtime, results and videos](experiments/approach_ranges_v1/README.md).
