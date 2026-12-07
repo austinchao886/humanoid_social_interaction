@@ -18,7 +18,7 @@ class YieldResponse:
         self.retreating = False
 
     def command(self, robot, visitor, velocity, robot_velocity, torso_yaw, normal_command):
-        mode, movement, facing, speed = normal_command
+        facing = normal_command[2]
         cfg = self.settings
         delta = visitor - robot
         distance = np.linalg.norm(delta)
@@ -55,17 +55,25 @@ class YieldResponse:
             else:
                 self.risk_s = 0.0
         if self.origin is None:
-            approaching = np.dot(velocity, sight) < -0.025
-            if not approaching or distance > cfg["target_m"] + 0.025:
+            radial_speed = np.dot(velocity, sight)
+            approaching = radial_speed < -0.025
+            still = person_speed < 0.035
+            gap_rate = np.dot(velocity - robot_velocity, sight)
+            target = cfg["target_m"]
+            # Brake before the measured pelvis finishes its backward swing.
+            stopping_gap = distance + cfg["brake_lead_s"] * max(0.0, gap_rate)
+            if radial_speed > 0.025 or stopping_gap > target + 0.025:
                 self.retreating = False
-            elif distance < cfg["target_m"]:
+            elif (approaching and distance < target) or (still and distance < target - 0.055):
                 self.retreating = True
             if self.retreating:
                 self.phase = "retreat"
-                gait = np.clip(2.0 * person_speed + 1.8 * (cfg["target_m"] - distance), 0.30, 0.45)
-                return 1, [*(-sight), 0.0], facing, float(gait)
+                gait = cfg["reverse_gait_m_s"]
+                return 1, [*(-sight), 0.0], facing, gait
             self.phase = "track"
-            if abs(distance - cfg["target_m"]) <= 0.085:
+            if (approaching and distance < target + 0.22) or (
+                still and abs(distance - target) <= 0.085
+            ):
                 return 0, [0.0, 0.0, 0.0], facing, 0.0
             return normal_command
 

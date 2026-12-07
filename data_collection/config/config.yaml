@@ -48,6 +48,8 @@ approach_pilot:
 # The teacher receives the same response settings on every route.
 approach_yield:
   target_m: 0.90
+  brake_lead_s: 0.35
+  reverse_gait_m_s: 0.43
   prediction_s: 1.65
   assumed_retreat_m_s: 0.10
   yield_gap_m: 0.79
