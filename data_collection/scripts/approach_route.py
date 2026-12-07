@@ -39,10 +39,10 @@ class RouteGeometry:
         elapsed = max(0, min(t, self.cfg["walk_end_s"]) - self.cfg["walk_start_s"])
         if "yield_response" in self.cfg:
             duration = self.cfg["walk_end_s"] - self.cfg["walk_start_s"]
-            span = self.cfg["speed_m_s"] * ramp_travel(elapsed, duration, .7)
-            acceleration_start = 2.
+            span = self.cfg["speed_m_s"] * ramp_travel(elapsed, duration, 0.7)
+            acceleration_start = 2.0
             if self.cfg["pass_speed_m_s"]:
-                extra = ramp_travel(max(0.,elapsed-acceleration_start), duration-acceleration_start, .8)
+                extra = ramp_travel(elapsed - acceleration_start, duration - acceleration_start, 0.8)
                 span += (self.cfg["pass_speed_m_s"] - self.cfg["speed_m_s"]) * extra
             return self.origin + self.velocity / self.cfg["speed_m_s"] * span, self.yaw
         if self.cfg.get("motion_ramp_s") and self.kind != "hold":
@@ -130,9 +130,15 @@ def pilot_settings(config, group, motion):
 
 def yield_settings(config, route):
     """Keep the trial geometry separate from the teacher's shared response settings."""
-    return {**config["approach_visitor"], **config["approach_route_defaults"],
-            **config["yield_route_defaults"], **config["yield_routes"][route],
-            "route_id": route, "group_id": "yield-"+route, "yield_response": config["approach_yield"]}
+    return {
+        **config["approach_visitor"],
+        **config["approach_route_defaults"],
+        **config["yield_route_defaults"],
+        **config["yield_routes"][route],
+        "route_id": route,
+        "group_id": "yield-" + route,
+        "yield_response": config["approach_yield"],
+    }
 
 
 def main():

@@ -22,7 +22,7 @@ def render(raw):
         poses = archive["qpos"]
         visitor = archive["visitor_xy_yaw"]
         phases = archive["response_phase"] if "response_phase" in archive else None
-        phase_times = archive["commands"][:, 0]
+        phase_times = archive["commands"][:, 0] if phases is not None else None
         route = cfg.get("route_id")
         if route:
             released = np.flatnonzero(~archive["aligning"])
@@ -107,7 +107,8 @@ def render(raw):
                 if route:
                     phase = f"{route.replace('_', ' ')}  |  {phase}"
                 if phases is not None:
-                    current = phases[max(0,np.searchsorted(phase_times, t, side="right")-1)]
+                    command_index = max(0, np.searchsorted(phase_times, t, side="right") - 1)
+                    current = phases[command_index]
                     phase = f"{route.replace('_',' ')}  |  {current}"
                 cv2.rectangle(image, (0, 0), (width, 41), (40, 35, 28), -1)
                 cv2.putText(

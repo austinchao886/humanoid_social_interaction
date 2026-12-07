@@ -149,6 +149,34 @@ run `python3 -m data_collection.scripts.select_approach_pilot OUTPUT COLLECTION.
 with the accepted collection directories. It includes the original gesture
 selection, validates grouping and hashes, then publishes the manifest.
 
+## Collect a retreat or side-step demonstration
+
+From the workspace root on the Linux GPU host, run the existing collector with
+`retreat_stop`, `pass_left` or `pass_right`. It prints a fresh capture directory.
+Supply that run ID and a new collection name to render and validate it.
+
+```sh
+bash data_collection/run_files/collect_approach.sh retreat_stop
+bash data_collection/run_files/finish_approach.sh run-ID approach_retreat_stop_v1
+```
+
+All three recipes start at 0.94 m. The visitor approaches at 0.085 m/s and
+either stops or accelerates toward 0.26 m/s on a straight course offset by
+±9°. The demonstration controller uses measured relative position and velocity.
+Inside 0.90 m it requests a backstep. A sustained predicted loss of clearance
+in the visitor's path triggers a lateral step toward the nearer edge. It
+keeps facing the visitor and holds the selected side while they pass. The
+distance can increase once the visitor walks past. A short dip during slow
+backward walking gets a longer recovery interval before triggering a side-step.
+
+`data_collection/config/config.yaml` owns the visitor geometry and response
+parameters. The capture's `metrics.json`, `distance.csv`, `distance.png` and
+`replay.capture.mp4` describe the measured MuJoCo trajectory. An accepted
+collection requires the physical behavior checks, uniquely matched native
+references, and Dataset Contract v1 training validation. The pass checks use
+the G1 collision geometry and visitor proxy radius to measure clearance from
+the visitor's entire straight lane. See the [measured trials](docs/approach_yield.md).
+
 ## Replay one episode in MuJoCo
 
 Edit `collection` and `episode` at the top of `run_files/replay.sh`. Use a path
