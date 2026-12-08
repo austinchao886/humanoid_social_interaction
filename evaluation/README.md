@@ -72,6 +72,10 @@ bash evaluation/run_files/render.sh "$left" evaluation/outputs/comparison.mp4 \
 
 The same clip options apply to a comparison. Completed open-floor G1 runs from the original benchmark are also supported. Their recorded base and named joints are displayed in the Evaluation G1 scene.
 
+## Diagnose approach pelvis yaw
+
+The [paired pelvis-yaw study](experiments/approach_pelvis_yaw_v1/README.md) traces the network prediction, the outgoing SONIC windows, the native target and the measured body. It gives the experimental runtime prerequisites, launch commands and measured results for two held-out left passages.
+
 ## Held-out approach pilot
 
 From the Linux GPU host in the workspace root, use the trained experimental checkpoint:

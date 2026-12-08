@@ -24,10 +24,11 @@ class PairedStart:
         cfg = settings["paired_start"]
         self.fork = cfg["fork_tick"]
         self.period = cfg["replan_ticks"]
+        self.initial_yaw_study = "pelvis_yaw_study" in settings and self.fork == 0 and self.period == 20
         if (
             self.period not in (10, 20)
             or type(self.fork) is not int
-            or self.fork < 10
+            or (self.fork < 10 and not self.initial_yaw_study)
             or self.fork % 10
             or self.fork >= round(settings["duration_s"] * 50)
         ):
@@ -63,7 +64,7 @@ class PairedStart:
             if self.states.shape != (self.limit + 1, self.size):
                 raise ValueError("Incomplete physics prefix")
         else:
-            if self.period != 10:
+            if self.period != 10 and not self.initial_yaw_study:
                 raise ValueError("Capture common history at the default inference period")
             self.states = np.empty((self.limit + 1, self.size))
             self.derived = {
@@ -92,6 +93,8 @@ class PairedStart:
             self.sync()
 
     def allow_replan(self, tick):
+        if self.initial_yaw_study:
+            return tick % self.period == 0
         return tick < self.fork or (tick - self.fork + 10) % self.period == 0
 
     def verify(self, policy, state, geometry):
@@ -110,9 +113,9 @@ class PairedStart:
             np.asarray(policy.history),
             policy.plan,
             policy.rates,
-            policy.last_pose,
-            policy.previous_visitor_xy,
-            [policy.previous_time_s, policy.frame, policy.plan_start],
+            [] if policy.last_pose is None else policy.last_pose,
+            [] if policy.previous_visitor_xy is None else policy.previous_visitor_xy,
+            [-1.0 if policy.previous_time_s is None else policy.previous_time_s, policy.frame, policy.plan_start],
         )
         if self.replay and fingerprint != self.source_digest:
             raise ValueError(

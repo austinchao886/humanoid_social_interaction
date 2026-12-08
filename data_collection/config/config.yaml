@@ -69,6 +69,39 @@ yield_routes:
   pass_left:    {bearing_deg: 0, course_offset_deg: 9,  pass_speed_m_s: 0.26, walk_end_s: 17.0, duration_s: 16.5}
   pass_right:   {bearing_deg: 0, course_offset_deg: -9, pass_speed_m_s: 0.26, walk_end_s: 17.0, duration_s: 16.5}
 
+  native_r1_left_a:
+    bearing_deg: 2
+    initial_distance_m: 0.95
+    course_offset_deg: 9
+    pass_speed_m_s: 0.26
+    walk_end_s: 17
+    duration_s: 16.5
+    native_observation_checkpoint: motion_models/outputs/approach_yield_fit_v1_step2400/fixed_step.pt
+  native_r1_left_b:
+    bearing_deg: -2
+    initial_distance_m: 0.96
+    course_offset_deg: 9
+    pass_speed_m_s: 0.26
+    walk_end_s: 17
+    duration_s: 16.5
+    native_observation_checkpoint: motion_models/outputs/approach_yield_fit_v1_step2400/fixed_step.pt
+  native_r1_stop_a:
+    bearing_deg: 1
+    initial_distance_m: 0.95
+    course_offset_deg: 0
+    pass_speed_m_s: 0
+    walk_end_s: 8
+    duration_s: 14
+    native_observation_checkpoint: motion_models/outputs/approach_yield_fit_v1_step2400/fixed_step.pt
+  native_r1_stop_b:
+    bearing_deg: -1
+    initial_distance_m: 0.96
+    course_offset_deg: 0
+    pass_speed_m_s: 0
+    walk_end_s: 8
+    duration_s: 14
+    native_observation_checkpoint: motion_models/outputs/approach_yield_fit_v1_step2400/fixed_step.pt
+
 approach_takeover:
   stall_window_s: 0.20
   stall_progress_m: 0.035

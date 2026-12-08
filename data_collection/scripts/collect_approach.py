@@ -59,6 +59,10 @@ def collect(out):
     rows = defaultdict(list)
     native = defaultdict(list)
     commands = []
+    stream = None
+    if "native_observation_checkpoint" in cfg:
+        from data_collection.scripts.native_observation_stream import NativeObservationStream
+        stream = NativeObservationStream(Path(cfg["native_observation_checkpoint"]))
     with ExitStack() as stack:
         sim = create_simulator(backend, gui=False)
         stack.callback(sim.close)
@@ -94,6 +98,8 @@ def collect(out):
         def drain():
             while telemetry.poll(0):
                 packet = msgpack.unpackb(telemetry.recv()[len(b"g1_debug"):], raw=False)
+                if stream is not None:
+                    stream.record(packet, rows)
                 for key in ("index", "body_q_measured", "body_q_target", "base_quat_target"):
                     native[key].append(packet[key])
 
@@ -164,6 +170,8 @@ def collect(out):
             (out / "intervention.json").write_text(json.dumps(detector.trigger, indent=2))
         np.savez_compressed(out / "physics.npz", **rows, names=physics.names, commands=commands)
         np.savez_compressed(out / "planner.npz", **native)
+        if stream is not None:
+            stream.save(out / "native_pairs.npz")
 
 
 if __name__ == "__main__":
