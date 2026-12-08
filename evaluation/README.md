@@ -79,3 +79,7 @@ and fine-tuned approach policies on six held-out MuJoCo routes and links their m
 The reproducible verification entry point is `python -m evaluation.scripts.prepare_native_round1`
 from the materialized workspace root in the pinned SONIC environment. It records step evidence,
 then calls Data Collection to publish the selection and Motion Models to build the training inputs.
+
+## Random-distance approach benchmark
+
+From the materialized workspace root on the simulation host, run `bash evaluation/run_files/evaluate_range_fit.sh evaluation/experiments/approach_ranges_v1` with the published candidate checkpoint installed and the SONIC vendor and standing clip configured. This starts eight independent MuJoCo trials and creates a fresh output bundle. In the pinned SONIC environment run `python -m evaluation.scripts.assess_range_fit evaluation/outputs/approach_ranges_v1_heldout` to verify the measured distances, torso headings, contacts and actual robot travel. See the [source runtime, results and videos](experiments/approach_ranges_v1/README.md).
