@@ -53,7 +53,7 @@ An experiment that needs different code must change the code in the same PR, so 
 - Experiment folders under `evaluation/experiments/` hold settings, results, evidence and a README that names the commit and command that produced them.
 - If an experiment needs code that is not merged yet, base the PR on that PR's branch and say so, rather than copying the change.
 
-The `.patch` files already in `evaluation/experiments/` predate this rule and are historical records only.
+Earlier experiment patches were moved into the source; the original files remain in Git history. Two predate this rule and remain: `approach_cached_heading_v1/sonic.patch` changes the third-party SONIC vendor tree, and `mixed_warm_v1/model-heading.patch` is still to be moved into the source.
 
 ## Workspace development conventions
 

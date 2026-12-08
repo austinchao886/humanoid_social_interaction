@@ -41,7 +41,7 @@ def record(rows, seconds, skill, state):
         rows[side + "_wrist_height_above_shoulder_m"].append(wrist[2] - state.shoulders[side][2])
 
 
-def run_policy(physics, policy, settings, tracker, out, manual=None):
+def run_policy(physics, policy, settings, tracker, out, manual=None, signals=None):
     schedule = settings["skills"]
     xy = settings["visitor"]["position_xy_m"]
     times, headings = np.array(settings["visitor"]["yaw_keyframes_deg"]).T
@@ -49,19 +49,83 @@ def run_policy(physics, policy, settings, tracker, out, manual=None):
     starts = []
     count = round(settings["duration_s"] * CONTROL_HZ)
 
-    def send_and_advance(reference):
-        window = reference.trajectory_window(physics.names)
+    trace = defaultdict(list)
+    geometry = None
+    footprint = None
+    pilot = settings.get("pilot")
+    probe = None
+    if settings.get("paired_probe"):
+        from evaluation.scripts.paired_probe import PairedProbe
+
+        probe = PairedProbe(ROOT / settings["paired_probe"], physics.names, pilot)
+
+    pair = None
+    if settings.get("paired_start"):
+        from evaluation.scripts.paired_start import PairedStart
+
+        pair = PairedStart(physics, policy, settings, ROOT, out)
+    feedback = None
+    if settings.get("approach_feedback"):
+        from motion_models.scripts.approach_feedback import ApproachFeedback
+
+        if not pilot or probe or manual or schedule != [{"time_s": 0., "skill": "approach_visitor"}]:
+            raise ValueError("Approach feedback requires a live, single-skill approach trial")
+        mode = settings["approach_feedback"]
+        feedback = ApproachFeedback(settings["approach_feedback_settings"], mode, policy, physics.names)
+    period = settings.get("replan_ticks", 10)
+    if period not in (10, 20):
+        raise ValueError("Approach reference inference supports 10 or 20 control ticks")
+    resend_cached = settings.get("resend_cached_window", True)
+    if "resend_cached_window" in settings and (
+        type(resend_cached) is not bool or settings.get("pelvis_yaw_study") != "model"
+    ):
+        raise ValueError("Cache comparison requires direct model yaw and a boolean publication mode")
+    advance = physics.step if pair is None else pair.advance
+
+    def send_and_advance(window):
         if window is not None:
             tracker.send_reference(window)
-            starts.append(reference.start_frame)
-        physics.advance_control_tick()
+            starts.append(window["first_frame"])
+        if geometry is None:
+            for _ in range(physics.substeps):
+                advance()
+            return
+        for substep in range(physics.substeps):
+            state = physics.read_state()
+            if footprint is not None:
+                trace["corridor_margin_m"].append(footprint.margin(physics.data))
+            trace["time_s"].append(state.physics_time_s - origin_time)
+            trace["qpos"].append(state.qpos)
+            trace["torso_yaw"].append(state.torso_yaw)
+            pose = state.visitor
+            trace["visitor_xy_yaw"].append([pose.x_m,pose.y_m,pose.yaw_rad])
+            trace["contact"].append(any(visitor_geom in (c.geom1,c.geom2) for c in physics.data.contact))
+            try:
+                advance()
+            except RuntimeError as exc:
+                np.savez_compressed(out / "pilot_trajectory.npz", **trace)
+                write_json(out / "pilot_metrics.json", {"behavior_passed": False, "reason": str(exc),
+                           "last_time_s": trace["time_s"][-1], "contact_samples": int(np.sum(trace["contact"]))})
+                raise
 
     for tick in range(policy.warmup_ticks):
         if manual and manual.stopped():
             raise StartupCancelled()
         tracker.check_running()
         state = physics.read_state()
-        send_and_advance(policy.warmup(tick, state.root_pose, state.joints))
+        send_and_advance(policy.warmup(tick, state.root_pose, state.joints).trajectory_window(physics.names))
+
+    if pilot:
+        from data_collection.scripts.approach_route import RouteGeometry
+
+        initial = physics.read_state()
+        origin_time = initial.physics_time_s
+        geometry = RouteGeometry(initial.root_pose[:2], initial.torso_yaw, pilot)
+        visitor_geom = physics.model.geom("evaluation_visitor_proxy").id
+        if "yield_response" in pilot:
+            from data_collection.scripts.yield_response import CorridorFootprint
+
+            footprint = CorridorFootprint(physics.model, geometry.origin, geometry.velocity, visitor_geom)
 
     ticks = count_from() if manual else range(count)
     for tick in ticks:
@@ -76,19 +140,41 @@ def run_policy(physics, policy, settings, tracker, out, manual=None):
         else:
             yaw = math.radians(np.interp(seconds, times, headings))
             skill = next(s["skill"] for s in reversed(schedule) if seconds >= s["time_s"])
+        if geometry is not None:
+            xy, yaw = geometry.pose(seconds)
         physics.visitor.set_pose(x_m=xy[0], y_m=xy[1], yaw_rad=yaw)
         state = physics.read_state()
-        reference = policy.step(
-            skill=skill,
-            joints=state.joints,
-            joint_velocities=state.joint_velocities,
-            root_pose=state.root_pose,
-            root_velocity=state.root_velocity,
-            visitor_xy=(state.visitor.x_m, state.visitor.y_m),
-            torso_yaw=state.torso_yaw,
-            observation_time_s=state.physics_time_s,
-        )
-        send_and_advance(reference)
+        if pair and tick == pair.fork:
+            pair.verify(policy, state, geometry)
+        if probe is not None:
+            window = probe.window(tick, policy.warmup_ticks)
+        else:
+            allow_replan = pair.allow_replan(tick) if pair else (tick % period == 0)
+            reference = policy.step(
+                skill=skill,
+                joints=state.joints,
+                joint_velocities=state.joint_velocities,
+                root_pose=state.root_pose,
+                root_velocity=state.root_velocity,
+                visitor_xy=(state.visitor.x_m, state.visitor.y_m),
+                torso_yaw=state.torso_yaw,
+                observation_time_s=state.physics_time_s,
+                allow_replan=allow_replan,
+            )
+            if feedback is not None and (pair is None or tick >= pair.fork):
+                reference = feedback.update(reference, tick, state.root_pose, state.root_velocity,
+                                            xy, state.torso_yaw)
+            window = reference.trajectory_window(physics.names)
+            if not resend_cached and not allow_replan:
+                window = None
+            if pair and tick == pair.fork:
+                pair.record_plan(reference)
+        if signals:
+            current = probe.positions[min(tick, len(probe.positions)-1)] if probe else reference.pose[:29]
+            signals.tick(tick, current, window, policy.warmup_ticks)
+        send_and_advance(window)
+        if policy.yaw_trace is not None:
+            policy.yaw_trace.publication(tick, policy.warmup_ticks, window)
         state = physics.read_state()
         record(rows, seconds, skill, state)
         rows["accepted_skill"].append(policy.active_skill)
@@ -99,6 +185,26 @@ def run_policy(physics, policy, settings, tracker, out, manual=None):
 
     np.savez_compressed(out / "executed_trajectory.npz", **rows, joint_names=physics.names,
                         reference_start_frames=starts)
+    if pilot:
+        from data_collection.scripts.pilot_metrics import pilot_metrics
+
+        measured = {k: np.asarray(v) for k,v in trace.items()}
+        np.savez_compressed(out / "pilot_trajectory.npz", **measured)
+        if "yield_response" in pilot:
+            from data_collection.scripts.yield_metrics import yield_metrics
+
+            metrics = yield_metrics(measured, pilot)
+            if pilot["route_id"] in settings.get("first_step", {}):
+                from evaluation.scripts.first_step import first_step
+                score = first_step(measured, pilot["route_id"], settings["first_step"], settings["scene"])
+                write_json(out / "first_step.json", score)
+        else:
+            metrics = pilot_metrics(measured, pilot)
+        write_json(out / "pilot_metrics.json", metrics)
+        if policy.yaw_trace is not None:
+            policy.yaw_trace.save(out, measured, physics.positions)
+        if signals:
+            signals.save(out, measured, physics.positions, physics.names)
     count = len(rows["time_s"])
     if manual:
         settings["skills"] = manual.schedule
@@ -125,7 +231,26 @@ def run(out, settings_path):
         torch.manual_seed(26)
         torch.set_num_threads(1)
         policy = MaskedReferencePolicy(checkpoint, physics.names, physics.limits, settings["skills"][0]["skill"])
-        tracker = stack.enter_context(open_sim_session(config, out))
+        if "pelvis_yaw_study" in settings:
+            from evaluation.scripts.yaw_trace import YawTrace
+            mode = settings["pelvis_yaw_study"]
+            pilot = settings.get("pilot", {})
+            daily_model = (mode == "model" and pilot.get("pilot_motion") in ("hold", "incoming", "away")
+                           and "yield_response" not in pilot)
+            if (mode not in ("current", "model") or (pilot.get("route_id") != "pass_left" and not daily_model)
+                    or settings["skills"] != [{"time_s": 0.0, "skill": "approach_visitor"}]
+                    or settings.get("replan_ticks") != 20 or settings.get("paired_probe") or manual):
+                raise ValueError("Expected a supported live approach route at 0.4 s")
+            policy.direct_model_yaw = mode == "model"
+            policy.yaw_trace = YawTrace(record_poses=settings.get("record_motion_signals", False))
+            stack.callback(policy.yaw_trace.close)
+        keep_heading = settings.get("keep_cached_heading", False)
+        if "keep_cached_heading" in settings and (
+            type(keep_heading) is not bool or settings.get("pelvis_yaw_study") != "model"
+            or settings.get("resend_cached_window") is not True
+        ):
+            raise ValueError("Expected a cached-window experiment with direct model yaw")
+        tracker = stack.enter_context(open_sim_session(config, out, keep_cached_heading=keep_heading))
         if manual:
             physics.startup_check = manual.check_startup
             write_json(out / "phase.json", {"phase": "initializing"}, atomic=True)
@@ -140,7 +265,12 @@ def run(out, settings_path):
         physics.startup_check = None
         if manual:
             write_json(out / "phase.json", {"phase": "warmup"}, atomic=True)
-        summary = run_policy(physics, policy, settings, tracker, out, manual)
+        signals = None
+        if settings.get("record_motion_signals") and settings.get("pilot"):
+            from evaluation.scripts.motion_signals import MotionSignals
+            signals = MotionSignals()
+            stack.callback(signals.close)
+        summary = run_policy(physics, policy, settings, tracker, out, manual, signals)
         if manual:
             write_json(out / "phase.json", {"phase": "saving"}, atomic=True)
     summary.update(settings=settings, checkpoint_sha256=hashlib.sha256(checkpoint.read_bytes()).hexdigest())

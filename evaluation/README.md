@@ -76,6 +76,196 @@ The same clip options apply to a comparison. Completed open-floor G1 runs from t
 
 `evaluation/experiments/<name>/` holds one experiment's settings, results, evidence and a README naming the commit and command that produced them. Code an experiment needs is changed in the source in the same PR, never stored as a patch file; see [Experiment code changes](../AGENTS.md#experiment-code-changes). Existing `.patch` files there are historical records.
 
+## Measure a near-visitor Teacher handover
+
+From the root of the materialized terminal-approach workspace on the simulation host, run `bash evaluation/run_files/test_teacher_turn.sh torso30_replay paced left 1`. The launcher creates a fresh output directory. Use `right` for the other placement, `baseline` for the current Teacher and a new repeat number for each fresh simulation. In the pinned SONIC environment run `python -m evaluation.scripts.assess_torso_turn_probe evaluation/outputs/torso30_replay` to score the completed runs. Acceptance requires 2 s of uninterrupted torso alignment within 15°, horizontal distance in 0.80–1.00 m throughout, and zero visitor contact. See the [runtime prerequisites, replay and results](experiments/torso30_teacher_v1/README.md).
+
+## Terminal approach from 2 m
+
+The [terminal approach evaluation](experiments/approach_terminal_v1/README.md) compares the step-1200 parent and two independently archived snapshots against a stationary visitor. The report provides the host rollout command, packet audit, synchronized MuJoCo replay and distance/facing curves.
+
+The [midrange takeover benchmark](experiments/approach_midrange_v1/README.md) compares the step-400 parent with independent fine-tuned rollouts from 2 m, including measured gaps, torso facing, footfalls and a synchronized replay.
+
+The [forward-step takeover experiment](experiments/approach_forward_takeover_v1/README.md) compares actual alternating foot landings, distance and facing on independent teacher-free rollouts. The report includes a synchronized MuJoCo replay.
+
+## Standing-start approach experiment
+
+The [frontal approach study](experiments/approach_forward_v1/README.md) compares six independent checkpoint and warmup configurations against the original MuJoCo benchmark. It includes the measured distance and facing curves, replay and reproduction commands.
+
+## Everyday approach evaluation
+
+The [everyday approach study](experiments/approach_daily_v1/README.md) documents the pinned simulation runtime and host commands for stationary, mutual-approach, hold and follow trials. It includes the distance and facing thresholds and the individual run results.
+
+## Left-yield tracking experiment
+
+The [left-yield tracking study](experiments/approach_left_tracking_v1/README.md) documents its pinned evaluation runtime, the A/B simulation command, and how to reproduce the side-by-side replays and measured lateral and facing curves.
+
+## Diagnose approach pelvis yaw
+
+The [paired pelvis-yaw study](experiments/approach_pelvis_yaw_v1/README.md) traces the network prediction, the outgoing SONIC windows, the native target and the measured body. It gives the experimental runtime prerequisites, launch commands and measured results for two held-out left passages.
+
+## Held-out approach pilot
+
+From the Linux GPU host in the workspace root, use the trained experimental checkpoint:
+
+```sh
+bash evaluation/run_files/evaluate.sh --pilot-route g:incoming --checkpoint motion_models/outputs/approach_pilot_v1/checkpoint.pt
+```
+
+The visitor starts relative to the measured robot pose after warmup. Family g
+starts at 0.90 m and family h at 1.80 m. Run hold, incoming, away and reverse for
+each family. The tracker streams references predicted from live observations.
+The measured 200 Hz trace and `pilot_metrics.json` are saved under the trial
+directory. A stability stop preserves the physical prefix and records failure.
+Review distance, turn drift, reaction direction and contact before testing
+transitions. Use `EVALUATION_STAND_CLIP` and `APPROACH_VENDOR` to locate the
+installed assets from a separate worktree.
+
+For a reference-path diagnostic, use the saved probe YAML with `--config`, for
+example `bash evaluation/run_files/evaluate.sh --config evaluation/outputs/approach_pilot_assessment/pilot_g_away_VS3wjVL0.yaml`.
+The YAML contains a `paired_probe` episode NPZ and its exact `pilot` scenario
+from episode metadata. After the standard checkpoint warmup, validated recorded
+joint targets and root orientations drive the streamed windows. Joint velocity
+is differentiated on the measured timestamps. The experiment report distinguishes
+these open-loop diagnostic trials from learned behavior scores.
+
+## Evaluate a checkpoint on the yielding routes
+
+From the workspace root on the Linux GPU host, select one of the same three
+visitor routes used in Data Collection.
+
+```sh
+bash evaluation/run_files/evaluate.sh --yield-route pass_left --checkpoint motion_models/outputs/approach_pilot_v1/checkpoint.pt
+```
+
+Repeat with `retreat_stop` and `pass_right`. The checkpoint receives the normal
+masked Observation and supplies the motion references. The evaluation runner
+uses the measured pelvis, torso, visitor and collision geometry to score the
+trial with the same function as the demonstration. See `pilot_metrics.json`,
+`pilot_trajectory.npz` and `approach.mp4` in the printed trial directory.
+The [trial report](../data_collection/docs/approach_yield.md) compares the
+original pilot checkpoint with the demonstration controller.
+
+## Score a first step after correction training
+
+From the Linux GPU workspace root, run the normal yielding trial with the learned
+checkpoint. The evaluation uses model references for the whole route.
+
+```sh
+bash evaluation/run_files/evaluate.sh --yield-route pass_left --checkpoint motion_models/outputs/approach_takeover_v1/final.pt
+```
+
+Repeat with `retreat_stop` and `pass_right`. `first_step.json` scores a touchdown
+after at least 40 ms airborne, directed foot placement and directed pelvis travel
+during the route's first-response window. The same check rejects visitor contact
+before the end of the window and excessive initial drift. `pilot_metrics.json`
+scores the entire route. For an older measured trace, run the following inside
+the SONIC container from the workspace root.
+
+```sh
+python -m evaluation.scripts.first_step pass_left evaluation/outputs/TRIAL/pilot_trajectory.npz
+```
+
+## Diagnose changes between motion references and measured joints
+
+From the Linux workspace root, copy `evaluation/config/config.yaml` to a local
+YAML file and set `record_motion_signals: true` there. Run the usual simulation
+entry point with the file and an explicit checkpoint.
+
+```sh
+bash evaluation/run_files/evaluate.sh --config /path/to/signals.yaml --yield-route retreat_stop --checkpoint motion_models/outputs/approach_left_brake_v1/final.pt
+```
+
+A completed pilot writes `motion_signals.npz`. It contains the 50 Hz requested
+reference, overlapping replans at the same future frame, and native SONIC target
+and measured angles matched to the 200 Hz physics trace by joint configuration.
+From the workspace root inside the SONIC Python environment, run the following
+on a contact-free interval (times in seconds).
+
+```sh
+python -m evaluation.scripts.reference_smoothness evaluation/outputs/TRIAL/motion_signals.npz 10 13.8
+```
+
+The same command accepts an original paired dataset episode. It reports RMS
+angle oscillation in degrees across leg or arm joints in the 1–5 and 6–18 Hz
+bands. Compare the same physical phase, excluding visitor contact.
+
+## Compare replan intervals from a measured start
+
+From the Linux GPU workspace root, create an experiment YAML by copying the
+defaults and adding the paired-start settings. The following example records
+a live left-yield trial through the decision at 4.60 s (tick 230 at 50 Hz).
+
+```sh
+mkdir -p evaluation/outputs/replan_inputs
+cp evaluation/config/config.yaml evaluation/outputs/replan_inputs/capture.yaml
+cat >> evaluation/outputs/replan_inputs/capture.yaml <<'YAML'
+paired_start:
+  fork_tick: 230
+  replan_ticks: 10
+YAML
+bash evaluation/run_files/evaluate.sh --config evaluation/outputs/replan_inputs/capture.yaml --yield-route pass_left --checkpoint motion_models/outputs/approach_left_brake_v1/final.pt
+```
+
+Copy this YAML to a second file and add `source: evaluation/outputs/TRIAL/prefix.npz`
+under `paired_start`, replacing TRIAL with the recorded output ID. Run the same
+command using the second file, once at `replan_ticks: 10` and once at 20.
+Repeat the 10-tick branch as a same-period control. Use a fresh capture for
+each route and independent starting state. Retreat uses fork tick 130 (2.60 s).
+Both branches keep the 50 Hz observation clock and the 10-tick publication
+interval. The 20-tick branch skips the inference at the fork and reuses the
+previous plan, then predicts ten ticks later and every twenty ticks thereafter.
+
+The replay drives the native tracker with the recorded warmup and measured
+prefix at 200 Hz. MuJoCo and the policy resume closed loop at the fork.
+`fork.json` verifies the physics and policy fingerprint and records the
+latest DDS joint command. `fork_plan.npz` retains the first published plan.
+Each process starts its own native SONIC session. Internal native state and
+DDS scheduling can vary even with identical measured history.
+
+For a retreat, align native and learned trajectories by the visitor schedule.
+In the SONIC Python environment at the workspace root, use either a native
+`physics.npz` or a trial's `pilot_trajectory.npz`.
+
+```sh
+python -m evaluation.scripts.retreat_timing evaluation/outputs/TRIAL/pilot_trajectory.npz --walk-start 2.5 --walk-end 8.0 --csv /tmp/retreat.csv
+```
+
+This reports when the pelvis first sustains 3 cm of backward displacement,
+average backward speed during both halves of visitor motion, the last
+sustained quiet period along the visitor's course and the actual horizontal gap.
+See the [checkpoint comparison](REPLAN_COMPARISON.md) for route outcomes and plots.
+
+## Test facing and braking with a fixed approach checkpoint
+
+From the Linux GPU workspace root, run the opt-in feedback preset on each route.
+
+```sh
+for route in pass_left retreat_stop pass_right; do
+  bash evaluation/run_files/evaluate.sh --yield-route "$route" --approach-feedback \
+    --checkpoint motion_models/outputs/approach_left_brake_v1/final.pt
+done
+```
+
+The operator chooses the route. Its entry in `feedback_routes` selects a
+0.4 s model period for left yielding and 0.2 s for retreat and right yielding.
+The same existing tracker receives a trajectory every 0.2 s. Lateral feedback
+adjusts the waist yaw and pelvis yaw reference from live visitor bearing and
+measured torso yaw. Retreat feedback uses measured relative radial velocity
+to project the gap and blend the learned gait toward the checkpoint standing
+pose. A bounded alternating joint correction helps close a remaining gap
+after visitor motion stops. Near the target, a standing hold dampens the gait. Recovery requires a persistent low-speed miss. Parameters are in `approach_feedback_settings`.
+The runner can combine this preset with a matching paired-start YAML.
+
+A completed trial writes `approach.mp4`, `pilot_metrics.json` and the measured
+`pilot_trajectory.npz`. The assessment uses the horizontal pelvis-to-visitor
+distance and the measured torso yaw error to the visitor. See the
+[measured outcomes and curves](APPROACH_FACING_STOP.md).
+
+From the workspace root inside the SONIC runtime, export the 200 Hz time series
+with `python -m evaluation.scripts.approach_tracking evaluation/outputs/TRIAL/pilot_trajectory.npz /tmp/tracking.csv`.
+The signed yaw error wraps to ±180° and is positive when the visitor lies to the torso's left.
+
 ## Native approach fine-tuning experiment
 
 The [native planner study](experiments/approach_native_round1/README.md) compares the original

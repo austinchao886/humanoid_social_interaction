@@ -59,6 +59,8 @@ class MaskedReferencePolicy:
             raise ValueError("Provide 29 joint limits in checkpoint order")
         limits = state["reference_processing"]
         self.step_limit = np.r_[np.full(15, limits["body_step_rad"]), np.full(14, limits["arm_step_rad"])]
+        self.direct_model_yaw = False
+        self.yaw_trace = None
         self.reset(first_skill)
 
     def reset(self, first_skill="wave_greet"):
@@ -124,8 +126,11 @@ class MaskedReferencePolicy:
         knots[:, 31] += anchor[31]
         samples = np.arange(61)
         plan = PchipInterpolator(np.r_[0, KNOTS], np.vstack((anchor, knots)), axis=0)(samples)
+        if self.yaw_trace is not None:
+            self.yaw_trace.prediction(self.frame, anchor[31], knots[:, 31], plan)
         times = (self.frame + samples) / 50.
-        plan[:, 15:29] = self.arm(torch.from_numpy(conditioning_at(times, self.timeline))).numpy()
+        if self.active_skill != "approach_visitor":
+            plan[:, 15:29] = self.arm(torch.from_numpy(conditioning_at(times, self.timeline))).numpy()
         if previous is not None:
             weight = np.clip((np.arange(len(previous)) - 1) / 8., 0., 1.)
             weight = (weight**2 * (3. - 2. * weight))[:, None]
@@ -137,19 +142,20 @@ class MaskedReferencePolicy:
         for index in range(1, len(plan)):
             last = plan[index-1, :29]
             plan[index, :29] = last + np.clip(plan[index, :29] - last, -self.step_limit, self.step_limit)
-        offset = visitor_xy - root[:2]
-        bearing = np.arctan2(offset[1], offset[0])
-        goal_yaw = pelvis_angles(root[3:7])[2] + wrap(bearing - torso_yaw)
-        reach = samples * self.heading_step
-        plan[:, 31] = heading_anchor + np.clip(wrap(goal_yaw - heading_anchor), -reach, reach)
+        if not self.direct_model_yaw:
+            offset = visitor_xy - root[:2]
+            bearing = np.arctan2(offset[1], offset[0])
+            goal_yaw = pelvis_angles(root[3:7])[2] + wrap(bearing - torso_yaw)
+            reach = samples * self.heading_step
+            plan[:, 31] = heading_anchor + np.clip(wrap(goal_yaw - heading_anchor), -reach, reach)
         prefix = self.plan[cursor - 4 - self.plan_start:cursor - self.plan_start] if self.plan is not None else plan[:0]
         self.plan_start = cursor - len(prefix)
         self.plan = np.vstack((prefix, plan))
         self.rates = np.gradient(self.plan[:, :29], axis=0) * 50
 
     def step(self, *, skill, joints, joint_velocities, root_pose, root_velocity, visitor_xy, torso_yaw,
-             observation_time_s=None):
-        """Advance one measured tick. A nonempty future_pose is a new plan for the tracker."""
+             observation_time_s=None, allow_replan=True):
+        """Observe one tick. On publication, predict or send the remainder of the cached plan."""
         if skill not in self.masks:
             raise ValueError(f"Checkpoint does not support {skill}")
         seconds = (self.frame + 1) / 50.
@@ -174,7 +180,10 @@ class MaskedReferencePolicy:
         cursor = self.frame + self.warmup_ticks
         publish = self.frame % 10 == 0
         if publish:
-            self._replan(cursor, joints, root, visitor, torso_yaw)
+            if allow_replan:
+                self._replan(cursor, joints, root, visitor, torso_yaw)
+            elif self.plan is None or cursor + 10 >= self.plan_start + len(self.plan):
+                raise ValueError("Need a cached plan covering the next publication interval")
         offset = cursor - self.plan_start
         self.last_pose = self.plan[offset].copy()
         start = max(self.plan_start, cursor - 2)

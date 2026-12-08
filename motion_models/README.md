@@ -73,6 +73,81 @@ MLP, its shell entry points, and the historical benchmark and scoring scripts.
 For their original commands, run
 `git show motion-models-before-baseline-cleanup:motion_models/MASKED_FLOW.md`.
 
+## Terminal approach from 2 m
+
+The [terminal approach fit](../evaluation/experiments/approach_terminal_v1/README.md) fine-tunes the step-1200 midrange checkpoint on verified expert windows. It archives separate validation-selected and fixed-horizon weights. From the reconstructed workspace root on the host, run `MOTION_PRIOR="$PWD/motion_models/outputs/approach_midrange_v1/final.pt" bash motion_models/run_files/train_masked_flow.sh approach_terminal_v1 --config motion_models/config/approach_terminal_v1.yaml --save-final` into a fresh model output directory.
+
+The [midrange approach fit](../evaluation/experiments/approach_midrange_v1/README.md) records new expert-only windows, the independent checkpoints and the host training command.
+
+The [forward-step fine-tuning experiment](../evaluation/experiments/approach_forward_takeover_v1/README.md) records the validated intervention selection, independent candidate weights and training command.
+
+## Experimental approach fine-tuning
+
+The [standing-start experiment](../evaluation/experiments/approach_forward_v1/README.md) records the training inputs, checkpoint hashes and MuJoCo results for supervised forward-approach candidates. Its recipe uses the isolated approach-capable runtime.
+
+## Three-skill approach pilot
+
+From the Linux GPU host in the workspace root, after provisioning the collections
+listed in the `approach_three_skill_pilot_v1` manifest, run:
+
+```sh
+bash motion_models/run_files/train_masked_flow.sh approach_pilot_rerun --profile approach_pilot
+```
+
+`MOTION_PRIOR` can point a worktree to the installed initialization checkpoint.
+The pilot uses the same 86-slot input and each skill's configured mask. For
+planner demonstrations the target is the paired joint reference plus native
+pelvis orientation converted from wxyz to roll, pitch and yaw. Gesture annotations
+still supply the original SONIC target. The pilot samples skills equally and
+selects the checkpoint by mean per-skill validation joint MAE. The whole-body
+network supplies locomotion arm swing; IntentArm supplies gestural arms.
+
+The [pilot results](APPROACH_PILOT_RESULTS.md) list the fixed checkpoint, held-out trials, and recorded-reference diagnostic.
+
+## Train the first-step correction experiment
+
+From the Linux GPU workspace root, provision the collections in
+`data_collection/data/datasets/approach_takeover_v1/manifest.jsonl` and the prior
+checkpoint from the preceding three-demonstration fit. Choose a fresh output ID.
+
+```sh
+MOTION_PRIOR="$PWD/motion_models/outputs/approach_yield_fit_v1_step2400/fixed_step.pt" \
+  bash motion_models/run_files/train_masked_flow.sh approach_takeover_rerun --profile approach_takeover --save-final
+```
+
+The profile fine-tunes approach only using the existing 86-slot mask. Native
+planner targets supervise each future knot. Observations preceding the switch
+supply the trajectory that led to the stall. Nine correction episodes supply
+gradient updates. Three pilot family-f episodes form the validation split.
+The runner saves the lowest validation error checkpoint at `checkpoint.pt`
+and the requested fixed-horizon snapshot at `final.pt`. See the
+[first-step experiment](APPROACH_TAKEOVER_RESULTS.md) for the physical results.
+
+## Fine-tune left yielding and retreat stopping
+
+From the Linux GPU workspace root, provision the collections in the
+`approach_left_brake_v1` selection and the previous takeover checkpoint.
+
+```sh
+MOTION_PRIOR="$PWD/motion_models/outputs/approach_takeover_v1/final.pt" \
+  bash motion_models/run_files/train_masked_flow.sh approach_left_brake_rerun --profile approach_left_brake --save-final
+```
+
+This profile retains the original three full routes and nine earlier corrections,
+adds four left-start and four retreat-braking corrections, and holds out three
+pilot family-f episodes. Use the fixed 2,400-step snapshot for the primary
+comparison. See the [measured outcomes](APPROACH_LEFT_BRAKE_RESULTS.md).
+
+## Adjust an approach reference during evaluation
+
+The optional `ApproachFeedback` processor accepts the frozen policy reference,
+measured pelvis pose/velocity, visitor position and torso yaw at each 50 Hz tick.
+It returns the same timed reference type and publication cadence. Lateral mode
+retains the policy's leg positions. Retreat mode scales motion amplitude and adds
+a small terminal stepping correction when the visitor stops outside the desired
+distance. The [evaluation entry point](../evaluation/README.md#test-facing-and-braking-with-a-fixed-approach-checkpoint)
+selects the period and mode and records the resulting physical motion.
+
 ## Random-distance approach candidate
 
 From the materialized step-1200 simulation workspace on the host, run `MOTION_PRIOR="$PWD/motion_models/outputs/approach_terminal_v1/final.pt" bash motion_models/run_files/train_masked_flow.sh approach_ranges_v1 --config motion_models/config/approach_ranges_v1.yaml --save-final` with a fresh output directory and the [validated selection and source assets](../evaluation/experiments/approach_ranges_v1/README.md). The independent output includes the validation-selected checkpoint, final update and selection log.
