@@ -234,10 +234,13 @@ def run(out, settings_path):
         if "pelvis_yaw_study" in settings:
             from evaluation.scripts.yaw_trace import YawTrace
             mode = settings["pelvis_yaw_study"]
-            if (mode not in ("current", "model") or settings.get("pilot", {}).get("route_id") != "pass_left"
+            pilot = settings.get("pilot", {})
+            daily_model = (mode == "model" and pilot.get("pilot_motion") in ("hold", "incoming", "away")
+                           and "yield_response" not in pilot)
+            if (mode not in ("current", "model") or (pilot.get("route_id") != "pass_left" and not daily_model)
                     or settings["skills"] != [{"time_s": 0.0, "skill": "approach_visitor"}]
                     or settings.get("replan_ticks") != 20 or settings.get("paired_probe") or manual):
-                raise ValueError("Yaw comparison requires a live left-yield policy at 0.4 s")
+                raise ValueError("Expected a supported live approach route at 0.4 s")
             policy.direct_model_yaw = mode == "model"
             policy.yaw_trace = YawTrace(record_poses=settings.get("record_motion_signals", False))
             stack.callback(policy.yaw_trace.close)

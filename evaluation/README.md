@@ -72,6 +72,10 @@ bash evaluation/run_files/render.sh "$left" evaluation/outputs/comparison.mp4 \
 
 The same clip options apply to a comparison. Completed open-floor G1 runs from the original benchmark are also supported. Their recorded base and named joints are displayed in the Evaluation G1 scene.
 
+## Everyday approach evaluation
+
+The [everyday approach study](experiments/approach_daily_v1/README.md) documents the pinned simulation runtime and host commands for stationary, mutual-approach, hold and follow trials. It includes the distance and facing thresholds and the individual run results.
+
 ## Left-yield tracking experiment
 
 The [left-yield tracking study](experiments/approach_left_tracking_v1/README.md) documents its pinned evaluation runtime, the A/B simulation command, and how to reproduce the side-by-side replays and measured lateral and facing curves.
