@@ -72,6 +72,18 @@ bash evaluation/run_files/render.sh "$left" evaluation/outputs/comparison.mp4 \
 
 The same clip options apply to a comparison. Completed open-floor G1 runs from the original benchmark are also supported. Their recorded base and named joints are displayed in the Evaluation G1 scene.
 
+## Native approach fine-tuning experiment
+
+The [native planner study](experiments/approach_native_round1/README.md) compares the original
+and fine-tuned approach policies on six held-out MuJoCo routes and links their measured curves.
+The reproducible verification entry point is `python -m evaluation.scripts.prepare_native_round1`
+from the materialized workspace root in the pinned SONIC environment. It records step evidence,
+then calls Data Collection to publish the selection and Motion Models to build the training inputs.
+
+## Random-distance approach benchmark
+
+From the materialized workspace root on the simulation host, run `bash evaluation/run_files/evaluate_range_fit.sh evaluation/experiments/approach_ranges_v1` with the published candidate checkpoint installed and the SONIC vendor and standing clip configured. This starts eight independent MuJoCo trials and creates a fresh output bundle. In the pinned SONIC environment run `python -m evaluation.scripts.assess_range_fit evaluation/outputs/approach_ranges_v1_heldout` to verify the measured distances, torso headings, contacts and actual robot travel. See the [source runtime, results and videos](experiments/approach_ranges_v1/README.md).
+
 ## Score an approach between two gestures
 
 The three-skill [pilot runtime](https://github.com/austinchao886/humanoid_social_interaction/pull/5) accepts timed
