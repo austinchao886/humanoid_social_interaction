@@ -1,0 +1,46 @@
+--- a/data_collection/scripts/collect_approach.py
++++ b/data_collection/scripts/collect_approach.py
+@@ -127,6 +127,17 @@
+                     state, xy, velocity, robot_velocity, (mode, move, face, speed)
+                 )
+                 rows["aligning"].append(not turn_first.released)
++            if cfg.get("range_settle") and not takeover:
++                gap = float(np.linalg.norm(xy - state.root_pose[:2]))
++                still_visitor = np.linalg.norm(velocity) < 0.01
++                threshold = cfg.get("range_hold_release_m", 0.092) if teacher_hold else cfg.get("range_hold_entry_m", 0.055)
++                teacher_hold = still_visitor and abs(gap - cfg["desired_distance_m"]) < threshold
++                if still_visitor and cfg.get("range_brake_s") and 0.92 < gap < 1.04:
++                    toward_visitor = np.dot(robot_velocity, (xy-state.root_pose[:2])/gap)
++                    if toward_visitor > 0.03 and gap - cfg["range_brake_s"] * toward_visitor < 0.95:
++                        teacher_hold = True
++                if teacher_hold:
++                    mode, move, speed = 0, [0.0, 0.0, 0.0], 0.0
+             if landings and detector.trigger and cfg.get("teacher_yaw_tolerance_deg") is not None:
+                 delta = xy - state.root_pose[:2]
+                 bearing = math.atan2(delta[1], delta[0])
+--- a/data_collection/scripts/prepare_approach.py
++++ b/data_collection/scripts/prepare_approach.py
+@@ -13,6 +13,7 @@
+
+ from data_collection.scripts.approach_takeover import correction_segment
+ from data_collection.scripts.yield_metrics import yield_metrics
++from data_collection.scripts.range_approach_metrics import range_metrics
+ from data_collection.scripts.pilot_metrics import pilot_metrics
+ from data_collection.scripts.approach_quality import turn_first_metrics
+ from data_collection.scripts.common.paths import DATASET_CONTRACT_PATH, DATA_COLLECTION_ROOT
+@@ -81,8 +82,15 @@
+         planner = dict(bundle)
+     route_id = cfg.get("route_id")
+     episode_id = route_id.replace("_","-") + "-001" if route_id else EPISODE
++    if cfg.get("range_approach"):
++        full_range = range_metrics(sim, cfg)
++        write_json(raw / "range_metrics.json", full_range)
++        if not full_range["behavior_passed"]:
++            raise ValueError(f"Range approach failed: {full_range}")
+     if "takeover" in cfg:
+         metrics = None
++    elif cfg.get("range_approach"):
++        metrics = full_range
+     elif "yield_response" in cfg:
+         metrics = yield_metrics(sim, cfg)
+     elif "pilot_motion" in cfg:

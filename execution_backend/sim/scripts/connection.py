@@ -3,7 +3,7 @@
 import os
 import re
 
-from execution_backend.scripts.config import read_yaml_config
+from common.scripts.config import read_yaml_config
 
 
 def load_sim_settings(workspace, path=None):

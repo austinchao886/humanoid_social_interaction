@@ -9,8 +9,8 @@ import torch
 from execution_backend.sim.scripts.g1_simulation import read_joint_layout
 from motion_models.scripts.masked_flow import pelvis_angles
 from motion_models.scripts.masked_inference import MaskedReferencePolicy
+from common.scripts.workspace import WORKSPACE_ROOT as ROOT
 
-ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data_collection"
 
 

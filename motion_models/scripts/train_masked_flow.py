@@ -8,13 +8,14 @@ from pathlib import Path
 
 import numpy as np
 import torch
-import yaml
 
-from motion_models.scripts.masked_flow import pelvis_angles, wrap
 from motion_models.scripts.flow_network import whole_body_policy, IntentArm
-from motion_models.scripts.masked_flow import HISTORY, KNOTS, MASKS, conditioning_at, masked_frames, schedule_for
+from motion_models.scripts.masked_flow import (
+    HISTORY, KNOTS, LABELS, conditioning_at, episode_observations, observation_masks, pelvis_angles, schedule_for, wrap,
+)
+from common.scripts.config import read_yaml_config
+from common.scripts.workspace import WORKSPACE_ROOT as ROOT
 
-ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data_collection"
 MANIFEST = DATA / "data/datasets/wave_greet_beckon_recovery_v2/manifest.jsonl"
 
@@ -23,10 +24,11 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def read_episodes(state, settings):
+def read_episodes(state, settings, masks):
     pools = {"train": [], "val": []}
     origins = []
     groups = {}
+    train_skills = set()
     mean = state["mean_x"].numpy()
     for line in MANIFEST.read_text().splitlines():
         row = json.loads(line)
@@ -55,9 +57,9 @@ def read_episodes(state, settings):
             root = np.column_stack([core["measured_root_position_m"], core["measured_root_quat_wxyz"]])
             velocity = np.column_stack([core["measured_root_lin_vel_m_s"], core["measured_root_ang_vel_rad_s"]])
             condition = conditioning_at(t, schedule)
-            # Both active skills use the same whitelist in this experiment.
-            features = masked_frames(core["measured_joint_pos_rad"], core["measured_joint_vel_rad_s"], root, velocity,
-                                     core["visitor_position_xy_m"][:, 0], t, condition, mean, MASKS["wave_greet"])
+            features, history_start = episode_observations(
+                core["measured_joint_pos_rad"], core["measured_joint_vel_rad_s"], root, velocity,
+                core["visitor_position_xy_m"][:, 0], t, condition, mean, masks)
             yaw = pelvis_angles(root[:, 3:7])[:, 2]
         frames = np.arange(0, len(t) - KNOTS[-1], settings['sample_stride'])
         take = np.ones(len(frames), dtype=bool)
@@ -70,20 +72,25 @@ def read_episodes(state, settings):
         samples = frames[take]
         if split == "train":
             samples = np.concatenate([samples] + [frames[biased]] * (settings['transition_oversampling'] - 1))
-        x = features[np.maximum(samples[:, None] + HISTORY, 0)]
+            train_skills.update(np.unique(condition[samples, 0]).astype(int))
+        x = features[np.maximum(samples[:, None] + HISTORY, history_start[samples, None])]
         future = samples[:, None] + KNOTS
         y = target[future].copy()
         y[..., 31] = wrap(y[..., 31] - yaw[samples, None])
         pools[split].append((x, y, condition[future]))
         origins.append({**row, "split": split, "annotations_sha256": meta["annotations"]["sha256"]})
+    if train_skills != {list(LABELS).index(skill) for skill in masks}:
+        raise ValueError("Every advertised skill must have examples in the training split")
     return {key: [torch.from_numpy(np.concatenate(arrays)) for arrays in zip(*pairs)] for key, pairs in pools.items()}, origins
 
 
 def main(args):
-    config = yaml.safe_load(args.config.read_text())
+    config = read_yaml_config(args.config)
     settings = config["training"]
-    if config["observation_masks"] != MASKS or config["target"] != "sonic_reference" or config["dataset"] != MANIFEST.parent.name:
-        raise ValueError("This training run requires the paired dataset and bearing-only masks")
+    definitions = observation_masks(config["observation_masks"], config.get("observation_version", 1))
+    masks = {skill: definitions[skill] for skill in config["skills"]}
+    if config["target"] != "sonic_reference" or config["dataset"] != MANIFEST.parent.name:
+        raise ValueError("This training run requires the paired dataset and SONIC reference target")
     steps = args.steps if args.steps is not None else settings["steps"]
     seed = args.seed if args.seed is not None else settings["seed"]
     output = args.output
@@ -91,7 +98,7 @@ def main(args):
     torch.manual_seed(seed)
     torch.set_num_threads(3)
     warm = torch.load(args.prior, map_location="cpu", weights_only=True)
-    pools, origins = read_episodes(warm, settings)
+    pools, origins = read_episodes(warm, settings, masks)
     print("Paired normal episodes", dict(Counter(r["split"] for r in origins)), flush=True)
     device = torch.device(args.device)
     flow = whole_body_policy(warm).to(device).train()
@@ -136,13 +143,13 @@ def main(args):
                 selected["intent_arm"] = {k: v.detach().cpu() for k, v in arm.state_dict().items()}
                 selected["architecture"]["arm_branch"] = "intent_arm"
                 selected["conditioning_version"] = 2
-                selected["masked_policy"] = {"version": 1, "masks": MASKS, "target": "sonic_reference",
+                selected["masked_policy"] = {"version": 2, "masks": masks, "target": "sonic_reference",
                                              "dataset_sha256": digest(MANIFEST), "prior_sha256": digest(args.prior), "step": step,
                                              "heading_rate_deg_s": config["runtime"]["heading_rate_deg_s"], "seed": seed}
                 torch.save(selected, output / "checkpoint.partial")
                 (output / "checkpoint.partial").replace(output / "checkpoint.pt")
     (output / "training.json").write_text(json.dumps({"validation": logs, "episodes": origins,
-        "steps": steps, "seed": seed, "mask": MASKS, "target": "sonic_reference",
+        "steps": steps, "seed": seed, "mask": masks, "target": "sonic_reference",
         "dataset_sha256": digest(MANIFEST), "pretrained_sha256": digest(args.prior)}, indent=2))
 
 
