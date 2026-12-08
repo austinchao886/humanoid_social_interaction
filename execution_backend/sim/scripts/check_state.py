@@ -5,9 +5,8 @@ import math
 import time
 from pathlib import Path
 
-from execution_backend.sim.scripts.python_env import use_sonic_python
-
-WORKSPACE = Path(__file__).resolve().parents[3]
+from common.scripts.sonic_python import use_sonic_python
+from common.scripts.workspace import WORKSPACE_ROOT as WORKSPACE
 
 
 def check_state(config_path=None):

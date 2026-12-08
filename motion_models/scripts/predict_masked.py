@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-from execution_backend.sim.scripts.python_env import use_sonic_python
+from common.scripts.sonic_python import use_sonic_python
 
 if __name__ == "__main__":
     use_sonic_python("motion_models.scripts.predict_masked")
@@ -14,8 +14,8 @@ import torch
 
 from motion_models.scripts.masked_flow import pelvis_angles
 from motion_models.scripts.masked_inference import MaskedReferencePolicy
+from common.scripts.workspace import WORKSPACE_ROOT as ROOT
 
-ROOT = Path(__file__).resolve().parents[2]
 SCENE = ROOT / "third_party/GR00T-WholeBodyControl/gear_sonic/data/robot_model/model_data/g1/scene_43dof.xml"
 
 

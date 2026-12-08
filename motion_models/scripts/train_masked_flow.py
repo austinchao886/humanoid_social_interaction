@@ -8,14 +8,14 @@ from pathlib import Path
 
 import numpy as np
 import torch
-import yaml
 
 from motion_models.scripts.flow_network import whole_body_policy, IntentArm
 from motion_models.scripts.masked_flow import (
     HISTORY, KNOTS, LABELS, conditioning_at, episode_observations, observation_masks, pelvis_angles, schedule_for, wrap,
 )
+from common.scripts.config import read_yaml_config
+from common.scripts.workspace import WORKSPACE_ROOT as ROOT
 
-ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data_collection"
 
 
@@ -106,7 +106,7 @@ def read_episodes(state, settings, masks, manifest):
 
 
 def main(args):
-    config = yaml.safe_load(args.config.read_text())
+    config = read_yaml_config(args.config)
     if args.profile:
         config.update(config["profiles"][args.profile])
     manifest = DATA / "data/datasets" / config["dataset"] / "manifest.jsonl"

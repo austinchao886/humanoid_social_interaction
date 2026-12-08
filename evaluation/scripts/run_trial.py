@@ -14,13 +14,13 @@ import torch
 from execution_backend.sim.scripts.simulator import create_simulator, prepare_sim_config
 from execution_backend.sim.scripts.g1_simulation import G1Simulation
 from evaluation.scripts.scenarios import CONFIG, load_settings
-from evaluation.scripts.manual import ManualControls, StartupCancelled, write_json
+from evaluation.scripts.manual import ManualControls, StartupCancelled
+from common.scripts.json_files import write_json
 from motion_models.scripts.masked_inference import MaskedReferencePolicy
 from robot_control.sonic.scripts.config import load_configuration
 from robot_control.sonic.scripts.reference_stream import CONTROL_HZ
 from robot_control.sonic.scripts.sim_session import open_sim_session
-
-ROOT = Path(__file__).resolve().parents[2]
+from common.scripts.workspace import WORKSPACE_ROOT as ROOT
 
 
 def record(rows, seconds, skill, state):
@@ -30,6 +30,7 @@ def record(rows, seconds, skill, state):
     rows["physics_time_s"].append(state.physics_time_s)
     rows["requested_skill"].append(skill)
     rows["qpos"].append(state.qpos)
+    rows["torso_yaw"].append(state.torso_yaw)
     rows["joint_pos_rad"].append(state.joints)
     pose = state.visitor
     rows["visitor_xy_yaw"].append([pose.x_m, pose.y_m, pose.yaw_rad])
@@ -136,8 +137,8 @@ def run_policy(physics, policy, settings, tracker, out, manual=None):
         send_and_advance(window)
         state = physics.read_state()
         record(rows, seconds, skill, state)
+        rows["accepted_skill"].append(policy.active_skill)
         if manual:
-            rows["accepted_skill"].append(policy.active_skill)
             manual.update(tick, seconds, state, policy)
         if tick % 300 == 0:
             print(f"{seconds:.1f}s  {skill}", flush=True)
@@ -189,7 +190,7 @@ def run(out, settings_path):
         tracker = stack.enter_context(open_sim_session(config, out))
         if manual:
             physics.startup_check = manual.check_startup
-            write_json(out / "phase.json", {"phase": "initializing"})
+            write_json(out / "phase.json", {"phase": "initializing"}, atomic=True)
         def advance_held():
             physics.step(hold=True)
 
@@ -200,10 +201,10 @@ def run(out, settings_path):
         tracker.enable_streaming(physics.step)
         physics.startup_check = None
         if manual:
-            write_json(out / "phase.json", {"phase": "warmup"})
+            write_json(out / "phase.json", {"phase": "warmup"}, atomic=True)
         summary = run_policy(physics, policy, settings, tracker, out, manual)
         if manual:
-            write_json(out / "phase.json", {"phase": "saving"})
+            write_json(out / "phase.json", {"phase": "saving"}, atomic=True)
     summary.update(settings=settings, checkpoint_sha256=hashlib.sha256(checkpoint.read_bytes()).hexdigest())
     (out / "trial.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(summary, flush=True)
@@ -217,4 +218,4 @@ if __name__ == "__main__":
     try:
         run(args.output, args.config)
     except StartupCancelled:
-        write_json(args.output / "phase.json", {"phase": "cancelled"})
+        write_json(args.output / "phase.json", {"phase": "cancelled"}, atomic=True)
