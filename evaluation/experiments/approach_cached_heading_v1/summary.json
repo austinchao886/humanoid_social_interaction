@@ -1,0 +1,645 @@
+{
+  "checkpoint_sha256": "a42772ca48c22d7ed1ed364a282757390573f918d30d261b29a0a2bd93e6791d",
+  "pairs": [
+    {
+      "geometry": "A",
+      "repeat": 1,
+      "initial_plan_identical": true,
+      "max_initial_native_command_difference_rad": 0.006603128043934703,
+      "runs": [
+        {
+          "mode": "reset",
+          "trial": "scripted_20261207T064537258128Z",
+          "geometry": "A",
+          "repeat": 1,
+          "prefix": "evaluation/outputs/scripted_20261207T061531447479Z/prefix.npz",
+          "fork_digest": "d969a074a20f15414972e18e516c3c0be2ae721f8272e2005d1b5b7db7f01f35",
+          "native": {
+            "kept_suffix": 0,
+            "reset_suffix": 41,
+            "frame_zero_anchor": 30,
+            "cursor_restart": 41,
+            "catchup": 41,
+            "forced": 41,
+            "heading_reset": 41,
+            "reference_reset": 41,
+            "delta_reset": 41,
+            "publications": 83,
+            "cached": 41,
+            "same_end": 41,
+            "cached_heading_resets": 41,
+            "matched_native_samples": 825,
+            "before_skill": {
+              "kept_suffix": 0,
+              "reset_suffix": 0,
+              "frame_zero_anchor": 1,
+              "cursor_restart": 1,
+              "catchup": 1,
+              "forced": 0,
+              "heading_reset": 5,
+              "reference_reset": 5,
+              "delta_reset": 5
+            }
+          },
+          "route": {
+            "route": "pass_left",
+            "initial_distance_m": 0.99,
+            "final_distance_m": 2.1612011913641975,
+            "min_distance_m": 0.975408399144275,
+            "visitor_travel_m": 3.1745078571428564,
+            "visitor_path_error_m": 0.003900000002154345,
+            "facing_p95_deg": 89.22013762457391,
+            "max_facing_error_deg": 91.44365589345242,
+            "contact_samples": 0,
+            "pass_time_s": 10.020000000005126,
+            "signed_lateral_shift_at_pass_m": 1.2180410513453535,
+            "pelvis_lane_offset_at_pass_m": 1.372911171735182,
+            "min_encounter_offset_m": 1.3507847207624084,
+            "min_encounter_lane_margin_m": 0.7617665051396435,
+            "min_post_pass_lane_margin_m": 0.7996509804009344,
+            "visitor_progress_past_g1_m": 1.6623144922245563,
+            "checks": {
+              "initial_gap": true,
+              "visitor_on_schedule": true,
+              "no_contact": true,
+              "comfortable": true,
+              "facing": false,
+              "sidestepped": true,
+              "lane_clear": true,
+              "walked_past": true
+            },
+            "behavior_passed": false,
+            "moving_within_15_deg_pct": 28.82142857142857
+          },
+          "first_step": {
+            "passed": false,
+            "initial_hold_drift_m": 0.025569844741303045,
+            "max_directed_pelvis_m": 0.20739348398950389,
+            "max_directed_foot_landing_m": 0.0,
+            "contact_free": true,
+            "window_s": [
+              4.5,
+              6.12
+            ]
+          }
+        },
+        {
+          "mode": "keep",
+          "trial": "scripted_20261207T064537259843Z",
+          "geometry": "A",
+          "repeat": 1,
+          "prefix": "evaluation/outputs/scripted_20261207T061531447479Z/prefix.npz",
+          "fork_digest": "d969a074a20f15414972e18e516c3c0be2ae721f8272e2005d1b5b7db7f01f35",
+          "native": {
+            "kept_suffix": 41,
+            "reset_suffix": 0,
+            "frame_zero_anchor": 0,
+            "cursor_restart": 41,
+            "catchup": 41,
+            "forced": 41,
+            "heading_reset": 0,
+            "reference_reset": 0,
+            "delta_reset": 0,
+            "publications": 83,
+            "cached": 41,
+            "same_end": 41,
+            "cached_heading_resets": 0,
+            "matched_native_samples": 829,
+            "before_skill": {
+              "kept_suffix": 0,
+              "reset_suffix": 0,
+              "frame_zero_anchor": 1,
+              "cursor_restart": 1,
+              "catchup": 1,
+              "forced": 0,
+              "heading_reset": 4,
+              "reference_reset": 4,
+              "delta_reset": 4
+            }
+          },
+          "route": {
+            "route": "pass_left",
+            "initial_distance_m": 0.99,
+            "final_distance_m": 1.9954046140308528,
+            "min_distance_m": 0.49566775871959046,
+            "visitor_travel_m": 3.1745078571428564,
+            "visitor_path_error_m": 0.003900000002154345,
+            "facing_p95_deg": 34.40685914528799,
+            "max_facing_error_deg": 38.41471469970444,
+            "contact_samples": 0,
+            "pass_time_s": 9.32500000000477,
+            "signed_lateral_shift_at_pass_m": 0.3504100555610409,
+            "pelvis_lane_offset_at_pass_m": 0.5052801759508695,
+            "min_encounter_offset_m": 0.49307427381413294,
+            "min_encounter_lane_margin_m": -0.05571057200453847,
+            "min_post_pass_lane_margin_m": -0.08623667486544301,
+            "visitor_progress_past_g1_m": 1.935940384668629,
+            "checks": {
+              "initial_gap": true,
+              "visitor_on_schedule": true,
+              "no_contact": true,
+              "comfortable": false,
+              "facing": false,
+              "sidestepped": false,
+              "lane_clear": false,
+              "walked_past": true
+            },
+            "behavior_passed": false,
+            "moving_within_15_deg_pct": 54.64285714285714
+          },
+          "first_step": {
+            "passed": false,
+            "initial_hold_drift_m": 0.02539664641640822,
+            "max_directed_pelvis_m": 0.08895427622613705,
+            "max_directed_foot_landing_m": 0.0,
+            "contact_free": true,
+            "window_s": [
+              4.5,
+              6.12
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "geometry": "A",
+      "repeat": 2,
+      "initial_plan_identical": true,
+      "max_initial_native_command_difference_rad": 0.013149624690413475,
+      "runs": [
+        {
+          "mode": "reset",
+          "trial": "scripted_20261207T064648192508Z",
+          "geometry": "A",
+          "repeat": 2,
+          "prefix": "evaluation/outputs/scripted_20261207T061531446640Z/prefix.npz",
+          "fork_digest": "c060731e9260f7be290496e16e2b5cee86a2e8f04ae8b2e6a8bfef1b65aa695d",
+          "native": {
+            "kept_suffix": 0,
+            "reset_suffix": 41,
+            "frame_zero_anchor": 26,
+            "cursor_restart": 41,
+            "catchup": 41,
+            "forced": 41,
+            "heading_reset": 41,
+            "reference_reset": 41,
+            "delta_reset": 41,
+            "publications": 83,
+            "cached": 41,
+            "same_end": 41,
+            "cached_heading_resets": 41,
+            "matched_native_samples": 825,
+            "before_skill": {
+              "kept_suffix": 0,
+              "reset_suffix": 0,
+              "frame_zero_anchor": 1,
+              "cursor_restart": 1,
+              "catchup": 1,
+              "forced": 0,
+              "heading_reset": 3,
+              "reference_reset": 3,
+              "delta_reset": 3
+            }
+          },
+          "route": {
+            "route": "pass_left",
+            "initial_distance_m": 0.9900000000000001,
+            "final_distance_m": 1.9794971198201947,
+            "min_distance_m": 0.9733708176613173,
+            "visitor_travel_m": 3.1745078571428573,
+            "visitor_path_error_m": 0.0039000000021539,
+            "facing_p95_deg": 90.52482878429413,
+            "max_facing_error_deg": 93.38431204934427,
+            "contact_samples": 0,
+            "pass_time_s": 10.40000000000532,
+            "signed_lateral_shift_at_pass_m": 1.0518680551294775,
+            "pelvis_lane_offset_at_pass_m": 1.2067381755193058,
+            "min_encounter_offset_m": 1.1773038046021296,
+            "min_encounter_lane_margin_m": 0.5764534708004937,
+            "min_post_pass_lane_margin_m": 0.6237100500909194,
+            "visitor_progress_past_g1_m": 1.5687721162046093,
+            "checks": {
+              "initial_gap": true,
+              "visitor_on_schedule": true,
+              "no_contact": true,
+              "comfortable": true,
+              "facing": false,
+              "sidestepped": true,
+              "lane_clear": true,
+              "walked_past": true
+            },
+            "behavior_passed": false,
+            "moving_within_15_deg_pct": 31.857142857142858
+          },
+          "first_step": {
+            "passed": false,
+            "initial_hold_drift_m": 0.02544021152992166,
+            "max_directed_pelvis_m": 0.20329963418716057,
+            "max_directed_foot_landing_m": 0.0,
+            "contact_free": true,
+            "window_s": [
+              4.5,
+              6.12
+            ]
+          }
+        },
+        {
+          "mode": "keep",
+          "trial": "scripted_20261207T064648192199Z",
+          "geometry": "A",
+          "repeat": 2,
+          "prefix": "evaluation/outputs/scripted_20261207T061531446640Z/prefix.npz",
+          "fork_digest": "c060731e9260f7be290496e16e2b5cee86a2e8f04ae8b2e6a8bfef1b65aa695d",
+          "native": {
+            "kept_suffix": 41,
+            "reset_suffix": 0,
+            "frame_zero_anchor": 0,
+            "cursor_restart": 41,
+            "catchup": 41,
+            "forced": 41,
+            "heading_reset": 0,
+            "reference_reset": 0,
+            "delta_reset": 0,
+            "publications": 83,
+            "cached": 41,
+            "same_end": 41,
+            "cached_heading_resets": 0,
+            "matched_native_samples": 825,
+            "before_skill": {
+              "kept_suffix": 0,
+              "reset_suffix": 0,
+              "frame_zero_anchor": 1,
+              "cursor_restart": 1,
+              "catchup": 1,
+              "forced": 0,
+              "heading_reset": 4,
+              "reference_reset": 4,
+              "delta_reset": 4
+            }
+          },
+          "route": {
+            "route": "pass_left",
+            "initial_distance_m": 0.9900000000000001,
+            "final_distance_m": 2.0977236170040134,
+            "min_distance_m": 0.6367338194276332,
+            "visitor_travel_m": 3.1745078571428573,
+            "visitor_path_error_m": 0.0039000000021539,
+            "facing_p95_deg": 24.32216201927279,
+            "max_facing_error_deg": 27.455682671573964,
+            "contact_samples": 0,
+            "pass_time_s": 8.880000000004543,
+            "signed_lateral_shift_at_pass_m": 0.4873795337189541,
+            "pelvis_lane_offset_at_pass_m": 0.6422496541087824,
+            "min_encounter_offset_m": 0.6278799707448411,
+            "min_encounter_lane_margin_m": 0.1196067697839128,
+            "min_post_pass_lane_margin_m": -0.005388931790058199,
+            "visitor_progress_past_g1_m": 2.0097750189237877,
+            "checks": {
+              "initial_gap": true,
+              "visitor_on_schedule": true,
+              "no_contact": true,
+              "comfortable": false,
+              "facing": false,
+              "sidestepped": false,
+              "lane_clear": false,
+              "walked_past": true
+            },
+            "behavior_passed": false,
+            "moving_within_15_deg_pct": 71.14285714285714
+          },
+          "first_step": {
+            "passed": false,
+            "initial_hold_drift_m": 0.02387711970190905,
+            "max_directed_pelvis_m": 0.03310301085226565,
+            "max_directed_foot_landing_m": 0.0,
+            "contact_free": true,
+            "window_s": [
+              4.5,
+              6.12
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "geometry": "B",
+      "repeat": 1,
+      "initial_plan_identical": true,
+      "max_initial_native_command_difference_rad": 0.004214840941131115,
+      "runs": [
+        {
+          "mode": "reset",
+          "trial": "scripted_20261207T064537258031Z",
+          "geometry": "B",
+          "repeat": 1,
+          "prefix": "evaluation/outputs/scripted_20261207T061531446496Z/prefix.npz",
+          "fork_digest": "77a3fb4ca03f246446f09434db7b5202c554ace8d93b70dbba3a0ba63259d93b",
+          "native": {
+            "kept_suffix": 0,
+            "reset_suffix": 41,
+            "frame_zero_anchor": 27,
+            "cursor_restart": 41,
+            "catchup": 41,
+            "forced": 41,
+            "heading_reset": 41,
+            "reference_reset": 41,
+            "delta_reset": 41,
+            "publications": 83,
+            "cached": 41,
+            "same_end": 41,
+            "cached_heading_resets": 41,
+            "matched_native_samples": 828,
+            "before_skill": {
+              "kept_suffix": 0,
+              "reset_suffix": 0,
+              "frame_zero_anchor": 1,
+              "cursor_restart": 1,
+              "catchup": 1,
+              "forced": 0,
+              "heading_reset": 4,
+              "reference_reset": 4,
+              "delta_reset": 4
+            }
+          },
+          "route": {
+            "route": "pass_left",
+            "initial_distance_m": 1.02,
+            "final_distance_m": 2.1779443068893345,
+            "min_distance_m": 1.002435552609581,
+            "visitor_travel_m": 3.1745078571428573,
+            "visitor_path_error_m": 0.0039000000021538685,
+            "facing_p95_deg": 47.936622437580176,
+            "max_facing_error_deg": 51.248928532229115,
+            "contact_samples": 0,
+            "pass_time_s": 10.81000000000553,
+            "signed_lateral_shift_at_pass_m": 1.1273347305113317,
+            "pelvis_lane_offset_at_pass_m": 1.2868978848523671,
+            "min_encounter_offset_m": 1.215069761101092,
+            "min_encounter_lane_margin_m": 0.6440848738983509,
+            "min_post_pass_lane_margin_m": 0.7352758217056118,
+            "visitor_progress_past_g1_m": 1.551491636430627,
+            "checks": {
+              "initial_gap": true,
+              "visitor_on_schedule": true,
+              "no_contact": true,
+              "comfortable": true,
+              "facing": false,
+              "sidestepped": true,
+              "lane_clear": true,
+              "walked_past": true
+            },
+            "behavior_passed": false,
+            "moving_within_15_deg_pct": 20.5
+          },
+          "first_step": {
+            "passed": false,
+            "initial_hold_drift_m": 0.034596527150234084,
+            "max_directed_pelvis_m": 0.16537805876343195,
+            "max_directed_foot_landing_m": 0.0,
+            "contact_free": true,
+            "window_s": [
+              4.5,
+              6.12
+            ]
+          }
+        },
+        {
+          "mode": "keep",
+          "trial": "scripted_20261207T064537259136Z",
+          "geometry": "B",
+          "repeat": 1,
+          "prefix": "evaluation/outputs/scripted_20261207T061531446496Z/prefix.npz",
+          "fork_digest": "77a3fb4ca03f246446f09434db7b5202c554ace8d93b70dbba3a0ba63259d93b",
+          "native": {
+            "kept_suffix": 41,
+            "reset_suffix": 0,
+            "frame_zero_anchor": 0,
+            "cursor_restart": 41,
+            "catchup": 41,
+            "forced": 41,
+            "heading_reset": 0,
+            "reference_reset": 0,
+            "delta_reset": 0,
+            "publications": 83,
+            "cached": 41,
+            "same_end": 41,
+            "cached_heading_resets": 0,
+            "matched_native_samples": 825,
+            "before_skill": {
+              "kept_suffix": 0,
+              "reset_suffix": 0,
+              "frame_zero_anchor": 1,
+              "cursor_restart": 1,
+              "catchup": 1,
+              "forced": 0,
+              "heading_reset": 4,
+              "reference_reset": 4,
+              "delta_reset": 4
+            }
+          },
+          "route": {
+            "route": "pass_left",
+            "initial_distance_m": 1.02,
+            "final_distance_m": 2.1268006701115025,
+            "min_distance_m": 0.909121969335478,
+            "visitor_travel_m": 3.1745078571428573,
+            "visitor_path_error_m": 0.0039000000021538685,
+            "facing_p95_deg": 15.94996636920473,
+            "max_facing_error_deg": 19.903509812481833,
+            "contact_samples": 0,
+            "pass_time_s": 9.720000000004973,
+            "signed_lateral_shift_at_pass_m": 0.751539970260076,
+            "pelvis_lane_offset_at_pass_m": 0.9111031246011113,
+            "min_encounter_offset_m": 0.8428731210296605,
+            "min_encounter_lane_margin_m": 0.3086318240964292,
+            "min_post_pass_lane_margin_m": 0.3575781006217299,
+            "visitor_progress_past_g1_m": 1.8817554632319302,
+            "checks": {
+              "initial_gap": true,
+              "visitor_on_schedule": true,
+              "no_contact": true,
+              "comfortable": true,
+              "facing": false,
+              "sidestepped": true,
+              "lane_clear": true,
+              "walked_past": true
+            },
+            "behavior_passed": false,
+            "moving_within_15_deg_pct": 94.25
+          },
+          "first_step": {
+            "passed": false,
+            "initial_hold_drift_m": 0.020581911115583138,
+            "max_directed_pelvis_m": 0.13058404466244952,
+            "max_directed_foot_landing_m": 0.0,
+            "contact_free": true,
+            "window_s": [
+              4.5,
+              6.12
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "geometry": "B",
+      "repeat": 2,
+      "initial_plan_identical": true,
+      "max_initial_native_command_difference_rad": 0.002996966242790222,
+      "runs": [
+        {
+          "mode": "reset",
+          "trial": "scripted_20261207T064648192476Z",
+          "geometry": "B",
+          "repeat": 2,
+          "prefix": "evaluation/outputs/scripted_20261207T061531446845Z/prefix.npz",
+          "fork_digest": "f75833c256df692df8514a7e6acf4d45236ce3738de7d1efc6ee405e38834c79",
+          "native": {
+            "kept_suffix": 0,
+            "reset_suffix": 41,
+            "frame_zero_anchor": 40,
+            "cursor_restart": 41,
+            "catchup": 41,
+            "forced": 41,
+            "heading_reset": 41,
+            "reference_reset": 41,
+            "delta_reset": 41,
+            "publications": 83,
+            "cached": 41,
+            "same_end": 41,
+            "cached_heading_resets": 41,
+            "matched_native_samples": 825,
+            "before_skill": {
+              "kept_suffix": 0,
+              "reset_suffix": 0,
+              "frame_zero_anchor": 1,
+              "cursor_restart": 1,
+              "catchup": 1,
+              "forced": 0,
+              "heading_reset": 3,
+              "reference_reset": 3,
+              "delta_reset": 3
+            }
+          },
+          "route": {
+            "route": "pass_left",
+            "initial_distance_m": 1.0199999999999998,
+            "final_distance_m": 2.056113704532375,
+            "min_distance_m": 1.0083660293203287,
+            "visitor_travel_m": 3.1745078571428564,
+            "visitor_path_error_m": 0.0039000000021544084,
+            "facing_p95_deg": 71.59894808359519,
+            "max_facing_error_deg": 75.54835634591824,
+            "contact_samples": 0,
+            "pass_time_s": 11.660000000005965,
+            "signed_lateral_shift_at_pass_m": 1.47684060494515,
+            "pelvis_lane_offset_at_pass_m": 1.6364037592861855,
+            "min_encounter_offset_m": 1.616686118592222,
+            "min_encounter_lane_margin_m": 1.0675294908188475,
+            "min_post_pass_lane_margin_m": 1.0677242678595973,
+            "visitor_progress_past_g1_m": 1.2500404909159792,
+            "checks": {
+              "initial_gap": true,
+              "visitor_on_schedule": true,
+              "no_contact": true,
+              "comfortable": true,
+              "facing": false,
+              "sidestepped": true,
+              "lane_clear": true,
+              "walked_past": true
+            },
+            "behavior_passed": false,
+            "moving_within_15_deg_pct": 9.607142857142858
+          },
+          "first_step": {
+            "passed": false,
+            "initial_hold_drift_m": 0.029124845161752632,
+            "max_directed_pelvis_m": 0.10844014422122507,
+            "max_directed_foot_landing_m": 0.0,
+            "contact_free": true,
+            "window_s": [
+              4.5,
+              6.12
+            ]
+          }
+        },
+        {
+          "mode": "keep",
+          "trial": "scripted_20261207T064648192394Z",
+          "geometry": "B",
+          "repeat": 2,
+          "prefix": "evaluation/outputs/scripted_20261207T061531446845Z/prefix.npz",
+          "fork_digest": "f75833c256df692df8514a7e6acf4d45236ce3738de7d1efc6ee405e38834c79",
+          "native": {
+            "kept_suffix": 41,
+            "reset_suffix": 0,
+            "frame_zero_anchor": 0,
+            "cursor_restart": 41,
+            "catchup": 41,
+            "forced": 41,
+            "heading_reset": 0,
+            "reference_reset": 0,
+            "delta_reset": 0,
+            "publications": 83,
+            "cached": 41,
+            "same_end": 41,
+            "cached_heading_resets": 0,
+            "matched_native_samples": 825,
+            "before_skill": {
+              "kept_suffix": 0,
+              "reset_suffix": 0,
+              "frame_zero_anchor": 1,
+              "cursor_restart": 1,
+              "catchup": 1,
+              "forced": 0,
+              "heading_reset": 3,
+              "reference_reset": 3,
+              "delta_reset": 3
+            }
+          },
+          "route": {
+            "route": "pass_left",
+            "initial_distance_m": 1.0199999999999998,
+            "final_distance_m": 2.182528893064148,
+            "min_distance_m": 0.9829827717372763,
+            "visitor_travel_m": 3.1745078571428564,
+            "visitor_path_error_m": 0.0039000000021544084,
+            "facing_p95_deg": 17.389881963876203,
+            "max_facing_error_deg": 19.0432563155262,
+            "contact_samples": 0,
+            "pass_time_s": 9.840000000005034,
+            "signed_lateral_shift_at_pass_m": 0.8948792522972384,
+            "pelvis_lane_offset_at_pass_m": 1.054442406638274,
+            "min_encounter_offset_m": 0.9693473885883339,
+            "min_encounter_lane_margin_m": 0.39176888111715436,
+            "min_post_pass_lane_margin_m": 0.5584994221378655,
+            "visitor_progress_past_g1_m": 1.8183317149189178,
+            "checks": {
+              "initial_gap": true,
+              "visitor_on_schedule": true,
+              "no_contact": true,
+              "comfortable": true,
+              "facing": false,
+              "sidestepped": true,
+              "lane_clear": true,
+              "walked_past": true
+            },
+            "behavior_passed": false,
+            "moving_within_15_deg_pct": 78.14285714285715
+          },
+          "first_step": {
+            "passed": false,
+            "initial_hold_drift_m": 0.02560622754358138,
+            "max_directed_pelvis_m": 0.13703428687677405,
+            "max_directed_foot_landing_m": 0.0,
+            "contact_free": true,
+            "window_s": [
+              4.5,
+              6.12
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
