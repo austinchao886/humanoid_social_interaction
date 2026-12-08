@@ -83,3 +83,19 @@ then calls Data Collection to publish the selection and Motion Models to build t
 ## Random-distance approach benchmark
 
 From the materialized workspace root on the simulation host, run `bash evaluation/run_files/evaluate_range_fit.sh evaluation/experiments/approach_ranges_v1` with the published candidate checkpoint installed and the SONIC vendor and standing clip configured. This starts eight independent MuJoCo trials and creates a fresh output bundle. In the pinned SONIC environment run `python -m evaluation.scripts.assess_range_fit evaluation/outputs/approach_ranges_v1_heldout` to verify the measured distances, torso headings, contacts and actual robot travel. See the [source runtime, results and videos](experiments/approach_ranges_v1/README.md).
+
+## Score an approach between two gestures
+
+The three-skill [pilot runtime](https://github.com/austinchao886/humanoid_social_interaction/pull/5) accepts timed
+`wave_greet`, `approach_visitor` and `beckon` entries with a checkpoint trained on all three.
+The main workspace ships a two-gesture model. To score an existing trial, run this command
+from the workspace root in the SONIC environment: `python -m evaluation.scripts.inspect_trial evaluation/outputs/TRIAL`.
+
+In `wrist_scores.json`, each approach segment reports the final horizontal pelvis-to-visitor
+distance, its range over the final 2 seconds, and the final and maximum absolute torso facing
+errors. The distance-and-facing check requires every sample in that window to be within
+0.80–1.00 m and 15°. The next command's first sample belongs to the next segment. An
+incomplete hold or missing torso measurements receives a status and a null verdict. Older
+pilot trials can supply measured yaw through their adjacent 200 Hz `pilot_trajectory.npz`.
+Switches involving approach have no two-gesture posture latency. This check measures
+spacing and facing; collision, fall and gait checks use their respective trial metrics.

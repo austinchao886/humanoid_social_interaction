@@ -30,6 +30,7 @@ def record(rows, seconds, skill, state):
     rows["physics_time_s"].append(state.physics_time_s)
     rows["requested_skill"].append(skill)
     rows["qpos"].append(state.qpos)
+    rows["torso_yaw"].append(state.torso_yaw)
     rows["joint_pos_rad"].append(state.joints)
     pose = state.visitor
     rows["visitor_xy_yaw"].append([pose.x_m, pose.y_m, pose.yaw_rad])
@@ -90,8 +91,8 @@ def run_policy(physics, policy, settings, tracker, out, manual=None):
         send_and_advance(reference)
         state = physics.read_state()
         record(rows, seconds, skill, state)
+        rows["accepted_skill"].append(policy.active_skill)
         if manual:
-            rows["accepted_skill"].append(policy.active_skill)
             manual.update(tick, seconds, state, policy)
         if tick % 300 == 0:
             print(f"{seconds:.1f}s  {skill}", flush=True)
