@@ -23,6 +23,9 @@ runtime:
   heading_rate_deg_s: 32.0
 
 experiment_priors:
+  mixed_warm_v1:
+    prior: motion_models/outputs/masked_wave_beckon_v1/checkpoint.pt
+    prior_sha256: 15f345503c75213cd2cca09f8dc5446b896741e5e5edbd2413dfa2f6dcd6d1be
   mixed_startup_v1:
     prior: motion_models/outputs/mixed_warm_v1/checkpoint.pt
     prior_sha256: 464603a08d577192abad5eb07c6d57a527b2641e0dd263b42a79496d83f2ff6a
