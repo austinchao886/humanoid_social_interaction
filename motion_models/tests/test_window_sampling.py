@@ -32,4 +32,3 @@ class WindowSamplingTests(unittest.TestCase):
             WindowSampler(labels, {"forward": 2, "wave_greet": 3}, 6, "cpu")
         with self.assertRaises(ValueError):
             window_groups(conditions, np.arange(3), "handoff", {**owners, "other": ["handoff"]}, None)
-

@@ -52,4 +52,3 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     plot_trials(args.standing, args.switched, args.output)
-

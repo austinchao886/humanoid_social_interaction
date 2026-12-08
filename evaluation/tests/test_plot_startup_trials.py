@@ -25,4 +25,3 @@ class StartupPlotTests(unittest.TestCase):
             output = root / "curve.png"
             plot_trials(*cases, output)
             self.assertTrue(output.read_bytes().startswith(b"\x89PNG"))
-

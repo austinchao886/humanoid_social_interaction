@@ -42,4 +42,3 @@ class WindowSampler:
             indices = torch.randint(len(pool), (self.slots[name],), device=pool.device)
             draws.append(pool[indices])
         return torch.cat(draws)
-

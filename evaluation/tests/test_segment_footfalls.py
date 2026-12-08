@@ -23,4 +23,3 @@ class SegmentFootfallTests(unittest.TestCase):
         trace["time_s"][5] += .001
         with self.assertRaisesRegex(ValueError, "200 Hz"):
             segment_footfalls(trace, .01, .04, "scene")
-
