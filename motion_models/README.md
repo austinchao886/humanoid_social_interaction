@@ -126,6 +126,16 @@ adds four left-start and four retreat-braking corrections, and holds out three
 pilot family-f episodes. Use the fixed 2,400-step snapshot for the primary
 comparison. See the [measured outcomes](APPROACH_LEFT_BRAKE_RESULTS.md).
 
+## Adjust an approach reference during evaluation
+
+The optional `ApproachFeedback` processor accepts the frozen policy reference,
+measured pelvis pose/velocity, visitor position and torso yaw at each 50 Hz tick.
+It returns the same timed reference type and publication cadence. Lateral mode
+retains the policy's leg positions. Retreat mode scales motion amplitude and adds
+a small terminal stepping correction when the visitor stops outside the desired
+distance. The [evaluation entry point](../evaluation/README.md#test-facing-and-braking-with-a-fixed-approach-checkpoint)
+selects the period and mode and records the resulting physical motion.
+
 ## Random-distance approach candidate
 
 From the materialized step-1200 simulation workspace on the host, run `MOTION_PRIOR="$PWD/motion_models/outputs/approach_terminal_v1/final.pt" bash motion_models/run_files/train_masked_flow.sh approach_ranges_v1 --config motion_models/config/approach_ranges_v1.yaml --save-final` with a fresh output directory and the [validated selection and source assets](../evaluation/experiments/approach_ranges_v1/README.md). The independent output includes the validation-selected checkpoint, final update and selection log.
