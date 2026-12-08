@@ -165,6 +165,8 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
             current = probe.positions[min(tick, len(probe.positions)-1)] if probe else reference.pose[:29]
             signals.tick(tick, current, window, policy.warmup_ticks)
         send_and_advance(window)
+        if policy.yaw_trace is not None:
+            policy.yaw_trace.publication(tick, policy.warmup_ticks, window)
         state = physics.read_state()
         record(rows, seconds, skill, state)
         rows["accepted_skill"].append(policy.active_skill)
@@ -191,6 +193,8 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
         else:
             metrics = pilot_metrics(measured, pilot)
         write_json(out / "pilot_metrics.json", metrics)
+        if policy.yaw_trace is not None:
+            policy.yaw_trace.save(out, measured, physics.positions)
         if signals:
             signals.save(out, measured, physics.positions, physics.names)
     count = len(rows["time_s"])
@@ -219,6 +223,16 @@ def run(out, settings_path):
         torch.manual_seed(26)
         torch.set_num_threads(1)
         policy = MaskedReferencePolicy(checkpoint, physics.names, physics.limits, settings["skills"][0]["skill"])
+        if "pelvis_yaw_study" in settings:
+            from evaluation.scripts.yaw_trace import YawTrace
+            mode = settings["pelvis_yaw_study"]
+            if (mode not in ("current", "model") or settings.get("pilot", {}).get("route_id") != "pass_left"
+                    or settings["skills"] != [{"time_s": 0.0, "skill": "approach_visitor"}]
+                    or settings.get("replan_ticks") != 20 or settings.get("paired_probe") or manual):
+                raise ValueError("Yaw comparison requires a live left-yield policy at 0.4 s")
+            policy.direct_model_yaw = mode == "model"
+            policy.yaw_trace = YawTrace()
+            stack.callback(policy.yaw_trace.close)
         tracker = stack.enter_context(open_sim_session(config, out))
         if manual:
             physics.startup_check = manual.check_startup

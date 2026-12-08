@@ -59,6 +59,8 @@ class MaskedReferencePolicy:
             raise ValueError("Provide 29 joint limits in checkpoint order")
         limits = state["reference_processing"]
         self.step_limit = np.r_[np.full(15, limits["body_step_rad"]), np.full(14, limits["arm_step_rad"])]
+        self.direct_model_yaw = False
+        self.yaw_trace = None
         self.reset(first_skill)
 
     def reset(self, first_skill="wave_greet"):
@@ -124,6 +126,8 @@ class MaskedReferencePolicy:
         knots[:, 31] += anchor[31]
         samples = np.arange(61)
         plan = PchipInterpolator(np.r_[0, KNOTS], np.vstack((anchor, knots)), axis=0)(samples)
+        if self.yaw_trace is not None:
+            self.yaw_trace.prediction(self.frame, anchor[31], knots[:, 31], plan[:, 31])
         times = (self.frame + samples) / 50.
         if self.active_skill != "approach_visitor":
             plan[:, 15:29] = self.arm(torch.from_numpy(conditioning_at(times, self.timeline))).numpy()
@@ -138,11 +142,12 @@ class MaskedReferencePolicy:
         for index in range(1, len(plan)):
             last = plan[index-1, :29]
             plan[index, :29] = last + np.clip(plan[index, :29] - last, -self.step_limit, self.step_limit)
-        offset = visitor_xy - root[:2]
-        bearing = np.arctan2(offset[1], offset[0])
-        goal_yaw = pelvis_angles(root[3:7])[2] + wrap(bearing - torso_yaw)
-        reach = samples * self.heading_step
-        plan[:, 31] = heading_anchor + np.clip(wrap(goal_yaw - heading_anchor), -reach, reach)
+        if not self.direct_model_yaw:
+            offset = visitor_xy - root[:2]
+            bearing = np.arctan2(offset[1], offset[0])
+            goal_yaw = pelvis_angles(root[3:7])[2] + wrap(bearing - torso_yaw)
+            reach = samples * self.heading_step
+            plan[:, 31] = heading_anchor + np.clip(wrap(goal_yaw - heading_anchor), -reach, reach)
         prefix = self.plan[cursor - 4 - self.plan_start:cursor - self.plan_start] if self.plan is not None else plan[:0]
         self.plan_start = cursor - len(prefix)
         self.plan = np.vstack((prefix, plan))
