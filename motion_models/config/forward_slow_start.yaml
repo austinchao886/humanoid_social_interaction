@@ -1,0 +1,62 @@
+dataset: approach_forward_v1
+skills:
+- approach_visitor
+target: sonic_reference
+observation_version: 2
+observation_masks:
+  wave_greet:
+  - robot_state
+  - visitor_bearing
+  - current_skill
+  - gesture_timing
+  beckon:
+  - robot_state
+  - visitor_bearing
+  - current_skill
+  - gesture_timing
+  approach_visitor:
+  - robot_state
+  - visitor_relative_xy
+  - visitor_velocity_xy
+  - current_skill
+training:
+  seed: 26
+  steps: 1800
+  batch_size: 96
+  flow_learning_rate: 8.0e-05
+  arm_learning_rate: 0.001
+  transition_oversampling: 3
+  sample_stride: 1
+  label_intervals_s:
+    approach_visitor_v1:
+    - 0
+    - 12.5
+    approach_static_left_v1:
+    - 0
+    - 12.0
+    pilot_d_hold_igi5W6AR:
+    - 0
+    - 9.0
+    pilot_a_hold_e4hn4PUf:
+    - 0
+    - 3.0
+    approach_static_right_v1:
+    - 0
+    - 13.0
+    pilot_f_hold_pRlxrrPr:
+    - 0
+    - 5.0
+  slow_start_histories:
+    approach_visitor_v1:
+      interval_s:
+      - 0.36
+      - 2.8
+      motion_scales:
+      - 0.15
+      - 0.3
+      - 0.45
+      - 0.6
+      - 0.75
+      - 0.88
+runtime:
+  heading_rate_deg_s: 32.0

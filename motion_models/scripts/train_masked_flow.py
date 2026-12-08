@@ -103,7 +103,14 @@ def read_episodes(state, settings, masks, manifest):
         future = samples[:, None] + KNOTS
         y = target[future].copy()
         y[..., 31] = wrap(y[..., 31] - yaw[samples, None])
-        pools[split].append((x, y, condition[future]))
+        batch = x, y, condition[future]
+        augmentation = settings.get("slow_start_histories", {}).get(row["collection_id"])
+        if augmentation and split == "train":
+            from motion_models.scripts.slow_start import slow_start_windows
+            if row["skill_ids"] != ["approach_visitor"] or "takeover" in params.get("scenario", {}):
+                raise ValueError("Slow-start augmentation requires a native approach demonstration")
+            batch = slow_start_windows(*batch, t[samples], features[0], augmentation)
+        pools[split].append(batch)
         origin = {**row, "split": split}
         if "annotations" in meta:
             origin["annotations_sha256"] = meta["annotations"]["sha256"]
