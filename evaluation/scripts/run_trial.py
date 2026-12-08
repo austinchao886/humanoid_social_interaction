@@ -75,6 +75,11 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
     period = settings.get("replan_ticks", 10)
     if period not in (10, 20):
         raise ValueError("Approach reference inference supports 10 or 20 control ticks")
+    resend_cached = settings.get("resend_cached_window", True)
+    if "resend_cached_window" in settings and (
+        type(resend_cached) is not bool or settings.get("pelvis_yaw_study") != "model"
+    ):
+        raise ValueError("Cache comparison requires direct model yaw and a boolean publication mode")
     advance = physics.step if pair is None else pair.advance
 
     def send_and_advance(window):
@@ -144,6 +149,7 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
         if probe is not None:
             window = probe.window(tick, policy.warmup_ticks)
         else:
+            allow_replan = pair.allow_replan(tick) if pair else (tick % period == 0)
             reference = policy.step(
                 skill=skill,
                 joints=state.joints,
@@ -153,12 +159,14 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
                 visitor_xy=(state.visitor.x_m, state.visitor.y_m),
                 torso_yaw=state.torso_yaw,
                 observation_time_s=state.physics_time_s,
-                allow_replan=pair.allow_replan(tick) if pair else (tick % period == 0),
+                allow_replan=allow_replan,
             )
             if feedback is not None and (pair is None or tick >= pair.fork):
                 reference = feedback.update(reference, tick, state.root_pose, state.root_velocity,
                                             xy, state.torso_yaw)
             window = reference.trajectory_window(physics.names)
+            if not resend_cached and not allow_replan:
+                window = None
             if pair and tick == pair.fork:
                 pair.record_plan(reference)
         if signals:
@@ -233,7 +241,13 @@ def run(out, settings_path):
             policy.direct_model_yaw = mode == "model"
             policy.yaw_trace = YawTrace()
             stack.callback(policy.yaw_trace.close)
-        tracker = stack.enter_context(open_sim_session(config, out))
+        keep_heading = settings.get("keep_cached_heading", False)
+        if "keep_cached_heading" in settings and (
+            type(keep_heading) is not bool or settings.get("pelvis_yaw_study") != "model"
+            or settings.get("resend_cached_window") is not True
+        ):
+            raise ValueError("Expected a cached-window experiment with direct model yaw")
+        tracker = stack.enter_context(open_sim_session(config, out, keep_cached_heading=keep_heading))
         if manual:
             physics.startup_check = manual.check_startup
             write_json(out / "phase.json", {"phase": "initializing"}, atomic=True)

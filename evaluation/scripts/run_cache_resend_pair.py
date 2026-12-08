@@ -23,14 +23,17 @@ def config_for(start, repeat):
     return cfg
 
 
-def main(directory, start, repeat):
+def main(directory, start, repeat, *, cached_heading=False):
     directory = directory.resolve()
     if directory.parent != ROOT / "evaluation/outputs":
         raise ValueError("Choose a comparison bundle directly under evaluation/outputs")
     directory.mkdir(parents=True, exist_ok=True)
     cfg = config_for(start, repeat)
-    for mode in ("resend", "fresh"):
-        cfg["resend_cached_window"] = mode == "resend"
+    modes = ("reset", "keep") if cached_heading else ("resend", "fresh")
+    for mode in modes:
+        cfg["resend_cached_window"] = cached_heading or mode == "resend"
+        if cached_heading:
+            cfg["keep_cached_heading"] = mode == "keep"
         name = f"{mode}_{start}_{repeat}"
         path = directory / f"{name}.yaml"
         with path.open("x") as stream:
@@ -55,5 +58,6 @@ if __name__ == "__main__":
     parser.add_argument("directory", type=Path)
     parser.add_argument("start", choices=("A", "B"))
     parser.add_argument("repeat", type=int, choices=(1, 2))
+    parser.add_argument("--cached-heading", action="store_true")
     args = parser.parse_args()
-    main(args.directory, args.start, args.repeat)
+    main(args.directory, args.start, args.repeat, cached_heading=args.cached_heading)

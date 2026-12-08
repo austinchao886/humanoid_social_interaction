@@ -20,6 +20,10 @@ HEADERS = re.compile(
     r"\[StreamedMotionMerger\] Processing (\d+) frames, incoming_frame_start=(\d+), frame_step=1"
 )
 MARKERS = {
+    "kept_suffix": "Cached suffix, preserve_heading=1",
+    "reset_suffix": "Cached suffix, preserve_heading=0",
+    "frame_zero_anchor": "[Heading] Refreshing streamed frame-zero anchor",
+    "cursor_restart": "Catch-up: Reset to frame 0 at global frame ",
     "catchup": "did_catchup=1",
     "forced": "forcing catch-up",
     "heading_reset": "Reset heading state to ",
@@ -88,19 +92,24 @@ def audit_native(trial, trace, packet_csv):
     return counts
 
 
-def measure(out, start, repeat, ax):
+def measure(out, start, repeat, ax, keep_study=False):
     settings = []
     plans = []
     forecasts = []
     forks = []
     curves = []
     reports = []
-    for mode, label, color in zip(MODES, LABELS, ("#3464ac", "#b14919")):
+    modes = ("reset", "keep") if keep_study else MODES
+    labels = ("Reset heading on cache", "Keep heading on cache") if keep_study else LABELS
+    for mode, label, color in zip(modes, labels, ("#3464ac", "#b14919")):
         trial = trial_dir(out, mode, start, repeat)
         base = f"{mode}_{start}_{repeat}"
         meta = read(trial / "trial.json")
         cfg = meta["settings"].copy()
-        assert cfg.pop("resend_cached_window") is (mode == "resend")
+        resends = keep_study or mode == "resend"
+        assert cfg.pop("resend_cached_window") is resends
+        if keep_study:
+            assert cfg.pop("keep_cached_heading") is (mode == "keep")
         assert cfg["pelvis_yaw_study"] == "model" and cfg["replan_ticks"] == 20
         assert cfg["paired_start"]["fork_tick"] == 0 and cfg["pilot"]["route_id"] == "pass_left"
         assert meta["checkpoint_sha256"] == CHECKPOINT and meta["samples"] == 825
@@ -111,11 +120,25 @@ def measure(out, start, repeat, ax):
         with np.load(trial / "yaw_trace.npz") as z:
             np.testing.assert_array_equal(z["decision_tick"], np.arange(0, 825, 20))
             np.testing.assert_array_equal(
-                z["publish_tick"], np.arange(0, 825, 10 if mode == "resend" else 20)
+                z["publish_tick"], np.arange(0, 825, 10 if resends else 20)
             )
             np.testing.assert_array_equal(np.diff(z["native_index"]), 1)
-            assert len(z["native_index"]) == 825
+            if keep_study:
+                # Native debug emission has its own clock. Check continuity and coverage on physics time.
+                times = z["native_time_s"]
+                assert 0 <= times[0] <= 0.04 and times[-1] >= cfg["duration_s"] - 0.04
+                assert np.all(np.diff(times) > 0) and np.max(np.diff(times)) <= 0.04 + 1e-8
+            else:
+                assert len(z["native_index"]) == 825
             counts = audit_native(trial, z, out / f"{base}_packets.csv")
+            if keep_study:
+                rows = list(csv.DictReader((out / f"{base}_packets.csv").read_text().splitlines()))
+                for row in rows:
+                    is_cached = int(row["tick"]) % 20 == 10
+                    assert int(row["kept_suffix"]) == int(is_cached and mode == "keep")
+                    assert int(row["reset_suffix"]) == int(is_cached and mode == "reset")
+                    assert int(row["cursor_restart"]) == int(is_cached)
+                assert counts["before_skill"]["kept_suffix"] == 0
             forecasts.append(z["raw_yaw"][0])
         metrics = read(trial / "pilot_metrics.json")
         step = read(trial / "first_step.json")
@@ -129,6 +152,8 @@ def measure(out, start, repeat, ax):
                 [np.percentile(error[moving], 95), error[moving].max()],
                 [metrics["facing_p95_deg"], metrics["max_facing_error_deg"]],
             )
+            if keep_study:
+                metrics["moving_within_15_deg_pct"] = float(100 * np.mean(error[moving] <= 15))
             contact = np.flatnonzero(np.diff(np.r_[False, z["contact"], False].astype(int)))
             for begin, end in contact.reshape(-1, 2):
                 ax.axvspan(t[begin], min(t[0] + end / 200, 16.5), color=color, alpha=0.09)
@@ -157,7 +182,7 @@ def measure(out, start, repeat, ax):
         out / f"{start}_{repeat}_facing.csv",
         np.column_stack([curves[0][0], curves[0][1], curves[1][1]]),
         delimiter=",",
-        header="time_s,resend_error_deg,fresh_error_deg",
+        header=f"time_s,{modes[0]}_error_deg,{modes[1]}_error_deg",
         comments="",
         fmt="%.8f",
     )
@@ -171,13 +196,13 @@ def measure(out, start, repeat, ax):
     )
 
 
-def main(out):
+def main(out, *, keep_study=False):
     fig, grid = plt.subplots(2, 2, figsize=(12, 7), sharex=True, sharey=True)
     pairs = []
     for row, (start, geometry) in enumerate((("A", "0.99 m / +6°"), ("B", "1.02 m / −8°"))):
         for col, repeat in enumerate((1, 2)):
             ax = grid[row, col]
-            pair = measure(out, start, repeat, ax)
+            pair = measure(out, start, repeat, ax, keep_study)
             pairs.append(pair)
             ax.axhspan(0, 15, color="#449d77", alpha=0.11)
             ax.axhline(35, color="#62706d", linestyle="--", linewidth=0.8)
@@ -213,4 +238,6 @@ def main(out):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
-    main(parser.parse_args().directory)
+    parser.add_argument("--cached-heading", action="store_true")
+    args = parser.parse_args()
+    main(args.directory, keep_study=args.cached_heading)

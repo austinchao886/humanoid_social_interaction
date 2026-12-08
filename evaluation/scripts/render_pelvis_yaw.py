@@ -21,8 +21,13 @@ def arrow(image, origin, angle, color):
     cv2.arrowedLine(image, origin, tip, color, 2, cv2.LINE_AA, tipLength=0.3)
 
 
-def render(folder, repeat):
-    modes = ("current", "model")
+def render(folder, repeat, *, cache_resend=False, cached_heading=False):
+    modes = ("resend", "fresh") if cache_resend else ("current", "model")
+    titles = ("Resend cached motion", "New plans only") if cache_resend else ("Current output", "Model pelvis yaw")
+    if cached_heading:
+        modes = ("reset", "keep")
+        titles = ("Reset heading on cache", "Keep heading on cache")
+    comparison_view = cache_resend or cached_heading
     size = (1280, 546)
     writer = cv2.VideoWriter(
         str(folder / f"repeat_{repeat}.capture.mp4"), cv2.VideoWriter_fourcc(*"mp4v"), 25, size
@@ -52,15 +57,16 @@ def render(folder, repeat):
                         visitor = bundle["visitor_xy_yaw"][idx]
                         delta = visitor[:2] - q[:2]
                         mid = (visitor[:2] + q[:2]) / 2
+                        elevation = -55 if comparison_view else -24
                         view = CameraView(
-                            [*mid, 0.83], 112, -24, 3.05 + 0.57 * np.linalg.norm(delta)
+                            [*mid, 0.83], 112, elevation, 3.05 + 0.57 * np.linalg.norm(delta)
                         )
                         renderer.set_pose(q, visitor)
                         x = j * 640
                         canvas[45:459, x : x + 640] = cv2.cvtColor(
                             renderer.render(view), cv2.COLOR_RGB2BGR
                         )
-                        title = ("Current output", "Model pelvis yaw")[j]
+                        title = titles[j]
                         text(canvas, title, (x + 16, 30), 0.8)
                         bearing = np.arctan2(delta[1], delta[0])
                         torso = bundle["torso_yaw"][idx]
@@ -78,7 +84,7 @@ def render(folder, repeat):
                         arrow(canvas, center, bearing, (78, 189, 255))
                         arrow(canvas, center, torso, (119, 213, 131))
                         if bundle["contact"][idx]:
-                            text(canvas, "CONTACT", (x + 460, 485), 0.63, (105, 105, 255))
+                            text(canvas, "CONTACT", (x + 544, 30) if comparison_view else (x + 460, 485), 0.63, (105, 105, 255))
                     writer.write(canvas)
     finally:
         writer.release()
@@ -88,5 +94,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("repeat", type=int, choices=(1, 2))
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--cache-resend", action="store_true")
+    modes.add_argument("--cached-heading", action="store_true")
     args = parser.parse_args()
-    render(args.directory, args.repeat)
+    render(args.directory, args.repeat, cache_resend=args.cache_resend, cached_heading=args.cached_heading)

@@ -83,13 +83,14 @@ def _stop_tracker(child, stream):
 
 
 @contextmanager
-def open_sim_session(configuration, output, *, planner_only=False):
+def open_sim_session(configuration, output, *, planner_only=False, keep_cached_heading=False):
     """Bind before launch; startup subscriptions are established by the native manager."""
     if {path.name for path in Path("/sys/class/net").iterdir()} != {"lo"}:
         raise RuntimeError("The SONIC sim session requires an isolated loopback network")
     planner = configuration["paths"]["executable"].parents[2] / "planner/target_vel/V2/planner_sonic.onnx"
     command = build_controller_command(configuration, str(output / "controller"), simulation_planner=planner)
     environment = {**os.environ, **build_controller_environment(configuration)}
+    environment["SONIC_SIM_KEEP_CACHED_HEADING"] = "1" if keep_cached_heading else "0"
     endpoint = configuration["sonic"]["reference_stream"]
     log_path = output / "sonic.log"
     with ExitStack() as stack:
