@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-from execution_backend.sim.scripts.python_env import use_sonic_python
+from common.scripts.sonic_python import use_sonic_python
 
 if __name__ == "__main__":
     use_sonic_python("motion_models.scripts.predict_masked")
@@ -14,8 +14,8 @@ import torch
 
 from motion_models.scripts.masked_flow import pelvis_angles
 from motion_models.scripts.masked_inference import MaskedReferencePolicy
+from common.scripts.workspace import WORKSPACE_ROOT as ROOT
 
-ROOT = Path(__file__).resolve().parents[2]
 SCENE = ROOT / "third_party/GR00T-WholeBodyControl/gear_sonic/data/robot_model/model_data/g1/scene_43dof.xml"
 
 
@@ -42,7 +42,7 @@ def main(args):
         ref = policy.step(skill=skill, joints=source["measured_joint_pos_rad"][frame],
                           joint_velocities=source["measured_joint_vel_rad_s"][frame], root_pose=root[frame],
                           root_velocity=rates[frame], visitor_xy=source["visitor_position_xy_m"][frame, 0],
-                          torso_yaw=float(pelvis_angles(root[frame, 3:])[2]))
+                          torso_yaw=float(pelvis_angles(root[frame, 3:])[2]), observation_time_s=seconds)
         poses.append(ref.pose)
         if ref.future_pose is not None:
             starts.append(ref.start_frame)

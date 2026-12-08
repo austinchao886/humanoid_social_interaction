@@ -1,0 +1,9 @@
+{
+  "dataset_id": "approach_three_skill_pilot_v1",
+  "status": "passed",
+  "episodes": 221,
+  "collections": 36,
+  "errors": [],
+  "training_blockers": [],
+  "model_requirements": "not checked; this validates files, contracts and split grouping only"
+}

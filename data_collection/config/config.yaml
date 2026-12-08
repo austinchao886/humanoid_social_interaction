@@ -1,0 +1,84 @@
+approach_visitor:
+  scene: execution_backend/sim/scenes/g1_visitor.xml
+  initial_distance_m: 2.0
+  desired_distance_m: 0.90
+  turn_start_s: 10.0
+  turn_end_s: 12.5
+  walk_start_s: 14.0
+  walk_end_s: 20.0
+  visitor_speed_m_s: 0.20
+  duration_s: 26.0
+  speed_limit_m_s: 0.30
+  distance_gain_s_inv: 0.95
+  braking_horizon_s: 0.45
+  start_error_m: 0.09
+  stop_error_m: 0.045
+  velocity_filter_s: 0.22
+  minimum_walk_speed_m_s: 0.21
+  facing_feedback_gain: 0.8
+
+# Angles are relative to the initial torso-forward axis. Course offsets are
+# relative to a straight path from the visitor toward the initial G1 position.
+approach_routes:
+  static_left:  {bearing_deg: 65, visitor_yaw_deg: -35, speed_m_s: 0}
+  static_right: {bearing_deg: -55, visitor_yaw_deg: 70, speed_m_s: 0}
+  incoming_left:  {bearing_deg: 50, course_offset_deg: 5, speed_m_s: 0.10, walk_end_s: 12}
+  incoming_right: {bearing_deg: -55, course_offset_deg: -7, speed_m_s: 0.15, walk_end_s: 12.5}
+approach_route_defaults:
+  duration_s: 23
+  walk_start_s: 3
+  walk_end_s: 14
+  turn_release_deg: 12
+  turn_dwell_s: 0.20
+  turn_lead_rad: 0.55
+  incoming_lead_s: 0.12
+  max_retreat_gait_m_s: 0.48
+
+# Entire matched route families are assigned before collection.
+approach_pilot:
+  a: {split: train, bearing_deg: 0,   initial_distance_m: 0.90, speed_m_s: 0.10}
+  b: {split: train, bearing_deg: 22,  initial_distance_m: 0.90, speed_m_s: 0.12}
+  c: {split: train, bearing_deg: -30, initial_distance_m: 0.90, speed_m_s: 0.08}
+  d: {split: train, bearing_deg: 48,  initial_distance_m: 1.75, speed_m_s: 0.12}
+  e: {split: train, bearing_deg: -52, initial_distance_m: 1.65, speed_m_s: 0.10}
+  f: {split: validation, bearing_deg: -16, initial_distance_m: 0.90, speed_m_s: 0.11}
+  g: {split: test, bearing_deg: 14,  initial_distance_m: 0.90, speed_m_s: 0.09}
+  h: {split: test, bearing_deg: -43, initial_distance_m: 1.80, speed_m_s: 0.13}
+
+# The teacher receives the same response settings on every route.
+approach_yield:
+  target_m: 0.90
+  brake_lead_s: 0.35
+  reverse_gait_m_s: 0.43
+  prediction_s: 1.65
+  assumed_retreat_m_s: 0.10
+  yield_gap_m: 0.79
+  path_half_width_m: 0.62
+  risk_dwell_s: 0.12
+  slow_approach_m_s: 0.13
+  slow_risk_dwell_s: 0.80
+  lateral_target_m: 1.02
+  sidestep_speed_m_s: 0.52
+  rearm_stop_s: 1.20
+yield_route_defaults:
+  initial_distance_m: 0.94
+  speed_m_s: 0.085
+  walk_start_s: 2.5
+yield_routes:
+  retreat_stop: {bearing_deg: 0, course_offset_deg: 0,  pass_speed_m_s: 0,    walk_end_s: 8.0, duration_s: 14.0}
+  pass_left:    {bearing_deg: 0, course_offset_deg: 9,  pass_speed_m_s: 0.26, walk_end_s: 17.0, duration_s: 16.5}
+  pass_right:   {bearing_deg: 0, course_offset_deg: -9, pass_speed_m_s: 0.26, walk_end_s: 17.0, duration_s: 16.5}
+
+approach_takeover:
+  stall_window_s: 0.20
+  stall_progress_m: 0.035
+  history_s: 0.60
+  label_duration_s: 2.60
+  teacher_step_window_s: 1.50
+  step_m: {retreat: 0.05, sidestep: 0.10}
+
+approach_braking:
+  capture_tolerance_m: 0.16
+  min_travel_m: 0.05
+  min_back_speed_m_s: 0.08
+  settled_speed_m_s: 0.06

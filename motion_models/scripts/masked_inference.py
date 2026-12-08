@@ -8,7 +8,10 @@ from scipy.spatial.transform import Rotation
 import torch
 
 from motion_models.scripts.flow_network import IntentArm, whole_body_policy
-from motion_models.scripts.masked_flow import HISTORY, KNOTS, LABELS, conditioning_at, masked_frames, pelvis_angles, wrap
+from motion_models.scripts.masked_flow import (
+    HISTORY, KNOTS, LABELS, conditioning_at, masked_frames, measured_xy_velocity,
+    observation_masks, pelvis_angles, wrap,
+)
 
 
 @dataclass
@@ -41,9 +44,9 @@ class MaskedReferencePolicy:
     def __init__(self, checkpoint, joint_names, joint_limits, first_skill="wave_greet"):
         state = torch.load(checkpoint, map_location="cpu", weights_only=True)
         spec = state.get("masked_policy", {})
-        if spec.get("version") != 1 or list(joint_names) != state["joint_names"]:
+        if list(joint_names) != state.get("joint_names"):
             raise ValueError("Incompatible masked policy or G1 joint order")
-        self.masks = spec["masks"]
+        self.masks = observation_masks(spec.get("masks"), spec.get("version"))
         self.heading_step = np.deg2rad(spec["heading_rate_deg_s"]) / 50
         self.flow = whole_body_policy(state)
         self.arm = IntentArm(state["intent_arm"]["neutral"])
@@ -59,6 +62,10 @@ class MaskedReferencePolicy:
         self.reset(first_skill)
 
     def reset(self, first_skill="wave_greet"):
+        if first_skill not in self.masks:
+            raise ValueError(f"Checkpoint does not support {first_skill}")
+        self.previous_visitor_xy = None
+        self.previous_time_s = None
         self.timeline = [{"time_s": 0., "intent": LABELS[first_skill]}]
         self.history = deque(maxlen=25)
         self.frame = -1
@@ -73,12 +80,16 @@ class MaskedReferencePolicy:
         return next(skill for skill, value in LABELS.items() if value == label)
 
     def set_skill(self, skill, seconds):
+        if skill not in self.masks:
+            raise ValueError(f"Checkpoint does not support {skill}")
         label = LABELS[skill]
         latest = self.timeline[-1]
         if label == latest["intent"]:
             return True
         if seconds < latest["time_s"] or (len(self.timeline) > 1 and seconds - latest["time_s"] < .92):
             return False
+        if self.masks[self.active_skill] != self.masks[skill]:
+            self.history.clear()
         self.timeline.append({"time_s": seconds, "intent": label})
         return True
 
@@ -114,7 +125,8 @@ class MaskedReferencePolicy:
         samples = np.arange(61)
         plan = PchipInterpolator(np.r_[0, KNOTS], np.vstack((anchor, knots)), axis=0)(samples)
         times = (self.frame + samples) / 50.
-        plan[:, 15:29] = self.arm(torch.from_numpy(conditioning_at(times, self.timeline))).numpy()
+        if self.active_skill != "approach_visitor":
+            plan[:, 15:29] = self.arm(torch.from_numpy(conditioning_at(times, self.timeline))).numpy()
         if previous is not None:
             weight = np.clip((np.arange(len(previous)) - 1) / 8., 0., 1.)
             weight = (weight**2 * (3. - 2. * weight))[:, None]
@@ -136,23 +148,37 @@ class MaskedReferencePolicy:
         self.plan = np.vstack((prefix, plan))
         self.rates = np.gradient(self.plan[:, :29], axis=0) * 50
 
-    def step(self, *, skill, joints, joint_velocities, root_pose, root_velocity, visitor_xy, torso_yaw):
-        """Advance one measured tick. A nonempty future_pose is a new plan for the tracker."""
+    def step(self, *, skill, joints, joint_velocities, root_pose, root_velocity, visitor_xy, torso_yaw,
+             observation_time_s=None, allow_replan=True):
+        """Observe one tick. On publication, predict or send the remainder of the cached plan."""
+        if skill not in self.masks:
+            raise ValueError(f"Checkpoint does not support {skill}")
+        seconds = (self.frame + 1) / 50.
+        visitor = np.asarray(visitor_xy)
+        stamp = seconds if observation_time_s is None else observation_time_s
+        if not np.isfinite(stamp):
+            raise ValueError("Visitor timestamp must be finite")
+        dt = None if self.previous_time_s is None else stamp - self.previous_time_s
+        velocity = measured_xy_velocity(visitor, self.previous_visitor_xy, dt)
         self.frame += 1
-        seconds = self.frame / 50.
         if self.frame == 0:
             self.timeline = [{"time_s": 0., "intent": LABELS[skill]}]
         accepted = self.set_skill(skill, seconds)
         active = skill if accepted else self.active_skill
         root = np.asarray(root_pose)
-        visitor = np.asarray(visitor_xy)
         frame = masked_frames(np.asarray(joints), np.asarray(joint_velocities), root, np.asarray(root_velocity),
-                              visitor, seconds, conditioning_at(seconds, self.timeline), self.mx, self.masks[active])
+                              visitor, seconds, conditioning_at(seconds, self.timeline), self.mx, self.masks[active],
+                              visitor_velocity_xy=velocity)
+        self.previous_visitor_xy = visitor.copy()
+        self.previous_time_s = stamp
         self.history.append(frame)
         cursor = self.frame + self.warmup_ticks
         publish = self.frame % 10 == 0
         if publish:
-            self._replan(cursor, joints, root, visitor, torso_yaw)
+            if allow_replan:
+                self._replan(cursor, joints, root, visitor, torso_yaw)
+            elif self.plan is None or cursor + 10 >= self.plan_start + len(self.plan):
+                raise ValueError("Need a cached plan covering the next publication interval")
         offset = cursor - self.plan_start
         self.last_pose = self.plan[offset].copy()
         start = max(self.plan_start, cursor - 2)

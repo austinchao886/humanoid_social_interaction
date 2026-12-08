@@ -1,10 +1,10 @@
-"""Choose the workspace's SONIC interpreter for simulation CLI commands."""
+"""Restart a workspace CLI in the SONIC virtual environment when it runs inside the container."""
 
 import os
 import sys
 from pathlib import Path
 
-WORKSPACE = Path(__file__).resolve().parents[3]
+from common.scripts.workspace import WORKSPACE_ROOT
 
 
 def use_sonic_python(module_name):
@@ -13,7 +13,7 @@ def use_sonic_python(module_name):
         return
 
     try:
-        from execution_backend.scripts.config import read_yaml_config
+        from common.scripts.config import read_yaml_config
     except ModuleNotFoundError as error:
         if error.name != "yaml":
             raise
@@ -24,7 +24,7 @@ def use_sonic_python(module_name):
                 "Open the shell with docker/run_files/run_sonic.sh to load the SONIC Python environment."
             ) from error
     else:
-        profile = read_yaml_config(WORKSPACE / "docker/config/config.yaml")["sonic"]
+        profile = read_yaml_config(WORKSPACE_ROOT / "docker/config/config.yaml")["sonic"]
         location = profile["virtual_env"]
 
     venv = Path(location)
