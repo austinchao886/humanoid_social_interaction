@@ -13,6 +13,7 @@ import yaml
 
 from data_collection.scripts.approach_takeover import correction_segment
 from data_collection.scripts.yield_metrics import yield_metrics
+from data_collection.scripts.range_approach_metrics import range_metrics
 from data_collection.scripts.pilot_metrics import pilot_metrics
 from data_collection.scripts.approach_quality import turn_first_metrics
 from data_collection.scripts.common.paths import DATASET_CONTRACT_PATH, DATA_COLLECTION_ROOT
@@ -81,8 +82,15 @@ def prepare(raw, dest):
         planner = dict(bundle)
     route_id = cfg.get("route_id")
     episode_id = route_id.replace("_","-") + "-001" if route_id else EPISODE
+    if cfg.get("range_approach"):
+        full_range = range_metrics(sim, cfg)
+        write_json(raw / "range_metrics.json", full_range)
+        if not full_range["behavior_passed"]:
+            raise ValueError(f"Range approach failed: {full_range}")
     if "takeover" in cfg:
         metrics = None
+    elif cfg.get("range_approach"):
+        metrics = full_range
     elif "yield_response" in cfg:
         metrics = yield_metrics(sim, cfg)
     elif "pilot_motion" in cfg:

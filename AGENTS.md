@@ -4,7 +4,7 @@
 
 1. **Discuss and inspect.** For a request to review, explain or propose a change, inspect the relevant code and tests first. Use [ARCHITECTURE.md](ARCHITECTURE.md) to identify the owning module and its public interfaces. If an existing experiment can answer the question, propose that run.
 2. **Agree on scope.** State the goal, owning module, public interfaces involved and acceptance check. An explicit implementation request or the owner's approval of a proposal authorizes the agreed work through verification.
-3. **Implement.** Start code changes on a task branch from the latest main. Use existing public APIs and follow the owning module's conventions. If new findings require a change of scope, explain the impact and resolve that decision with the owner.
+3. **Implement.** Start code changes on a task branch from the latest main. Use existing public APIs and follow the owning module's conventions. If new findings require a change of scope, explain the impact and resolve that decision with the owner. Make every code change in the source files themselves, including changes made only to run an experiment; never store it as a `.patch` or `.diff` file (see [Experiment code changes](#experiment-code-changes)).
 4. **Verify.** Review the diff, run relevant tests and exercise the normal entry point. Match the evidence to the claim. For a renderer refactor, compare frames from identical input. For a behavior change, report the scenario, measured outcome and relevant video. State what remains unverified.
 5. **Deliver.** Prepare one independently reviewable PR per code task. Include the result, verification evidence and any remaining limitations. The owner decides whether to merge. For an experiment with no code changes, deliver the results directly.
 
@@ -42,6 +42,18 @@ Update the document whose answer changes, in the same change as the code or expe
 - **Configuration.** Put user-editable module defaults in the owning component's `config/config.yaml`. Keep dataset manifests, contracts and trial artifacts in their established formats.
 - **Readability.** Use descriptive names, four-space Python indentation and one statement per line. Separate setup, action and assertions in tests. Split dense control flow into steps a reader can follow.
 - **Communication.** Lead with the conclusion. Default to a short reply, usually three to six points. When asked for a code walkthrough, start at the actual entry point and trace the calls in execution order.
+
+## Experiment code changes
+
+An experiment that needs different code must change the code in the same PR, so the change is reviewed, tested and reproducible from main.
+
+- Edit the owning module's source, behind a setting or an explicit argument when the default behavior must stay unchanged. Add or update its tests.
+- Never commit `runtime.patch`, `*.patch` or `*.diff` files, and never ask a reader to apply one before running an experiment. A change to another module's code follows that module's public interface and conventions, as any other change does.
+- A change to `third_party/` sources is out of scope for an experiment PR. Propose it to the owner first.
+- Experiment folders under `evaluation/experiments/` hold settings, results, evidence and a README that names the commit and command that produced them.
+- If an experiment needs code that is not merged yet, base the PR on that PR's branch and say so, rather than copying the change.
+
+Earlier experiment patches were moved into the source; the original files remain in Git history. Two predate this rule and remain: `approach_cached_heading_v1/sonic.patch` changes the third-party SONIC vendor tree, and `mixed_warm_v1/model-heading.patch` is still to be moved into the source.
 
 ## Workspace development conventions
 
