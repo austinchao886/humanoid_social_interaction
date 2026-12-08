@@ -86,6 +86,14 @@ def read_episodes(state, settings, masks, manifest):
                 raise ValueError("Takeover episode has an invalid expert boundary")
             # Context can precede the switch. Every supervised future knot must be an expert target.
             take &= frames + KNOTS[0] >= first_teacher
+        interval = settings.get("label_intervals_s", {}).get(row["collection_id"])
+        if interval is not None:
+            begin, end = interval
+            if not 0 <= begin < end:
+                raise ValueError("Invalid target time interval")
+            take &= (t[frames + KNOTS[0]] >= begin) & (t[frames + KNOTS[-1]] <= end)
+            if not np.any(take):
+                raise ValueError("No complete supervised windows within target interval")
         biased &= take
         samples = frames[take]
         if split == "train":

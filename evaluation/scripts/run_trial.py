@@ -72,7 +72,7 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
             raise ValueError("Approach feedback requires a live, single-skill approach trial")
         mode = settings["approach_feedback"]
         feedback = ApproachFeedback(settings["approach_feedback_settings"], mode, policy, physics.names)
-    period = settings.get("replan_ticks", 10) if feedback is not None else 10
+    period = settings.get("replan_ticks", 10)
     if period not in (10, 20):
         raise ValueError("Approach reference inference supports 10 or 20 control ticks")
     advance = physics.step if pair is None else pair.advance
