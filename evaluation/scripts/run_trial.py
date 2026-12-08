@@ -85,6 +85,7 @@ def run_policy(physics, policy, settings, tracker, out, manual=None):
             root_velocity=state.root_velocity,
             visitor_xy=(state.visitor.x_m, state.visitor.y_m),
             torso_yaw=state.torso_yaw,
+            observation_time_s=state.physics_time_s,
         )
         send_and_advance(reference)
         state = physics.read_state()

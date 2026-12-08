@@ -32,6 +32,37 @@ A successful prediction prints the reference-frame and replan counts. The new NP
 
 The model architecture, historical benchmark commands and results are documented in [Masked Flow](MASKED_FLOW.md).
 
+## Configure the 86-slot observation
+
+Edit `observation_masks` in [config/config.yaml](config/config.yaml) to select the groups for each skill.
+The whole-body Flow encoder always receives seven 86-slot frames. Indices below start at zero.
+
+| Group | Slots | wave_greet | beckon | approach_visitor |
+|---|---|---|---|---|
+| `robot_state` (joints and pelvis) | 0–66 | yes | yes | yes |
+| `visitor_bearing` or `visitor_relative_xy` | 67–68 | bearing | bearing | XY in metres |
+| Visitor heading | 69–70 | masked | masked | masked |
+| `visitor_velocity_xy` | 71–72 | masked | masked | m/s |
+| `current_skill` | 77 | 0 | 1 | 2 |
+| `gesture_timing` (wave clock, previous skill, phases, blend, startup) | 73–76, 78–85 | yes | yes | masked |
+| Information-bearing slots | | 79 | 79 | 72 |
+
+The two position groups are mutually exclusive. Bearing has a fixed length of 2 for compatibility.
+XY and velocity use the pelvis heading as their axes. Velocity is the backward difference of
+the visitor's **world** positions over measured time, then rotated into these axes. The first
+frame starts at zero. G1's own velocity is in `robot_state`. Unselected slots equal their
+checkpoint normalization mean, so they normalize to zero. The gesture layout also has three fixed marker
+slots (73, 76, 85); the counts exclude those constants.
+
+When the active mask changes, the history starts at the switch and pads missing frames with
+the first new observation. Gesture-to-gesture switches keep their history when the masks match.
+Training saves the selected skills' masks in the checkpoint. Existing v1 checkpoints retain
+their original gesture masks. The approach mask defines inputs for data and testing. The
+delivered checkpoint and training selection cover wave and beckon.
+
+Inside the SONIC container, run `python3 -m unittest discover -s motion_models/tests -v` from
+the workspace root to verify channel visibility and the normalized 7×86 input on skill switches.
+
 ## Archived baseline
 
 The Git tag `motion-models-before-baseline-cleanup` contains the first-generation
