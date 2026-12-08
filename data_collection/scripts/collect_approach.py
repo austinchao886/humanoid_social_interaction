@@ -12,7 +12,7 @@ import numpy as np
 import yaml
 import zmq
 
-from data_collection.scripts.approach_takeover import BrakeDetector, StallDetector, load_learner, send_learner
+from data_collection.scripts.approach_takeover import BrakeDetector, ForwardStall, StallDetector, load_learner, send_learner
 from data_collection.scripts.approach_route import RouteGeometry, TurnFirst
 from data_collection.scripts.yield_response import CorridorFootprint, YieldResponse
 from execution_backend.sim.scripts.g1_simulation import G1Simulation
@@ -67,7 +67,9 @@ def collect(out):
         sim = create_simulator(backend, gui=False)
         stack.callback(sim.close)
         physics = G1Simulation(sim, out / "bootstrap/stand", CONTROL_HZ)
-        tracker = stack.enter_context(open_sim_session(config, out, planner_only=True))
+        takeover = cfg.get("takeover")
+        keep = takeover.get("keep_cached_heading", False) if takeover else False
+        tracker = stack.enter_context(open_sim_session(config, out, planner_only=True, keep_cached_heading=keep))
         telemetry = zmq.Context.instance().socket(zmq.SUB)
         stack.callback(telemetry.close, 0)
         telemetry.setsockopt(zmq.SUBSCRIBE, b"g1_debug")
@@ -76,10 +78,11 @@ def collect(out):
         tracker.enter_control(lambda: physics.step(hold=True))
         physics.advance_for(3.5, hold=True)
         physics.wait_for_standing()
-        takeover = cfg.get("takeover")
         learner = load_learner(takeover, physics, tracker) if takeover else None
         detector = None
-        if takeover:
+        if takeover and takeover.get("focus") == "forward":
+            detector = ForwardStall(takeover)
+        elif takeover:
             phase = "sidestep" if cfg["pass_speed_m_s"] else "retreat"
             detector = BrakeDetector(takeover) if takeover.get("focus") == "brake" else StallDetector(takeover, phase)
         initial = physics.read_state()
@@ -126,7 +129,9 @@ def collect(out):
                         (mode, move, face, speed),
                     )
                 rows["response_phase"].append(yielding.phase)
-            if isinstance(detector, BrakeDetector):
+            if isinstance(detector, ForwardStall):
+                detector.update(t, state.root_pose[:2], xy)
+            elif isinstance(detector, BrakeDetector):
                 course = route.velocity / np.linalg.norm(route.velocity)
                 if t >= cfg["walk_start_s"]:
                     detector.update(t, initial.root_pose[:2], state.root_pose[:2], xy, course, robot_velocity)
@@ -134,7 +139,7 @@ def collect(out):
                 axis = yielding.normal if yielding.phase == "sidestep" else -np.asarray(face[:2])
                 detector.update(t, state.root_pose[:2], yielding.phase, axis)
             if detector and detector.trigger is None:
-                send_learner(learner, state, physics, tracker)
+                send_learner(learner, state, physics, tracker, allow_replan=tick % takeover.get("replan_ticks", 10) == 0)
             else:
                 if detector and t - detector.trigger["request_s"] < .16:
                     tracker.request_planner()

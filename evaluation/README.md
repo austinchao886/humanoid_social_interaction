@@ -72,6 +72,8 @@ bash evaluation/run_files/render.sh "$left" evaluation/outputs/comparison.mp4 \
 
 The same clip options apply to a comparison. Completed open-floor G1 runs from the original benchmark are also supported. Their recorded base and named joints are displayed in the Evaluation G1 scene.
 
+The [forward-step takeover experiment](experiments/approach_forward_takeover_v1/README.md) compares actual alternating foot landings, distance and facing on independent teacher-free rollouts. The report includes a synchronized MuJoCo replay.
+
 ## Standing-start approach experiment
 
 The [frontal approach study](experiments/approach_forward_v1/README.md) compares six independent checkpoint and warmup configurations against the original MuJoCo benchmark. It includes the measured distance and facing curves, replay and reproduction commands.

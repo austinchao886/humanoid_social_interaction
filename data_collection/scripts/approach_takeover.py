@@ -1,5 +1,7 @@
 """Reactive learner-to-teacher intervention and admission of first-step corrections."""
 
+from collections import deque
+
 import numpy as np
 
 
@@ -32,6 +34,40 @@ class StallDetector:
                 )
             else:
                 self.start = None
+
+
+class ForwardStall:
+    """Arm on closing motion and transfer after sustained slowing while still far away."""
+
+    def __init__(self, config):
+        self.config = config
+        self.samples = deque()
+        self.origin = None
+        self.armed = False
+        self.trigger = None
+
+    def update(self, time, pelvis, visitor):
+        if self.trigger is not None:
+            return
+        offset = visitor - pelvis
+        gap = float(np.linalg.norm(offset))
+        if self.origin is None:
+            self.origin = gap
+        self.samples.append((time, gap))
+        window = self.config["speed_window_s"]
+        while len(self.samples) > 1 and self.samples[1][0] <= time - window:
+            self.samples.popleft()
+        elapsed = time - self.samples[0][0]
+        if elapsed < window - 1e-8:
+            return
+        speed = (self.samples[0][1] - gap) / elapsed
+        travel = self.origin - gap
+        if travel >= self.config["min_travel_m"] and speed >= self.config["moving_m_s"]:
+            self.armed = True
+        elif (self.armed and travel >= self.config["min_travel_m"]
+              and gap > self.config["far_gap_m"] and speed <= self.config["slowing_m_s"]):
+            self.trigger = dict(request_s=round(time, 6), phase="forward", request_gap_m=gap,
+                                pre_progress_m=travel, pre_speed_m_s=speed, axis=(offset/gap).tolist())
 
 
 class BrakeDetector:
@@ -77,6 +113,7 @@ def load_learner(cfg, physics, tracker):
     policy = MaskedReferencePolicy(
         cfg["checkpoint"], physics.names, physics.limits, "approach_visitor"
     )
+    policy.direct_model_yaw = cfg.get("direct_model_yaw", False)
     tracker.enable_streaming(physics.step)
     for tick in range(policy.warmup_ticks):
         state = physics.read_state()
@@ -88,7 +125,7 @@ def load_learner(cfg, physics, tracker):
     return policy
 
 
-def send_learner(policy, state, physics, tracker):
+def send_learner(policy, state, physics, tracker, *, allow_replan=True):
     ref = policy.step(
         skill="approach_visitor",
         joints=state.joints,
@@ -98,6 +135,7 @@ def send_learner(policy, state, physics, tracker):
         visitor_xy=(state.visitor.x_m, state.visitor.y_m),
         torso_yaw=state.torso_yaw,
         observation_time_s=state.physics_time_s,
+        allow_replan=allow_replan,
     )
     window = ref.trajectory_window(physics.names)
     if window is not None:
@@ -132,7 +170,7 @@ def correction_segment(sim, times, modes, event, config):
     step = float(progress[during].max() - np.interp(requested, t, progress))
     clip = t <= times[stop - 1]
     contacts = int(np.sum(sim["contact"][clip]))
-    if event["phase"] == "brake":
+    if event["phase"] in ("brake", "forward"):
         final = clip & (t >= times[stop - 1] - 2.0)
         pelvis = xy[final]
         gap = np.linalg.norm(sim["visitor_xy_yaw"][final, :2] - pelvis, axis=1)
@@ -148,6 +186,9 @@ def correction_segment(sim, times, modes, event, config):
         details = dict(
             final_gap_m=float(gap[-1]), final_2s_drift_m=drift, final_speed_p95_m_s=still_speed
         )
+        if event["phase"] == "forward":
+            stable = stable and step >= config["teacher_progress_m"]
+            details["teacher_step_m"] = step
     else:
         stable = step >= config["step_m"][event["phase"]]
         details = dict(teacher_step_m=step)

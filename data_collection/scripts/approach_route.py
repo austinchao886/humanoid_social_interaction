@@ -151,7 +151,12 @@ def main():
     path = Path(__file__).resolve().parents[1] / "config/config.yaml"
     config = yaml.safe_load(path.read_text())
     settings = config["approach_visitor"]
-    if args.route in config["yield_routes"]:
+    if args.route == "forward_stall":
+        if not args.takeover_checkpoint:
+            parser.error("Forward stall capture requires a learner checkpoint")
+        settings = pilot_settings(config, "h", "hold")
+        settings.update(route_id=args.route, group_id="forward-stall-front", bearing_deg=0, initial_distance_m=2.0)
+    elif args.route in config["yield_routes"]:
         settings = yield_settings(config, args.route)
     elif args.route.startswith("pilot_"):
         parts = args.route.split("_")
@@ -171,13 +176,17 @@ def main():
         }
     if args.takeover_checkpoint:
         import hashlib
-        if args.route not in config["yield_routes"]:
+        if args.route != "forward_stall" and args.route not in config["yield_routes"]:
             parser.error("Takeover needs a configured yielding route")
         checkpoint = args.takeover_checkpoint.resolve(strict=True).relative_to(Path.cwd())
         settings["takeover"] = {
             **config["approach_takeover"], "checkpoint": str(checkpoint),
             "checkpoint_sha256": hashlib.sha256(checkpoint.read_bytes()).hexdigest(),
         }
+    if args.route == "forward_stall":
+        settings["takeover"].update(config["forward_stall_capture"], focus="forward", target_m=settings["desired_distance_m"],
+                                    label_until_s=settings["duration_s"] - .12)
+        settings["native_observation_checkpoint"] = str(checkpoint)
     if args.focus:
         if args.route != "retreat_stop" or not args.takeover_checkpoint:
             parser.error("Braking capture requires retreat_stop and a learner checkpoint")
