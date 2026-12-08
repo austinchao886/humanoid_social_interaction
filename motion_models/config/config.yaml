@@ -1,8 +1,10 @@
 dataset: wave_greet_beckon_recovery_v2
 skills: [wave_greet, beckon]
 target: sonic_reference
-# MLP100 initialization weights. A relative path resolves from the workspace root; MOTION_PRIOR overrides it.
-prior: ../socialnav_humanoid_ws/motion_pipeline/motion_pipeline/evaluation/runs/mlp-visitors-20261127a/startup-diagnostic/100/initial-pose.pt
+# MLP100 initialization weights, provisioned outside Git. A relative path resolves from the
+# workspace root. MOTION_PRIOR overrides the path and skips the checksum.
+prior: motion_models/priors/mlp100_initial_pose.pt
+prior_sha256: b4bd3629caa620c58a3ec39c3f919dec1dda6df1e68f853f3274cdfa58422632
 # 'skills' selects this training run; a mask alone does not enable a checkpoint.
 observation_version: 2
 observation_masks:

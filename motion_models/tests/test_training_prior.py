@@ -1,4 +1,5 @@
 """Check how the training launcher chooses its initialization weights."""
+import hashlib
 from pathlib import Path
 import tempfile
 import unittest
@@ -36,6 +37,16 @@ class TrainingPriorTests(unittest.TestCase):
         self.config.write_text("prior: missing.pt\n")
 
         with self.assertRaisesRegex(FileNotFoundError, "missing.pt"):
+            resolve_prior(self.config, workspace=self.workspace)
+
+    def test_configured_checksum_must_match(self):
+        digest = hashlib.sha256(b"weights").hexdigest()
+        self.config.write_text(f"prior: ../weights/initial-pose.pt\nprior_sha256: {digest}\n")
+        self.assertEqual(resolve_prior(self.config, workspace=self.workspace), self.prior.resolve())
+
+        self.prior.write_bytes(b"other weights")
+
+        with self.assertRaisesRegex(ValueError, "does not match prior_sha256"):
             resolve_prior(self.config, workspace=self.workspace)
 
     def test_unset_prior_names_the_config(self):

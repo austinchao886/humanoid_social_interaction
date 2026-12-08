@@ -1,6 +1,7 @@
 """Resolve the initialization weights that masked-flow training starts from."""
 
 import argparse
+import hashlib
 import os
 from pathlib import Path
 
@@ -13,8 +14,10 @@ DEFAULT_CONFIG = WORKSPACE / "motion_models/config/config.yaml"
 def resolve_prior(config_path=DEFAULT_CONFIG, override=None, workspace=WORKSPACE):
     """Return the absolute prior path: the override if given, else the config's `prior`.
 
-    A relative path is resolved from the workspace root.
+    A relative path is resolved from the workspace root. When the config also gives
+    `prior_sha256`, the configured file must match it; an override is not checked.
     """
+    expected_sha256 = None
     if override:
         candidate = Path(override)
     else:
@@ -22,12 +25,18 @@ def resolve_prior(config_path=DEFAULT_CONFIG, override=None, workspace=WORKSPACE
         if not config or not config.get("prior"):
             raise ValueError(f"{config_path}: set 'prior' to the training initialization weights")
         candidate = Path(config["prior"])
+        expected_sha256 = config.get("prior_sha256")
 
     if not candidate.is_absolute():
         candidate = Path(workspace) / candidate
     candidate = candidate.resolve()
     if not candidate.is_file():
         raise FileNotFoundError(f"Training prior not found: {candidate}")
+
+    if expected_sha256:
+        actual_sha256 = hashlib.sha256(candidate.read_bytes()).hexdigest()
+        if actual_sha256 != expected_sha256:
+            raise ValueError(f"{candidate}: sha256 {actual_sha256} does not match prior_sha256 {expected_sha256}")
     return candidate
 
 
