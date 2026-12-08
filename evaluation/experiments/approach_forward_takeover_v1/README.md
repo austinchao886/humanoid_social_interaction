@@ -35,7 +35,7 @@ The step counter reconstructs floor contacts by running forward kinematics and c
 
 ## Reproduction
 
-Materialize the pinned PR #18 runtime, vendor executable and standing clip using the upstream recipe above. Copy this PR's data verifier, test, evaluation scripts, selection and training config into that isolated runtime. Apply [collection.patch](collection.patch) there. Provision the four recorded collection and raw directories listed in the admission evidence, and their six upstream source collections. Candidate weights and large recordings are stored in the module-owned output directories on the experiment host.
+Materialize the pinned PR #18 runtime, vendor executable and standing clip using the upstream recipe above. This PR's data verifier, test, evaluation scripts, selection and training config are in the workspace source, together with the collector change from the original [collection.patch](https://github.com/austinchao886/humanoid_social_interaction/blob/64408fc/evaluation/experiments/approach_forward_takeover_v1/collection.patch). Provision the four recorded collection and raw directories listed in the admission evidence, and their six upstream source collections. Candidate weights and large recordings are stored in the module-owned output directories on the experiment host.
 
 For a new capture, run these commands from the Linux workspace root with the PR #18 vendor and standing clip environment. Each capture uses a fresh raw directory. Use its printed ID and a fresh collection name for conversion.
 

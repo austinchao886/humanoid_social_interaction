@@ -115,3 +115,15 @@ approach_braking:
   min_travel_m: 0.05
   min_back_speed_m_s: 0.08
   settled_speed_m_s: 0.06
+
+forward_stall_capture:
+  min_travel_m: 0.05
+  speed_window_s: 0.32
+  moving_m_s: 0.06
+  slowing_m_s: 0.035
+  far_gap_m: 1.25
+  teacher_progress_m: 0.10
+  settled_speed_m_s: 0.06
+  replan_ticks: 20
+  direct_model_yaw: true
+  keep_cached_heading: true
