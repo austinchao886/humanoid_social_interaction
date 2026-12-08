@@ -22,6 +22,8 @@ Motion reference sources
                                                    Motion Models
 ```
 
+Every module may also import the shared helpers in [common/](common/README.md), which depends on no module.
+
 Evaluation selects the scene, checkpoint and skill schedule, coordinates the control loop and records what G1 actually did. In the current scripted loop, Evaluation passes Backend measurements to the policy in Python. The native SONIC controller receives robot state through the simulator's DDS bridge.
 
 ## Six modules and their interfaces
@@ -69,6 +71,7 @@ Evaluation's current callers are operators and its own Web console. See the [Eva
 |---|---|
 | [docker/](docker/README.md) | Shared runtime infrastructure. `config/config.yaml` describes the SONIC image, interpreter, mounts, GPU, network and display. `run_files/run_sonic.sh` opens the workspace shell using runtime management in Execution Backend. Module launchers own the actual training, control and evaluation tasks. DDS settings live in Backend; tracker settings live in Robot Control. |
 | [third_party/](third_party/README.md) | External code shared across modules. `GR00T-WholeBodyControl/` is the pinned Git submodule for SONIC, MuJoCo assets and the SDK bridge. The parent gitlink pins the revision; [dependency metadata](third_party/sonic_dependency.json) records its origin. First-party adapters belong in the owning module. Model weights, built binaries and local Docker images require separate provisioning. |
+| [common/](common/README.md) | Shared helpers without module knowledge: `WORKSPACE_ROOT`, `read_yaml_config()`, `read_json()`/`write_json()` and `use_sonic_python()`. Every module may import `common`; `common` imports no workspace module. Module-specific knowledge stays with its owner and is reached through the interfaces above. |
 | Module-local directories | `scripts/` holds implementation, `run_files/` shell entry points, `tests/` tests, and `config/` user-editable defaults. Data Collection also preserves original recipes in `configs/`. `motion_models/outputs/` holds training artifacts; `evaluation/outputs/` holds trial evidence. |
 | Local editor files | `.vscode/` and `vscode_ext.sh` are workstation preferences ignored by Git. |
 

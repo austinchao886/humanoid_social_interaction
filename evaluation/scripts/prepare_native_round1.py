@@ -6,11 +6,11 @@ from pathlib import Path
 
 import numpy as np
 import torch
-import yaml
 
 from data_collection.scripts.verify_native_round1 import publish_selection, source_recordings, verify_recording
 from evaluation.scripts.first_step import first_step
 from motion_models.scripts.native_round1_fit import approach_mask, paired_targets, write_fit_inputs
+from common.scripts.config import read_yaml_config
 
 
 def main():
@@ -22,7 +22,7 @@ def main():
                        map_location="cpu", weights_only=True)
     mask = approach_mask(state)
     encode = partial(paired_targets, state, mask)
-    settings = yaml.safe_load(Path("evaluation/config/config.yaml").read_text())
+    settings = read_yaml_config(Path("evaluation/config/config.yaml"))
     baseline, sources = source_recordings(data, parent, state["masked_policy"]["dataset_sha256"])
     records = {}
     candidates = []

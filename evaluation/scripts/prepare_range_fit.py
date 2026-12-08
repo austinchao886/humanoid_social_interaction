@@ -6,11 +6,11 @@ from pathlib import Path
 import sys
 
 import torch
-import yaml
 
 from data_collection.scripts.select_range_fit import build_selection
 from data_collection.scripts.validation.validate_dataset import sha256_file
 from motion_models.scripts.range_fit_config import new_config_path, paired_targets, write_training_config
+from common.scripts.config import read_yaml_config
 
 
 def prepare(bundle, name):
@@ -21,7 +21,7 @@ def prepare(bundle, name):
         raise ValueError("Unexpected parent checkpoint")
     state = torch.load(checkpoint, map_location="cpu", weights_only=True)
     records, report = build_selection(
-        name, yaml.safe_load((bundle / "routes.yaml").read_text()),
+        name, read_yaml_config(bundle / "routes.yaml"),
         design["test_distances_m"], state["masked_policy"]["dataset_sha256"],
         partial(paired_targets, state),
     )

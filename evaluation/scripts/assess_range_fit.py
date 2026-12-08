@@ -5,13 +5,13 @@ import hashlib
 import json
 from pathlib import Path
 import numpy as np
-import yaml
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from evaluation.scripts.assess_daily_approach import trial_for, radial_travel
 from evaluation.scripts.assess_cache_resend import audit_native
+from common.scripts.config import read_yaml_config
 
 def main(bundle):
     design = json.loads((bundle / "design.json").read_text())
@@ -22,8 +22,8 @@ def main(bundle):
         label = case["label"]
         motion = case["motion"]
         trial = trial_for(bundle, label)
-        config = yaml.safe_load((bundle / (label + ".yaml")).read_text())
-        assert yaml.safe_load((trial / "scenario.yaml").read_text()) == config
+        config = read_yaml_config(bundle / (label + ".yaml"))
+        assert read_yaml_config(trial / "scenario.yaml") == config
         assert (
             hashlib.sha256(Path(config["checkpoint"]).read_bytes()).hexdigest()
             == design["checkpoint_sha256"]

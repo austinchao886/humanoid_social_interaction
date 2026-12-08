@@ -8,6 +8,7 @@ import yaml
 from motion_models.scripts.masked_flow import (
     conditioning_at, episode_observations, pelvis_angles, schedule_for,
 )
+from common.scripts.config import read_yaml_config
 
 
 def paired_targets(state, episode, meta):
@@ -51,7 +52,7 @@ def new_config_path(name):
 
 
 def write_training_config(path, records):
-    config = yaml.safe_load(Path("motion_models/config/approach_terminal_v1.yaml").read_text())
+    config = read_yaml_config(Path("motion_models/config/approach_terminal_v1.yaml"))
     config["dataset"] = path.stem
     for record in records:
         config["training"]["label_intervals_s"][record["collection"]] = [0, record["label_end_s"] + 1e-7]

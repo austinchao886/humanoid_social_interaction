@@ -10,6 +10,7 @@ from motion_models.scripts.masked_flow import (
     conditioning_at, episode_observations, observation_masks, pelvis_angles, schedule_for,
 )
 from motion_models.scripts.train_masked_flow import read_episodes
+from common.scripts.config import read_yaml_config
 
 
 def approach_mask(state):
@@ -40,7 +41,7 @@ def paired_targets(state, mask, core, meta):
 
 
 def write_fit_inputs(state, mask, selection, rows, output):
-    config = yaml.safe_load(Path("motion_models/config/config.yaml").read_text())
+    config = read_yaml_config(Path("motion_models/config/config.yaml"))
     config.update(dataset=selection.name, skills=["approach_visitor"])
     config.pop("profiles", None)
     settings = config["training"]

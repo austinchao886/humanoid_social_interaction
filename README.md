@@ -21,4 +21,5 @@ The runner prints a trial directory under `evaluation/outputs/` containing the m
 | Train a checkpoint or run offline inference | [Motion Models](motion_models/README.md) |
 | Start MuJoCo or operate SONIC manually | [Sim Backend](execution_backend/sim/README.md) · [Robot Control](robot_control/README.md) |
 | Understand the six modules, their APIs and data flow | [Architecture](ARCHITECTURE.md) |
+| Reuse a shared helper (workspace root, YAML, JSON, SONIC interpreter) | [Common](common/README.md) |
 | Make a change and prepare it for review | [Agent workflow](AGENTS.md) |

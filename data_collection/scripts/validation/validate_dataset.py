@@ -13,6 +13,8 @@ import re
 import sys
 import zipfile
 
+from common.scripts.json_files import read_json as common_read_json
+
 VERSION = "1.0.0"
 DEFAULT_CONTRACT = (
     pathlib.Path(__file__).resolve().parents[2]
@@ -29,12 +31,9 @@ def sha256_file(file_path):
     return checksum.hexdigest()
 
 
-def reject_nonfinite_json(value):
-    raise ValueError("nonfinite JSON")
-
-
 def read_json(file_path):
-    return json.loads(file_path.read_text(), parse_constant=reject_nonfinite_json)
+    """Read contract JSON; NaN and Infinity are rejected."""
+    return common_read_json(file_path, reject_nonfinite=True)
 
 
 def json_value_type(value):

@@ -5,9 +5,8 @@ import hashlib
 import os
 from pathlib import Path
 
-import yaml
-
-WORKSPACE = Path(__file__).resolve().parents[2]
+from common.scripts.config import read_yaml_config
+from common.scripts.workspace import WORKSPACE_ROOT as WORKSPACE
 DEFAULT_CONFIG = WORKSPACE / "motion_models/config/config.yaml"
 
 
@@ -21,8 +20,8 @@ def resolve_prior(config_path=DEFAULT_CONFIG, override=None, workspace=WORKSPACE
     if override:
         candidate = Path(override)
     else:
-        config = yaml.safe_load(Path(config_path).read_text())
-        if not config or not config.get("prior"):
+        config = read_yaml_config(config_path)
+        if not config.get("prior"):
             raise ValueError(f"{config_path}: set 'prior' to the training initialization weights")
         candidate = Path(config["prior"])
         expected_sha256 = config.get("prior_sha256")
