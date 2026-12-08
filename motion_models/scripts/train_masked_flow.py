@@ -13,6 +13,8 @@ from motion_models.scripts.flow_network import whole_body_policy, IntentArm
 from motion_models.scripts.masked_flow import (
     HISTORY, KNOTS, LABELS, conditioning_at, episode_observations, observation_masks, pelvis_angles, schedule_for, wrap,
 )
+from motion_models.scripts.window_sampling import WindowSampler, sampling_stride, window_groups
+from common.scripts.json_files import read_json, write_json
 from common.scripts.config import read_yaml_config
 from common.scripts.workspace import WORKSPACE_ROOT as ROOT
 
@@ -24,7 +26,7 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def read_episodes(state, settings, masks, manifest):
+def read_episodes(state, settings, masks, manifest, train_groups=None):
     pools = {"train": [], "val": []}
     origins = []
     groups = {}
@@ -36,7 +38,7 @@ def read_episodes(state, settings, masks, manifest):
         if split not in pools:
             continue
         meta_path = DATA / row["metadata_path"]
-        meta = json.loads(meta_path.read_text())
+        meta = read_json(meta_path)
         if meta["provenance"]["parameters"].get("source_metadata", {}).get("recovery") is not None:
             continue
         if groups.setdefault(row["group_id"], split) != split:
@@ -72,7 +74,9 @@ def read_episodes(state, settings, masks, manifest):
                 core["measured_joint_pos_rad"], core["measured_joint_vel_rad_s"], root, velocity,
                 core["visitor_position_xy_m"][:, 0], t, condition, mean, masks)
             yaw = pelvis_angles(root[:, 3:7])[:, 2]
-        frames = np.arange(0, len(t) - KNOTS[-1], settings['sample_stride'])
+        collection = row["collection_id"]
+        stride = sampling_stride(settings, collection, split)
+        frames = np.arange(0, len(t) - KNOTS[-1], stride)
         take = np.ones(len(frames), dtype=bool)
         biased = np.zeros(len(frames), dtype=bool)
         for change in schedule[1:]:
@@ -110,6 +114,9 @@ def read_episodes(state, settings, masks, manifest):
             if row["skill_ids"] != ["approach_visitor"] or "takeover" in params.get("scenario", {}):
                 raise ValueError("Slow-start augmentation requires a native approach demonstration")
             batch = slow_start_windows(*batch, t[samples], features[0], augmentation)
+        if train_groups is not None and split == "train":
+            train_groups.append(window_groups(batch[2], t[samples], collection,
+                                              settings.get("takeover_groups", {}), augmentation))
         pools[split].append(batch)
         origin = {**row, "split": split}
         if "annotations" in meta:
@@ -137,7 +144,9 @@ def main(args):
     torch.manual_seed(seed)
     torch.set_num_threads(3)
     warm = torch.load(args.prior, map_location="cpu", weights_only=True)
-    pools, origins = read_episodes(warm, settings, masks, manifest)
+    slots = settings.get("batch_slots")
+    groups = [] if slots is not None else None
+    pools, origins = read_episodes(warm, settings, masks, manifest, groups)
     print("Paired normal episodes", dict(Counter(r["split"] for r in origins)), flush=True)
     device = torch.device(args.device)
     flow = whole_body_policy(warm).to(device).train()
@@ -158,10 +167,21 @@ def main(args):
     val_ids = vc[:, 0, 0].long()
     if balanced and any(not (val_ids == list(LABELS).index(skill)).any() for skill in masks):
         raise ValueError("Balanced checkpoint selection needs each skill in validation")
+    sampler = None
+    sampling = {}
+    if slots is not None:
+        labels = np.concatenate(groups)
+        if len(labels) != len(x):
+            raise ValueError("Expected a sampling group for each training window")
+        sampler = WindowSampler(labels, slots, settings["batch_size"], device)
+        sampling = {"pool_sizes": {k: len(v) for k, v in sampler.pools.items()}, "batch_slots": slots}
+        print("Window sampling", sampling, flush=True)
     logs = []
     best = float("inf")
     for step in range(1, steps + 1):
-        if balanced:
+        if sampler is not None:
+            pick = sampler.draw()
+        elif balanced:
             block = settings["batch_size"] // len(skill_pools)
             picks = []
             for index, pool in enumerate(skill_pools):
@@ -216,9 +236,9 @@ def main(args):
                     selected["masked_policy"]["selection"] = "fixed_training_horizon"
                     torch.save(selected, output / "final.partial")
                     (output / "final.partial").replace(output / "final.pt")
-    (output / "training.json").write_text(json.dumps({"validation": logs, "episodes": origins,
+    write_json(output / "training.json", {"validation": logs, "episodes": origins, **sampling,
         "steps": steps, "seed": seed, "mask": masks, "target": "sonic_reference",
-        "dataset_sha256": digest(manifest), "pretrained_sha256": digest(args.prior)}, indent=2))
+        "dataset_sha256": digest(manifest), "pretrained_sha256": digest(args.prior)}, indent=2)
 
 
 if __name__ == "__main__":

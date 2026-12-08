@@ -22,6 +22,11 @@ training: &base_training
 runtime:
   heading_rate_deg_s: 32.0
 
+experiment_priors:
+  mixed_startup_v1:
+    prior: motion_models/outputs/mixed_warm_v1/checkpoint.pt
+    prior_sha256: 464603a08d577192abad5eb07c6d57a527b2641e0dd263b42a79496d83f2ff6a
+
 profiles:
   approach_pilot:
     balance_skill_samples: true
