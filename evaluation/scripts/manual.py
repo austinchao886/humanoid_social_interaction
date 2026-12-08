@@ -4,12 +4,7 @@ import math
 from pathlib import Path
 import time
 
-
-def write_json(path, value):
-    # Each mailbox has one writer. Readers see one complete revision.
-    temporary = path.with_suffix(".tmp")
-    temporary.write_text(json.dumps(value, allow_nan=False), encoding="utf-8")
-    temporary.replace(path)
+from common.scripts.json_files import write_json
 
 
 class StartupCancelled(Exception):
@@ -65,4 +60,4 @@ class ManualControls:
                      visitor=[actor.x_m, actor.y_m, math.degrees(actor.yaw_rad)],
                      robot=[*measured.root_pose[:2], math.degrees(measured.torso_yaw)],
                      qpos=measured.qpos.tolist(), last_wrist_m=measured.wrists["right"].tolist())
-        write_json(self.folder / "live.json", state)
+        write_json(self.folder / "live.json", state, atomic=True)

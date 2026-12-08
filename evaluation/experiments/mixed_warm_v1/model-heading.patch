@@ -1,0 +1,26 @@
+diff --git a/evaluation/scripts/run_trial.py b/evaluation/scripts/run_trial.py
+index 285a150..72a6886 100644
+--- a/evaluation/scripts/run_trial.py
++++ b/evaluation/scripts/run_trial.py
+@@ -172,0 +173,3 @@ def run(out, settings_path):
++        policy.model_heading_skills = frozenset(settings.get("model_heading_skills", ()))
++        if not policy.model_heading_skills.issubset(policy.masks):
++            raise ValueError("Model heading requires skills supported by the checkpoint")
+diff --git a/motion_models/scripts/masked_inference.py b/motion_models/scripts/masked_inference.py
+index 6127b80..97d6d3e 100644
+--- a/motion_models/scripts/masked_inference.py
++++ b/motion_models/scripts/masked_inference.py
+@@ -61,0 +62 @@ class MaskedReferencePolicy:
++        self.model_heading_skills = frozenset()
+@@ -141,5 +142,6 @@ class MaskedReferencePolicy:
+-        offset = visitor_xy - root[:2]
+-        bearing = np.arctan2(offset[1], offset[0])
+-        goal_yaw = pelvis_angles(root[3:7])[2] + wrap(bearing - torso_yaw)
+-        reach = samples * self.heading_step
+-        plan[:, 31] = heading_anchor + np.clip(wrap(goal_yaw - heading_anchor), -reach, reach)
++        if self.active_skill not in self.model_heading_skills:
++            offset = visitor_xy - root[:2]
++            bearing = np.arctan2(offset[1], offset[0])
++            goal_yaw = pelvis_angles(root[3:7])[2] + wrap(bearing - torso_yaw)
++            reach = samples * self.heading_step
++            plan[:, 31] = heading_anchor + np.clip(wrap(goal_yaw - heading_anchor), -reach, reach)

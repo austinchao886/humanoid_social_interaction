@@ -1,0 +1,1033 @@
+[
+  {
+    "variant": "teacher",
+    "trial": "run-exByB5YB",
+    "switch_s": 3.290000000001683,
+    "final_m": 0.8603616658686243,
+    "final_drift_m": 0.01732333443956692,
+    "final_speed_p95_m_s": 0.014920419492553471,
+    "settled": true,
+    "longest_alternating_steps": 2,
+    "forward_touchdowns": 7,
+    "events": [
+      {
+        "time_s": 2.1550000000011025,
+        "side": "right",
+        "forward_m": 0.31408365072195943,
+        "airborne_s": 0.25500000000013046,
+        "streak": 1
+      },
+      {
+        "time_s": 3.0500000000015604,
+        "side": "left",
+        "forward_m": 0.2999303478968246,
+        "airborne_s": 0.2850000000001458,
+        "streak": 2
+      },
+      {
+        "time_s": 3.8150000000019517,
+        "side": "left",
+        "forward_m": 0.20952861688463015,
+        "airborne_s": 0.23500000000012022,
+        "streak": 1
+      },
+      {
+        "time_s": 4.005000000002049,
+        "side": "right",
+        "forward_m": 0.008492114549796037,
+        "airborne_s": 0.040000000000020464,
+        "streak": 0
+      },
+      {
+        "time_s": 4.570000000002338,
+        "side": "right",
+        "forward_m": 0.048519316747242025,
+        "airborne_s": 0.05000000000002558,
+        "streak": 1
+      },
+      {
+        "time_s": 4.885000000002499,
+        "side": "right",
+        "forward_m": 0.5505602686837564,
+        "airborne_s": 0.3100000000001586,
+        "streak": 1
+      },
+      {
+        "time_s": 5.540000000002834,
+        "side": "left",
+        "forward_m": 0.27436212961866513,
+        "airborne_s": 0.32500000000016627,
+        "streak": 2
+      },
+      {
+        "time_s": 6.890000000003525,
+        "side": "left",
+        "forward_m": 0.2622339476405957,
+        "airborne_s": 0.3200000000001637,
+        "streak": 1
+      }
+    ]
+  },
+  {
+    "variant": "teacher",
+    "trial": "run-YE7mMO3s",
+    "switch_s": 3.1250000000015987,
+    "final_m": 0.8750286366290473,
+    "final_drift_m": 0.012299468938845568,
+    "final_speed_p95_m_s": 0.03020547175473515,
+    "settled": true,
+    "longest_alternating_steps": 3,
+    "forward_touchdowns": 8,
+    "events": [
+      {
+        "time_s": 1.8300000000009362,
+        "side": "right",
+        "forward_m": 0.08059845156944392,
+        "airborne_s": 0.10000000000005116,
+        "streak": 1
+      },
+      {
+        "time_s": 2.1350000000010922,
+        "side": "right",
+        "forward_m": 0.26971636655934617,
+        "airborne_s": 0.20500000000010488,
+        "streak": 1
+      },
+      {
+        "time_s": 2.930000000001499,
+        "side": "left",
+        "forward_m": 0.3525593711633437,
+        "airborne_s": 0.32500000000016627,
+        "streak": 2
+      },
+      {
+        "time_s": 3.6700000000018775,
+        "side": "left",
+        "forward_m": 0.20167631851702944,
+        "airborne_s": 0.1550000000000793,
+        "streak": 1
+      },
+      {
+        "time_s": 4.615000000002361,
+        "side": "right",
+        "forward_m": 0.5388751139212268,
+        "airborne_s": 0.3600000000001842,
+        "streak": 2
+      },
+      {
+        "time_s": 4.930000000002522,
+        "side": "left",
+        "forward_m": 0.1024430082852057,
+        "airborne_s": 0.0950000000000486,
+        "streak": 3
+      },
+      {
+        "time_s": 5.105000000002612,
+        "side": "left",
+        "forward_m": 0.12267459339782039,
+        "airborne_s": 0.12500000000006395,
+        "streak": 1
+      },
+      {
+        "time_s": 6.205000000003174,
+        "side": "left",
+        "forward_m": 0.27371495979384186,
+        "airborne_s": 0.3350000000001714,
+        "streak": 1
+      }
+    ]
+  },
+  {
+    "variant": "teacher",
+    "trial": "run-JSDrUWOW",
+    "switch_s": 3.9550000000020233,
+    "final_m": 0.8337828488438294,
+    "final_drift_m": 0.004046895520067495,
+    "final_speed_p95_m_s": 0.008338245520916259,
+    "settled": true,
+    "longest_alternating_steps": 4,
+    "forward_touchdowns": 8,
+    "events": [
+      {
+        "time_s": 1.810000000000926,
+        "side": "right",
+        "forward_m": 0.13981549671848645,
+        "airborne_s": 0.13500000000006906,
+        "streak": 1
+      },
+      {
+        "time_s": 2.975000000001522,
+        "side": "left",
+        "forward_m": 0.26791735206399414,
+        "airborne_s": 0.31500000000016115,
+        "streak": 2
+      },
+      {
+        "time_s": 4.75000000000243,
+        "side": "right",
+        "forward_m": 0.14274159143829568,
+        "airborne_s": 0.0950000000000486,
+        "streak": 3
+      },
+      {
+        "time_s": 4.940000000002527,
+        "side": "left",
+        "forward_m": -0.18958390253105742,
+        "airborne_s": 0.20500000000010488,
+        "streak": 0
+      },
+      {
+        "time_s": 5.240000000002681,
+        "side": "right",
+        "forward_m": 0.12618754610961253,
+        "airborne_s": 0.1900000000000972,
+        "streak": 1
+      },
+      {
+        "time_s": 5.855000000002995,
+        "side": "left",
+        "forward_m": 0.6547189126981225,
+        "airborne_s": 0.5250000000002686,
+        "streak": 2
+      },
+      {
+        "time_s": 7.0750000000036195,
+        "side": "right",
+        "forward_m": 0.516689065760372,
+        "airborne_s": 0.43000000000022,
+        "streak": 3
+      },
+      {
+        "time_s": 7.475000000003824,
+        "side": "left",
+        "forward_m": 0.12188746917528426,
+        "airborne_s": 0.1300000000000665,
+        "streak": 4
+      },
+      {
+        "time_s": 8.595000000004397,
+        "side": "left",
+        "forward_m": 0.2824901098151774,
+        "airborne_s": 0.3300000000001688,
+        "streak": 1
+      }
+    ]
+  },
+  {
+    "variant": "teacher",
+    "trial": "run-1dBbo9SG",
+    "switch_s": 2.940000000001504,
+    "final_m": 0.8967411207438875,
+    "final_drift_m": 0.006383866224135855,
+    "final_speed_p95_m_s": 0.010512299655538468,
+    "settled": true,
+    "longest_alternating_steps": 3,
+    "forward_touchdowns": 7,
+    "events": [
+      {
+        "time_s": 1.8300000000009362,
+        "side": "right",
+        "forward_m": 0.314804129322932,
+        "airborne_s": 0.29000000000014836,
+        "streak": 1
+      },
+      {
+        "time_s": 2.6200000000013404,
+        "side": "left",
+        "forward_m": 0.17576951657938583,
+        "airborne_s": 0.22000000000011255,
+        "streak": 2
+      },
+      {
+        "time_s": 2.930000000001499,
+        "side": "left",
+        "forward_m": 0.13034139596577388,
+        "airborne_s": 0.11500000000005883,
+        "streak": 1
+      },
+      {
+        "time_s": 3.5550000000018187,
+        "side": "left",
+        "forward_m": 0.2688616367616515,
+        "airborne_s": 0.2500000000001279,
+        "streak": 1
+      },
+      {
+        "time_s": 4.4400000000022715,
+        "side": "right",
+        "forward_m": 0.6196778081154866,
+        "airborne_s": 0.40000000000020464,
+        "streak": 2
+      },
+      {
+        "time_s": 4.855000000002484,
+        "side": "left",
+        "forward_m": 0.12203842525173425,
+        "airborne_s": 0.11500000000005883,
+        "streak": 3
+      },
+      {
+        "time_s": 6.3850000000032665,
+        "side": "left",
+        "forward_m": 0.17534501347975073,
+        "airborne_s": 0.2750000000001407,
+        "streak": 1
+      }
+    ]
+  },
+  {
+    "variant": "parent",
+    "repeat": 1,
+    "trial": "scripted_20261207T154309921708Z",
+    "checkpoint": "motion_models/outputs/approach_forward_takeover_v1/checkpoint.pt",
+    "sha256": "4bff99919847e41854f49dc46eec4b6de5f8f7d2f2feb12a9cb838eba04b2fac",
+    "final_m": 1.987346065130247,
+    "minimum_m": 1.9801225430360931,
+    "first_in_band_s": null,
+    "in_band_pct": 0.0,
+    "facing_p95_deg": 7.500493825519025,
+    "contact_samples": 0,
+    "checks": {
+      "start": true,
+      "turned": true,
+      "facing": true,
+      "final": false,
+      "comfortable": true,
+      "tracking": false,
+      "response": true,
+      "no_contact": true
+    },
+    "passed": false,
+    "cached_kept": 40,
+    "heading_resets": 0,
+    "final_drift_m": 0.0014730227512463141,
+    "final_speed_p95_m_s": 0.0036235106201508165,
+    "settled": false,
+    "longest_alternating_steps": 0,
+    "forward_touchdowns": 0,
+    "events": [],
+    "goal_passed": false,
+    "first_below_handoff_range_s": null
+  },
+  {
+    "variant": "parent",
+    "repeat": 2,
+    "trial": "scripted_20261207T154309921805Z",
+    "checkpoint": "motion_models/outputs/approach_forward_takeover_v1/checkpoint.pt",
+    "sha256": "4bff99919847e41854f49dc46eec4b6de5f8f7d2f2feb12a9cb838eba04b2fac",
+    "final_m": 1.474491918479965,
+    "minimum_m": 1.4207485041566879,
+    "first_in_band_s": null,
+    "in_band_pct": 0.0,
+    "facing_p95_deg": 14.518981552984117,
+    "contact_samples": 0,
+    "checks": {
+      "start": true,
+      "turned": true,
+      "facing": true,
+      "final": false,
+      "comfortable": true,
+      "tracking": false,
+      "response": true,
+      "no_contact": true
+    },
+    "passed": false,
+    "cached_kept": 40,
+    "heading_resets": 0,
+    "final_drift_m": 0.004894492344893479,
+    "final_speed_p95_m_s": 0.0037584133622312996,
+    "settled": false,
+    "longest_alternating_steps": 3,
+    "forward_touchdowns": 3,
+    "events": [
+      {
+        "time_s": 1.900000000000972,
+        "side": "right",
+        "forward_m": 0.24571603675094966,
+        "airborne_s": 0.2250000000001151,
+        "streak": 1
+      },
+      {
+        "time_s": 2.9250000000014964,
+        "side": "left",
+        "forward_m": 0.3972881804244905,
+        "airborne_s": 0.4550000000002328,
+        "streak": 2
+      },
+      {
+        "time_s": 4.430000000002266,
+        "side": "right",
+        "forward_m": 0.324051640323598,
+        "airborne_s": 0.28000000000014325,
+        "streak": 3
+      }
+    ],
+    "goal_passed": false,
+    "first_below_handoff_range_s": null
+  },
+  {
+    "variant": "parent",
+    "repeat": 3,
+    "trial": "scripted_20261207T154503067332Z",
+    "checkpoint": "motion_models/outputs/approach_forward_takeover_v1/checkpoint.pt",
+    "sha256": "4bff99919847e41854f49dc46eec4b6de5f8f7d2f2feb12a9cb838eba04b2fac",
+    "final_m": 1.4513488310155944,
+    "minimum_m": 1.372109281911289,
+    "first_in_band_s": null,
+    "in_band_pct": 0.0,
+    "facing_p95_deg": 12.3657647759896,
+    "contact_samples": 0,
+    "checks": {
+      "start": true,
+      "turned": true,
+      "facing": true,
+      "final": false,
+      "comfortable": true,
+      "tracking": false,
+      "response": true,
+      "no_contact": true
+    },
+    "passed": false,
+    "cached_kept": 40,
+    "heading_resets": 0,
+    "final_drift_m": 0.0023356628459774956,
+    "final_speed_p95_m_s": 0.003297496746899625,
+    "settled": false,
+    "longest_alternating_steps": 3,
+    "forward_touchdowns": 4,
+    "events": [
+      {
+        "time_s": 1.820000000000931,
+        "side": "right",
+        "forward_m": 0.1181978758572355,
+        "airborne_s": 0.12500000000006395,
+        "streak": 1
+      },
+      {
+        "time_s": 2.0850000000010667,
+        "side": "right",
+        "forward_m": 0.24744180476569255,
+        "airborne_s": 0.1800000000000921,
+        "streak": 1
+      },
+      {
+        "time_s": 2.9600000000015143,
+        "side": "left",
+        "forward_m": 0.3508361267249265,
+        "airborne_s": 0.31500000000016115,
+        "streak": 2
+      },
+      {
+        "time_s": 4.600000000002353,
+        "side": "right",
+        "forward_m": 0.21781282813696756,
+        "airborne_s": 0.24000000000012278,
+        "streak": 3
+      }
+    ],
+    "goal_passed": false,
+    "first_below_handoff_range_s": 4.975000000002545
+  },
+  {
+    "variant": "parent",
+    "repeat": 4,
+    "trial": "scripted_20261207T154503060945Z",
+    "checkpoint": "motion_models/outputs/approach_forward_takeover_v1/checkpoint.pt",
+    "sha256": "4bff99919847e41854f49dc46eec4b6de5f8f7d2f2feb12a9cb838eba04b2fac",
+    "final_m": 1.790463912576362,
+    "minimum_m": 1.7835725015345394,
+    "first_in_band_s": null,
+    "in_band_pct": 0.0,
+    "facing_p95_deg": 19.66395832943477,
+    "contact_samples": 0,
+    "checks": {
+      "start": true,
+      "turned": true,
+      "facing": false,
+      "final": false,
+      "comfortable": true,
+      "tracking": false,
+      "response": true,
+      "no_contact": true
+    },
+    "passed": false,
+    "cached_kept": 40,
+    "heading_resets": 0,
+    "final_drift_m": 0.0037514508642883995,
+    "final_speed_p95_m_s": 0.009899530070737421,
+    "settled": false,
+    "longest_alternating_steps": 1,
+    "forward_touchdowns": 2,
+    "events": [
+      {
+        "time_s": 0.600000000000307,
+        "side": "right",
+        "forward_m": 0.12372618858864787,
+        "airborne_s": 0.11000000000005627,
+        "streak": 1
+      },
+      {
+        "time_s": 2.8800000000014734,
+        "side": "left",
+        "forward_m": 0.2343459227691955,
+        "airborne_s": 0.3600000000001842,
+        "streak": 1
+      }
+    ],
+    "goal_passed": false,
+    "first_below_handoff_range_s": null
+  },
+  {
+    "variant": "selected",
+    "repeat": 1,
+    "trial": "scripted_20261207T160143329741Z",
+    "checkpoint": "motion_models/outputs/approach_midrange_v1/checkpoint.pt",
+    "sha256": "a06cf73857b5c76b90db8ffa4c2ad65362f0a7f7508f15fc3686e1268afbd3c7",
+    "final_m": 1.9571122661645448,
+    "minimum_m": 1.948419180049266,
+    "first_in_band_s": null,
+    "in_band_pct": 0.0,
+    "facing_p95_deg": 9.809712449229647,
+    "contact_samples": 0,
+    "checks": {
+      "start": true,
+      "turned": true,
+      "facing": true,
+      "final": false,
+      "comfortable": true,
+      "tracking": false,
+      "response": true,
+      "no_contact": true
+    },
+    "passed": false,
+    "cached_kept": 40,
+    "heading_resets": 0,
+    "final_drift_m": 0.006957736534011562,
+    "final_speed_p95_m_s": 0.0057594066872009835,
+    "settled": false,
+    "longest_alternating_steps": 1,
+    "forward_touchdowns": 2,
+    "events": [
+      {
+        "time_s": 2.0650000000010564,
+        "side": "left",
+        "forward_m": 0.0327839828036679,
+        "airborne_s": 0.06500000000003325,
+        "streak": 1
+      },
+      {
+        "time_s": 2.535000000001297,
+        "side": "left",
+        "forward_m": 0.200521155671128,
+        "airborne_s": 0.27000000000013813,
+        "streak": 1
+      }
+    ],
+    "goal_passed": false,
+    "first_below_handoff_range_s": null
+  },
+  {
+    "variant": "selected",
+    "repeat": 2,
+    "trial": "scripted_20261207T160143329864Z",
+    "checkpoint": "motion_models/outputs/approach_midrange_v1/checkpoint.pt",
+    "sha256": "a06cf73857b5c76b90db8ffa4c2ad65362f0a7f7508f15fc3686e1268afbd3c7",
+    "final_m": 1.7933778600610508,
+    "minimum_m": 1.6990598421659528,
+    "first_in_band_s": null,
+    "in_band_pct": 0.0,
+    "facing_p95_deg": 21.16700212022066,
+    "contact_samples": 0,
+    "checks": {
+      "start": true,
+      "turned": true,
+      "facing": false,
+      "final": false,
+      "comfortable": true,
+      "tracking": false,
+      "response": false,
+      "no_contact": true
+    },
+    "passed": false,
+    "cached_kept": 40,
+    "heading_resets": 0,
+    "final_drift_m": 0.09253585462758304,
+    "final_speed_p95_m_s": 0.08320354819503553,
+    "settled": false,
+    "longest_alternating_steps": 2,
+    "forward_touchdowns": 4,
+    "events": [
+      {
+        "time_s": 0.86000000000044,
+        "side": "right",
+        "forward_m": 0.19494202700988192,
+        "airborne_s": 0.1900000000000972,
+        "streak": 1
+      },
+      {
+        "time_s": 2.1350000000010922,
+        "side": "left",
+        "forward_m": 0.2660937102210465,
+        "airborne_s": 0.30500000000015604,
+        "streak": 2
+      },
+      {
+        "time_s": 10.410000000005326,
+        "side": "left",
+        "forward_m": -0.07058928831209843,
+        "airborne_s": 0.040000000000020464,
+        "streak": 0
+      },
+      {
+        "time_s": 11.18000000000572,
+        "side": "left",
+        "forward_m": -0.08870847851788322,
+        "airborne_s": 0.07000000000003581,
+        "streak": 0
+      },
+      {
+        "time_s": 12.625000000006459,
+        "side": "left",
+        "forward_m": 0.22182518630828482,
+        "airborne_s": 0.29000000000014836,
+        "streak": 1
+      },
+      {
+        "time_s": 12.955000000006628,
+        "side": "left",
+        "forward_m": 0.1531585803493059,
+        "airborne_s": 0.17000000000008697,
+        "streak": 1
+      }
+    ],
+    "goal_passed": false,
+    "first_below_handoff_range_s": null
+  },
+  {
+    "variant": "selected",
+    "repeat": 3,
+    "trial": "scripted_20261207T160254283595Z",
+    "checkpoint": "motion_models/outputs/approach_midrange_v1/checkpoint.pt",
+    "sha256": "a06cf73857b5c76b90db8ffa4c2ad65362f0a7f7508f15fc3686e1268afbd3c7",
+    "final_m": 2.018887384470685,
+    "minimum_m": 1.9873779693665445,
+    "first_in_band_s": null,
+    "in_band_pct": 0.0,
+    "facing_p95_deg": 6.577761338240087,
+    "contact_samples": 0,
+    "checks": {
+      "start": true,
+      "turned": true,
+      "facing": true,
+      "final": false,
+      "comfortable": true,
+      "tracking": false,
+      "response": true,
+      "no_contact": true
+    },
+    "passed": false,
+    "cached_kept": 40,
+    "heading_resets": 0,
+    "final_drift_m": 0.007789743840903968,
+    "final_speed_p95_m_s": 0.007536576564204656,
+    "settled": false,
+    "longest_alternating_steps": 1,
+    "forward_touchdowns": 1,
+    "events": [
+      {
+        "time_s": 3.720000000001903,
+        "side": "left",
+        "forward_m": 0.03085432090669281,
+        "airborne_s": 0.060000000000030695,
+        "streak": 1
+      }
+    ],
+    "goal_passed": false,
+    "first_below_handoff_range_s": null
+  },
+  {
+    "variant": "selected",
+    "repeat": 4,
+    "trial": "scripted_20261207T160254282163Z",
+    "checkpoint": "motion_models/outputs/approach_midrange_v1/checkpoint.pt",
+    "sha256": "a06cf73857b5c76b90db8ffa4c2ad65362f0a7f7508f15fc3686e1268afbd3c7",
+    "final_m": 1.4883147414293676,
+    "minimum_m": 1.4861294957496378,
+    "first_in_band_s": null,
+    "in_band_pct": 0.0,
+    "facing_p95_deg": 30.552028706135253,
+    "contact_samples": 0,
+    "checks": {
+      "start": true,
+      "turned": true,
+      "facing": false,
+      "final": false,
+      "comfortable": true,
+      "tracking": false,
+      "response": true,
+      "no_contact": true
+    },
+    "passed": false,
+    "cached_kept": 40,
+    "heading_resets": 0,
+    "final_drift_m": 0.003963220404802115,
+    "final_speed_p95_m_s": 0.004191938376678284,
+    "settled": false,
+    "longest_alternating_steps": 3,
+    "forward_touchdowns": 7,
+    "events": [
+      {
+        "time_s": 1.7100000000008748,
+        "side": "right",
+        "forward_m": 0.05403981845207086,
+        "airborne_s": 0.09000000000004604,
+        "streak": 1
+      },
+      {
+        "time_s": 2.590000000001325,
+        "side": "left",
+        "forward_m": 0.19955829961517607,
+        "airborne_s": 0.2950000000001509,
+        "streak": 2
+      },
+      {
+        "time_s": 2.965000000001517,
+        "side": "left",
+        "forward_m": 0.16150670980064574,
+        "airborne_s": 0.17000000000008697,
+        "streak": 1
+      },
+      {
+        "time_s": 4.51500000000231,
+        "side": "right",
+        "forward_m": 0.46808807279011105,
+        "airborne_s": 0.47000000000024045,
+        "streak": 2
+      },
+      {
+        "time_s": 4.880000000002497,
+        "side": "left",
+        "forward_m": 0.06335648016442008,
+        "airborne_s": 0.08000000000004093,
+        "streak": 3
+      },
+      {
+        "time_s": 5.14000000000263,
+        "side": "left",
+        "forward_m": 0.06863692595485205,
+        "airborne_s": 0.1300000000000665,
+        "streak": 1
+      },
+      {
+        "time_s": 5.980000000003059,
+        "side": "left",
+        "forward_m": 0.2225765297568526,
+        "airborne_s": 0.3300000000001688,
+        "streak": 1
+      }
+    ],
+    "goal_passed": false,
+    "first_below_handoff_range_s": null
+  },
+  {
+    "variant": "final",
+    "repeat": 1,
+    "trial": "scripted_20261207T160143330345Z",
+    "checkpoint": "motion_models/outputs/approach_midrange_v1/final.pt",
+    "sha256": "52ce212ac5583ca018b55af9b31af8a69c7b24d26d9a123b907a52cf59e70784",
+    "final_m": 1.0824545874765248,
+    "minimum_m": 1.0671561295125573,
+    "first_in_band_s": null,
+    "in_band_pct": 0.0,
+    "facing_p95_deg": 12.667597233778475,
+    "contact_samples": 0,
+    "checks": {
+      "start": true,
+      "turned": true,
+      "facing": true,
+      "final": false,
+      "comfortable": true,
+      "tracking": false,
+      "response": true,
+      "no_contact": true
+    },
+    "passed": false,
+    "cached_kept": 40,
+    "heading_resets": 0,
+    "final_drift_m": 0.0019090190450697926,
+    "final_speed_p95_m_s": 0.0027597522315393475,
+    "settled": false,
+    "longest_alternating_steps": 3,
+    "forward_touchdowns": 5,
+    "events": [
+      {
+        "time_s": 2.0050000000010257,
+        "side": "right",
+        "forward_m": 0.5084903854553653,
+        "airborne_s": 0.4250000000002174,
+        "streak": 1
+      },
+      {
+        "time_s": 2.250000000001151,
+        "side": "left",
+        "forward_m": 0.09132827146034835,
+        "airborne_s": 0.10500000000005372,
+        "streak": 2
+      },
+      {
+        "time_s": 2.885000000001476,
+        "side": "left",
+        "forward_m": 0.5109602858862773,
+        "airborne_s": 0.47000000000024045,
+        "streak": 1
+      },
+      {
+        "time_s": 4.585000000002346,
+        "side": "right",
+        "forward_m": 0.4120549708520005,
+        "airborne_s": 0.38500000000019696,
+        "streak": 2
+      },
+      {
+        "time_s": 5.155000000002637,
+        "side": "left",
+        "forward_m": 0.12870605621850884,
+        "airborne_s": 0.1300000000000665,
+        "streak": 3
+      }
+    ],
+    "goal_passed": false,
+    "first_below_handoff_range_s": 3.1750000000016243
+  },
+  {
+    "variant": "final",
+    "repeat": 2,
+    "trial": "scripted_20261207T160143329537Z",
+    "checkpoint": "motion_models/outputs/approach_midrange_v1/final.pt",
+    "sha256": "52ce212ac5583ca018b55af9b31af8a69c7b24d26d9a123b907a52cf59e70784",
+    "final_m": 1.0818148006612371,
+    "minimum_m": 1.0627743701377002,
+    "first_in_band_s": null,
+    "in_band_pct": 0.0,
+    "facing_p95_deg": 4.123369369644452,
+    "contact_samples": 0,
+    "checks": {
+      "start": true,
+      "turned": true,
+      "facing": true,
+      "final": false,
+      "comfortable": true,
+      "tracking": false,
+      "response": true,
+      "no_contact": true
+    },
+    "passed": false,
+    "cached_kept": 40,
+    "heading_resets": 0,
+    "final_drift_m": 0.004452316302322971,
+    "final_speed_p95_m_s": 0.006011036774611414,
+    "settled": false,
+    "longest_alternating_steps": 6,
+    "forward_touchdowns": 6,
+    "events": [
+      {
+        "time_s": 1.8450000000009439,
+        "side": "right",
+        "forward_m": 0.4278303430132952,
+        "airborne_s": 0.3600000000001842,
+        "streak": 1
+      },
+      {
+        "time_s": 2.1000000000010743,
+        "side": "left",
+        "forward_m": 0.0781599631555542,
+        "airborne_s": 0.07500000000003837,
+        "streak": 2
+      },
+      {
+        "time_s": 2.305000000001179,
+        "side": "right",
+        "forward_m": 0.05308180197127238,
+        "airborne_s": 0.05000000000002558,
+        "streak": 3
+      },
+      {
+        "time_s": 2.9100000000014887,
+        "side": "left",
+        "forward_m": 0.4827469910655254,
+        "airborne_s": 0.5300000000002711,
+        "streak": 4
+      },
+      {
+        "time_s": 4.785000000002448,
+        "side": "right",
+        "forward_m": 0.4327339991733412,
+        "airborne_s": 0.4150000000002123,
+        "streak": 5
+      },
+      {
+        "time_s": 5.500000000002814,
+        "side": "left",
+        "forward_m": 0.1283218927932085,
+        "airborne_s": 0.12000000000006139,
+        "streak": 6
+      }
+    ],
+    "goal_passed": false,
+    "first_below_handoff_range_s": 3.87000000000198
+  },
+  {
+    "variant": "final",
+    "repeat": 3,
+    "trial": "scripted_20261207T160254283411Z",
+    "checkpoint": "motion_models/outputs/approach_midrange_v1/final.pt",
+    "sha256": "52ce212ac5583ca018b55af9b31af8a69c7b24d26d9a123b907a52cf59e70784",
+    "final_m": 1.0670074263428682,
+    "minimum_m": 1.051496772479047,
+    "first_in_band_s": null,
+    "in_band_pct": 0.0,
+    "facing_p95_deg": 17.0667585228737,
+    "contact_samples": 0,
+    "checks": {
+      "start": true,
+      "turned": true,
+      "facing": false,
+      "final": false,
+      "comfortable": true,
+      "tracking": false,
+      "response": true,
+      "no_contact": true
+    },
+    "passed": false,
+    "cached_kept": 40,
+    "heading_resets": 0,
+    "final_drift_m": 0.002694423445686781,
+    "final_speed_p95_m_s": 0.005644862496483847,
+    "settled": false,
+    "longest_alternating_steps": 2,
+    "forward_touchdowns": 4,
+    "events": [
+      {
+        "time_s": 1.8850000000009643,
+        "side": "right",
+        "forward_m": 0.4958625766963986,
+        "airborne_s": 0.4050000000002072,
+        "streak": 1
+      },
+      {
+        "time_s": 2.840000000001453,
+        "side": "left",
+        "forward_m": 0.5434995440586525,
+        "airborne_s": 0.5150000000002635,
+        "streak": 2
+      },
+      {
+        "time_s": 2.965000000001517,
+        "side": "right",
+        "forward_m": 0.010518092006228108,
+        "airborne_s": 0.040000000000020464,
+        "streak": 0
+      },
+      {
+        "time_s": 4.55500000000233,
+        "side": "right",
+        "forward_m": 0.4303853488530912,
+        "airborne_s": 0.4400000000002251,
+        "streak": 1
+      },
+      {
+        "time_s": 5.2200000000026705,
+        "side": "left",
+        "forward_m": 0.12012348357216529,
+        "airborne_s": 0.12500000000006395,
+        "streak": 2
+      }
+    ],
+    "goal_passed": false,
+    "first_below_handoff_range_s": 3.405000000001742
+  },
+  {
+    "variant": "final",
+    "repeat": 4,
+    "trial": "scripted_20261207T160254284916Z",
+    "checkpoint": "motion_models/outputs/approach_midrange_v1/final.pt",
+    "sha256": "52ce212ac5583ca018b55af9b31af8a69c7b24d26d9a123b907a52cf59e70784",
+    "final_m": 1.3184508123741274,
+    "minimum_m": 1.2894974297187098,
+    "first_in_band_s": null,
+    "in_band_pct": 0.0,
+    "facing_p95_deg": 14.420314175387054,
+    "contact_samples": 0,
+    "checks": {
+      "start": true,
+      "turned": true,
+      "facing": true,
+      "final": false,
+      "comfortable": true,
+      "tracking": false,
+      "response": true,
+      "no_contact": true
+    },
+    "passed": false,
+    "cached_kept": 40,
+    "heading_resets": 0,
+    "final_drift_m": 0.009018689149849397,
+    "final_speed_p95_m_s": 0.019374157644930213,
+    "settled": false,
+    "longest_alternating_steps": 2,
+    "forward_touchdowns": 7,
+    "events": [
+      {
+        "time_s": 2.1350000000010922,
+        "side": "right",
+        "forward_m": 0.41388638984035514,
+        "airborne_s": 0.3300000000001688,
+        "streak": 1
+      },
+      {
+        "time_s": 2.555000000001307,
+        "side": "left",
+        "forward_m": 0.04472201339909477,
+        "airborne_s": 0.07000000000003581,
+        "streak": 2
+      },
+      {
+        "time_s": 2.860000000001463,
+        "side": "left",
+        "forward_m": 0.16709121615513417,
+        "airborne_s": 0.14000000000007162,
+        "streak": 1
+      },
+      {
+        "time_s": 3.0150000000015424,
+        "side": "left",
+        "forward_m": 0.13114583370925514,
+        "airborne_s": 0.12500000000006395,
+        "streak": 1
+      },
+      {
+        "time_s": 4.140000000002118,
+        "side": "left",
+        "forward_m": 0.15336942643910345,
+        "airborne_s": 0.14500000000007418,
+        "streak": 1
+      },
+      {
+        "time_s": 5.315000000002719,
+        "side": "right",
+        "forward_m": 0.14434815200399553,
+        "airborne_s": 0.1550000000000793,
+        "streak": 2
+      },
+      {
+        "time_s": 5.565000000002847,
+        "side": "right",
+        "forward_m": 0.1293967490946314,
+        "airborne_s": 0.10000000000005116,
+        "streak": 1
+      }
+    ],
+    "goal_passed": false,
+    "first_below_handoff_range_s": 5.165000000002642
+  }
+]

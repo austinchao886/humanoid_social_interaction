@@ -1,0 +1,206 @@
+{
+  "validation": {
+    "dataset_id": "approach_midrange_v1",
+    "status": "passed",
+    "episodes": 14,
+    "collections": 14,
+    "errors": [],
+    "training_blockers": [],
+    "model_requirements": "not checked; this validates files, contracts and split grouping only"
+  },
+  "corrections": [
+    {
+      "collection": "midrange_stall_20",
+      "raw": "run-exByB5YB",
+      "frames": 664,
+      "first_band_episode_s": 3.720000000001903,
+      "max_joint_match_rad": 9.270419932421094e-08,
+      "max_observation_error": 1.1920928955078125e-07,
+      "max_target_error": 2.9802322387695312e-08,
+      "behavior_passed": true,
+      "contact_samples": 0,
+      "first_teacher_frame": 34,
+      "planner_s": 3.290000000001683,
+      "final_gap_m": 0.859763078240652,
+      "final_2s_drift_m": 0.01766964594448108,
+      "final_speed_p95_m_s": 0.014920419492553471,
+      "teacher_step_m": 0.3264411715058578,
+      "settled_facing_p95_deg": 8.205684627134316,
+      "in_range_phase_facing_p95_deg": 12.655101911652459,
+      "request_s": 3.22,
+      "phase": "forward",
+      "request_gap_m": 1.64146364517723,
+      "pre_progress_m": 0.3585363548227698,
+      "pre_speed_m_s": 0.030400127958076617,
+      "axis": [
+        0.9999914828128151,
+        0.0041272632369780266
+      ],
+      "learner_landings": [
+        {
+          "time_s": 2.1550000000011025,
+          "side": "right",
+          "forward_m": 0.31408365072195943
+        },
+        {
+          "time_s": 3.0500000000015604,
+          "side": "left",
+          "forward_m": 0.2999303478968246
+        }
+      ],
+      "learner_streak": 2,
+      "confirmed_gap_m": 1.6449571350907775,
+      "learner_forward_steps": 2,
+      "last_learner_landing_s": 3.0500000000015604,
+      "expert_windows": 250,
+      "first_supervised_target_frame": 34,
+      "label_end_episode_s": 6.7500001000034535
+    },
+    {
+      "collection": "midrange_stall_26",
+      "raw": "run-YE7mMO3s",
+      "frames": 671,
+      "first_band_episode_s": 3.4100000000017445,
+      "max_joint_match_rad": 9.145617826974665e-08,
+      "max_observation_error": 1.1920928955078125e-07,
+      "max_target_error": 2.9802322387695312e-08,
+      "behavior_passed": true,
+      "contact_samples": 0,
+      "first_teacher_frame": 33,
+      "planner_s": 3.1250000000015987,
+      "final_gap_m": 0.875992546586358,
+      "final_2s_drift_m": 0.014053729485352006,
+      "final_speed_p95_m_s": 0.03020547175473515,
+      "teacher_step_m": 0.4089166533064956,
+      "settled_facing_p95_deg": 3.328557636016917,
+      "in_range_phase_facing_p95_deg": 5.455445126915379,
+      "request_s": 3.06,
+      "phase": "forward",
+      "request_gap_m": 1.6290363747130376,
+      "pre_progress_m": 0.37096362528696236,
+      "pre_speed_m_s": 0.03283528608526988,
+      "axis": [
+        0.9996953269549547,
+        0.02468305622135354
+      ],
+      "learner_landings": [
+        {
+          "time_s": 1.8300000000009362,
+          "side": "right",
+          "forward_m": 0.08059845156944392
+        },
+        {
+          "time_s": 2.1350000000010922,
+          "side": "right",
+          "forward_m": 0.26971636655934617
+        },
+        {
+          "time_s": 2.930000000001499,
+          "side": "left",
+          "forward_m": 0.3525593711633437
+        }
+      ],
+      "learner_streak": 2,
+      "confirmed_gap_m": 1.6271339244445657,
+      "learner_forward_steps": 3,
+      "last_learner_landing_s": 2.930000000001499,
+      "expert_windows": 232,
+      "first_supervised_target_frame": 33,
+      "label_end_episode_s": 6.370000100003259
+    },
+    {
+      "collection": "midrange_stall_28",
+      "raw": "run-JSDrUWOW",
+      "frames": 631,
+      "first_band_episode_s": 4.165000000002131,
+      "max_joint_match_rad": 8.78469824023549e-08,
+      "max_observation_error": 1.1920928955078125e-07,
+      "max_target_error": 2.9802322387695312e-08,
+      "behavior_passed": true,
+      "contact_samples": 0,
+      "first_teacher_frame": 34,
+      "planner_s": 3.9550000000020233,
+      "final_gap_m": 0.8344524867326826,
+      "final_2s_drift_m": 0.0033663787385535327,
+      "final_speed_p95_m_s": 0.008798809267428079,
+      "teacher_step_m": 0.13937250192777084,
+      "settled_facing_p95_deg": 2.132584661706724,
+      "in_range_phase_facing_p95_deg": 4.7568224838175155,
+      "request_s": 3.86,
+      "phase": "forward",
+      "request_gap_m": 1.735702418550042,
+      "pre_progress_m": 0.26429758144995796,
+      "pre_speed_m_s": 0.034457943768867474,
+      "axis": [
+        0.9999967742842157,
+        -0.0025399647956899445
+      ],
+      "learner_landings": [
+        {
+          "time_s": 1.810000000000926,
+          "side": "right",
+          "forward_m": 0.13981549671848645
+        },
+        {
+          "time_s": 2.975000000001522,
+          "side": "left",
+          "forward_m": 0.26791735206399414
+        }
+      ],
+      "learner_streak": 2,
+      "confirmed_gap_m": 1.7372434633888654,
+      "learner_forward_steps": 2,
+      "last_learner_landing_s": 2.975000000001522,
+      "expert_windows": 305,
+      "first_supervised_target_frame": 34,
+      "label_end_episode_s": 7.855000100004019
+    },
+    {
+      "collection": "midrange_stall_29",
+      "raw": "run-1dBbo9SG",
+      "frames": 681,
+      "first_band_episode_s": 2.6050000000013327,
+      "max_joint_match_rad": 9.132051470156769e-08,
+      "max_observation_error": 1.1920928955078125e-07,
+      "max_target_error": 1.4901161193847656e-08,
+      "behavior_passed": true,
+      "contact_samples": 0,
+      "first_teacher_frame": 33,
+      "planner_s": 2.940000000001504,
+      "final_gap_m": 0.8963674542261411,
+      "final_2s_drift_m": 0.0063266557511443625,
+      "final_speed_p95_m_s": 0.010512299655538468,
+      "teacher_step_m": 0.47041648512799705,
+      "settled_facing_p95_deg": 1.3011174871310989,
+      "in_range_phase_facing_p95_deg": 8.79315306011493,
+      "request_s": 2.86,
+      "phase": "forward",
+      "request_gap_m": 1.6662053234283984,
+      "pre_progress_m": 0.33379467657160156,
+      "pre_speed_m_s": 0.032828210069253,
+      "axis": [
+        0.9998189538895462,
+        0.019027859659284087
+      ],
+      "learner_landings": [
+        {
+          "time_s": 1.8300000000009362,
+          "side": "right",
+          "forward_m": 0.314804129322932
+        },
+        {
+          "time_s": 2.6200000000013404,
+          "side": "left",
+          "forward_m": 0.17576951657938583
+        }
+      ],
+      "learner_streak": 2,
+      "confirmed_gap_m": 1.6620984407927146,
+      "learner_forward_steps": 2,
+      "last_learner_landing_s": 2.6200000000013404,
+      "expert_windows": 246,
+      "first_supervised_target_frame": 33,
+      "label_end_episode_s": 6.6600001000034075
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+# Keep verbatim upstream context in the vendored unified diff.
+sonic.patch whitespace=-blank-at-eol
