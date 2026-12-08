@@ -3,8 +3,7 @@ import argparse
 import json
 from pathlib import Path
 import pickle
-
-ROOT = Path(__file__).resolve().parents[2]
+from common.scripts.workspace import WORKSPACE_ROOT as ROOT
 
 
 def _checkpoint_files(root):
@@ -23,11 +22,11 @@ def checkpoint_revision(root=ROOT):
 def list_compatible_checkpoints(required_skills, *, root=ROOT, scene=None):
     """Return workspace-relative paths accepted by the masked G1 inference policy."""
     from execution_backend.sim.scripts.g1_simulation import read_joint_layout
-    from motion_models.scripts.masked_flow import MASKS
+    from motion_models.scripts.masked_flow import LABELS
     from motion_models.scripts.masked_inference import MaskedReferencePolicy
 
     skills = sorted(set(required_skills))
-    if not skills or any(skill not in MASKS for skill in skills):
+    if not skills or any(skill not in LABELS for skill in skills):
         return []
 
     names, limits = read_joint_layout(root, scene)
@@ -35,7 +34,7 @@ def list_compatible_checkpoints(required_skills, *, root=ROOT, scene=None):
     for path in _checkpoint_files(root):
         try:
             policy = MaskedReferencePolicy(path, names, limits, first_skill=skills[0])
-            if all(policy.masks.get(skill) == MASKS[skill] for skill in skills):
+            if all(skill in policy.masks for skill in skills):
                 matches.append(str(path.relative_to(root)))
         except (AttributeError, KeyError, ValueError, RuntimeError, OSError, EOFError,
                 TypeError, IndexError, pickle.UnpicklingError):

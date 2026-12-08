@@ -1,0 +1,79 @@
+checkpoint: motion_models/outputs/approach_yield_fit_v1_step2400/fixed_step.pt
+scene: execution_backend/sim/scenes/g1_visitor.xml
+record_motion_signals: false
+first_step:
+  hold_end_s: 2.5
+  hold_max_drift_m: 0.1
+  retreat_stop:
+    window_s:
+    - 2.5
+    - 3.8
+    pelvis_m: 0.05
+  pass_left:
+    window_s:
+    - 4.5
+    - 6.12
+    pelvis_m: 0.1
+    side: 1
+  pass_right:
+    window_s:
+    - 4.5
+    - 6.6
+    pelvis_m: 0.1
+    side: -1
+duration_s: 14.0
+skills:
+- time_s: 0.0
+  skill: approach_visitor
+visitor:
+  position_xy_m:
+  - 0
+  - 0
+  yaw_keyframes_deg:
+  - - 0
+    - 0
+scenario: retreat_stop
+pilot:
+  scene: execution_backend/sim/scenes/g1_visitor.xml
+  initial_distance_m: 1.02
+  desired_distance_m: 0.9
+  turn_start_s: 10.0
+  turn_end_s: 12.5
+  walk_start_s: 2.5
+  walk_end_s: 8.0
+  visitor_speed_m_s: 0.2
+  duration_s: 14.0
+  speed_limit_m_s: 0.3
+  distance_gain_s_inv: 0.95
+  braking_horizon_s: 0.45
+  start_error_m: 0.09
+  stop_error_m: 0.045
+  velocity_filter_s: 0.22
+  minimum_walk_speed_m_s: 0.21
+  facing_feedback_gain: 0.8
+  turn_release_deg: 12
+  turn_dwell_s: 0.2
+  turn_lead_rad: 0.55
+  incoming_lead_s: 0.12
+  max_retreat_gait_m_s: 0.48
+  speed_m_s: 0.085
+  bearing_deg: -8
+  course_offset_deg: 0
+  pass_speed_m_s: 0
+  route_id: retreat_stop
+  group_id: yield-retreat_stop
+  yield_response:
+    target_m: 0.9
+    brake_lead_s: 0.35
+    reverse_gait_m_s: 0.43
+    prediction_s: 1.65
+    assumed_retreat_m_s: 0.1
+    yield_gap_m: 0.79
+    path_half_width_m: 0.62
+    risk_dwell_s: 0.12
+    slow_approach_m_s: 0.13
+    slow_risk_dwell_s: 0.8
+    lateral_target_m: 1.02
+    sidestep_speed_m_s: 0.52
+    rearm_stop_s: 1.2
+replan_ticks: 10

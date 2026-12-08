@@ -1,0 +1,522 @@
+{
+  "base_A_pass_left": {
+    "trial": "scripted_20261207T053354056108Z",
+    "checkpoint": "682abcf9105f0063cc40b82e1890eb110acf37bbb5be158e0d397bdabc2c8d3e",
+    "metrics": {
+      "route": "pass_left",
+      "initial_distance_m": 0.99,
+      "final_distance_m": 1.7348528623914614,
+      "min_distance_m": 0.29736660971540363,
+      "visitor_travel_m": 3.1745078571428564,
+      "visitor_path_error_m": 0.003900000002153972,
+      "facing_p95_deg": 96.62811296528182,
+      "max_facing_error_deg": 97.6242994510853,
+      "contact_samples": 391,
+      "pass_time_s": 9.940000000005085,
+      "signed_lateral_shift_at_pass_m": 0.2190503799703123,
+      "pelvis_lane_offset_at_pass_m": 0.3739205003601409,
+      "min_encounter_offset_m": 0.1699463831355507,
+      "min_encounter_lane_margin_m": -0.4026875648043994,
+      "min_post_pass_lane_margin_m": -0.16911970369862822,
+      "visitor_progress_past_g1_m": 1.6939100395967523,
+      "checks": {
+        "initial_gap": true,
+        "visitor_on_schedule": true,
+        "no_contact": false,
+        "comfortable": false,
+        "facing": false,
+        "sidestepped": false,
+        "lane_clear": false,
+        "walked_past": true
+      },
+      "behavior_passed": false
+    },
+    "first_step": {
+      "passed": false,
+      "initial_hold_drift_m": 0.029669600119314812,
+      "max_directed_pelvis_m": 0.013388906480068082,
+      "max_directed_foot_landing_m": 0.0,
+      "contact_free": true,
+      "window_s": [
+        4.5,
+        6.12
+      ]
+    }
+  },
+  "student_A_pass_left": {
+    "trial": "scripted_20261207T053536797195Z",
+    "checkpoint": "a42772ca48c22d7ed1ed364a282757390573f918d30d261b29a0a2bd93e6791d",
+    "metrics": {
+      "route": "pass_left",
+      "initial_distance_m": 0.99,
+      "final_distance_m": 1.8246063248052684,
+      "min_distance_m": 0.9769110748085182,
+      "visitor_travel_m": 3.1745078571428573,
+      "visitor_path_error_m": 0.0039000000021542167,
+      "facing_p95_deg": 100.83304253253188,
+      "max_facing_error_deg": 103.45118118778177,
+      "contact_samples": 0,
+      "pass_time_s": 10.740000000005494,
+      "signed_lateral_shift_at_pass_m": 0.9391061304807532,
+      "pelvis_lane_offset_at_pass_m": 1.0939762508705815,
+      "min_encounter_offset_m": 1.0908530034588164,
+      "min_encounter_lane_margin_m": 0.4795059753660207,
+      "min_post_pass_lane_margin_m": 0.4849980207840323,
+      "visitor_progress_past_g1_m": 1.4369580768377093,
+      "checks": {
+        "initial_gap": true,
+        "visitor_on_schedule": true,
+        "no_contact": true,
+        "comfortable": true,
+        "facing": false,
+        "sidestepped": true,
+        "lane_clear": true,
+        "walked_past": true
+      },
+      "behavior_passed": false
+    },
+    "first_step": {
+      "passed": false,
+      "initial_hold_drift_m": 0.018469869660672007,
+      "max_directed_pelvis_m": 0.18971116947874092,
+      "max_directed_foot_landing_m": 0.0,
+      "contact_free": true,
+      "window_s": [
+        4.5,
+        6.12
+      ]
+    }
+  },
+  "base_A_retreat_stop": {
+    "trial": "scripted_20261207T053354051024Z",
+    "checkpoint": "682abcf9105f0063cc40b82e1890eb110acf37bbb5be158e0d397bdabc2c8d3e",
+    "metrics": {
+      "route": "retreat_stop",
+      "initial_distance_m": 0.99,
+      "final_distance_m": 0.5978877057728708,
+      "min_distance_m": 0.5977788255839095,
+      "visitor_travel_m": 0.40800000000000003,
+      "visitor_path_error_m": 0.0012750000003172914,
+      "facing_p95_deg": 3.6502265863146164,
+      "max_facing_error_deg": 4.532849587056634,
+      "contact_samples": 0,
+      "net_retreat_m": 0.043336788983309824,
+      "tracking_in_band_fraction": 0.26260869565217393,
+      "final_2s_drift_m": 0.003916331199774647,
+      "max_lateral_shift_m": 0.035448082467419255,
+      "checks": {
+        "initial_gap": true,
+        "visitor_on_schedule": true,
+        "no_contact": true,
+        "comfortable": false,
+        "facing": true,
+        "reversed": false,
+        "tracked": false,
+        "settled": false,
+        "radial_response": true
+      },
+      "behavior_passed": false
+    },
+    "first_step": {
+      "passed": false,
+      "initial_hold_drift_m": 0.04063655007722954,
+      "max_directed_pelvis_m": 0.012888431101685353,
+      "max_directed_foot_landing_m": 0.0,
+      "contact_free": true,
+      "window_s": [
+        2.5,
+        3.8
+      ]
+    }
+  },
+  "student_A_retreat_stop": {
+    "trial": "scripted_20261207T053536795542Z",
+    "checkpoint": "a42772ca48c22d7ed1ed364a282757390573f918d30d261b29a0a2bd93e6791d",
+    "metrics": {
+      "route": "retreat_stop",
+      "initial_distance_m": 0.9899999999999999,
+      "final_distance_m": 0.5099272807288983,
+      "min_distance_m": 0.4347513803412029,
+      "visitor_travel_m": 0.40800000000000003,
+      "visitor_path_error_m": 0.0012750000003172513,
+      "facing_p95_deg": 6.035215296306641,
+      "max_facing_error_deg": 7.700031457376436,
+      "contact_samples": 0,
+      "net_retreat_m": -0.08943614946449507,
+      "tracking_in_band_fraction": 0.24869565217391304,
+      "final_2s_drift_m": 0.0027755657450090516,
+      "max_lateral_shift_m": 0.07027199502633387,
+      "checks": {
+        "initial_gap": true,
+        "visitor_on_schedule": true,
+        "no_contact": true,
+        "comfortable": false,
+        "facing": true,
+        "reversed": false,
+        "tracked": false,
+        "settled": false,
+        "radial_response": true
+      },
+      "behavior_passed": false
+    },
+    "first_step": {
+      "passed": false,
+      "initial_hold_drift_m": 0.018840665596239665,
+      "max_directed_pelvis_m": 0.0029258148658108506,
+      "max_directed_foot_landing_m": 0.0,
+      "contact_free": true,
+      "window_s": [
+        2.5,
+        3.8
+      ]
+    }
+  },
+  "base_A_pass_right": {
+    "trial": "scripted_20261207T053354052148Z",
+    "checkpoint": "682abcf9105f0063cc40b82e1890eb110acf37bbb5be158e0d397bdabc2c8d3e",
+    "metrics": {
+      "route": "pass_right",
+      "initial_distance_m": 0.9900000000000001,
+      "final_distance_m": 1.616197381681812,
+      "min_distance_m": 0.3500768375984754,
+      "visitor_travel_m": 3.1745078571428573,
+      "visitor_path_error_m": 0.003900000002154061,
+      "facing_p95_deg": 25.098117430586562,
+      "max_facing_error_deg": 27.62312964252756,
+      "contact_samples": 232,
+      "pass_time_s": 10.540000000005392,
+      "signed_lateral_shift_at_pass_m": -0.2554074845043215,
+      "pelvis_lane_offset_at_pass_m": -0.4102776048941504,
+      "min_encounter_offset_m": 0.17829466894522927,
+      "min_encounter_lane_margin_m": -0.3918967989987824,
+      "min_post_pass_lane_margin_m": -0.15516573186557425,
+      "visitor_progress_past_g1_m": 1.5778561546787895,
+      "checks": {
+        "initial_gap": true,
+        "visitor_on_schedule": true,
+        "no_contact": false,
+        "comfortable": false,
+        "facing": false,
+        "sidestepped": false,
+        "lane_clear": false,
+        "walked_past": true
+      },
+      "behavior_passed": false
+    },
+    "first_step": {
+      "passed": false,
+      "initial_hold_drift_m": 0.034914363434537465,
+      "max_directed_pelvis_m": 0.06875298900556104,
+      "max_directed_foot_landing_m": 0.06474137040029652,
+      "contact_free": true,
+      "window_s": [
+        4.5,
+        6.6
+      ]
+    }
+  },
+  "student_A_pass_right": {
+    "trial": "scripted_20261207T053536798728Z",
+    "checkpoint": "a42772ca48c22d7ed1ed364a282757390573f918d30d261b29a0a2bd93e6791d",
+    "metrics": {
+      "route": "pass_right",
+      "initial_distance_m": 0.99,
+      "final_distance_m": 1.7125100668105615,
+      "min_distance_m": 0.309491311406985,
+      "visitor_travel_m": 3.1745078571428573,
+      "visitor_path_error_m": 0.003900000002154055,
+      "facing_p95_deg": 18.783846787656064,
+      "max_facing_error_deg": 22.46511231830111,
+      "contact_samples": 369,
+      "pass_time_s": 10.100000000005167,
+      "signed_lateral_shift_at_pass_m": -0.24840462348811335,
+      "pelvis_lane_offset_at_pass_m": -0.403274743877942,
+      "min_encounter_offset_m": 0.10552991950503388,
+      "min_encounter_lane_margin_m": -0.4113276067139086,
+      "min_post_pass_lane_margin_m": -0.1540742604306409,
+      "visitor_progress_past_g1_m": 1.6609670547096467,
+      "checks": {
+        "initial_gap": true,
+        "visitor_on_schedule": true,
+        "no_contact": false,
+        "comfortable": false,
+        "facing": false,
+        "sidestepped": false,
+        "lane_clear": false,
+        "walked_past": true
+      },
+      "behavior_passed": false
+    },
+    "first_step": {
+      "passed": false,
+      "initial_hold_drift_m": 0.025023090808029308,
+      "max_directed_pelvis_m": 0.015318428149342074,
+      "max_directed_foot_landing_m": 0.0,
+      "contact_free": true,
+      "window_s": [
+        4.5,
+        6.6
+      ]
+    }
+  },
+  "base_B_pass_left": {
+    "trial": "scripted_20261207T053504729566Z",
+    "checkpoint": "682abcf9105f0063cc40b82e1890eb110acf37bbb5be158e0d397bdabc2c8d3e",
+    "metrics": {
+      "route": "pass_left",
+      "initial_distance_m": 1.0199999999999998,
+      "final_distance_m": 1.8281126195837774,
+      "min_distance_m": 0.328347698555985,
+      "visitor_travel_m": 3.1745078571428573,
+      "visitor_path_error_m": 0.003900000002154456,
+      "facing_p95_deg": 80.22212679218097,
+      "max_facing_error_deg": 82.07396667900532,
+      "contact_samples": 567,
+      "pass_time_s": 9.765000000004996,
+      "signed_lateral_shift_at_pass_m": 0.24684617623564123,
+      "pelvis_lane_offset_at_pass_m": 0.4064093305766766,
+      "min_encounter_offset_m": 0.19970316655901768,
+      "min_encounter_lane_margin_m": -0.38371250792679157,
+      "min_post_pass_lane_margin_m": -0.1579170609529011,
+      "visitor_progress_past_g1_m": 1.7915135763386507,
+      "checks": {
+        "initial_gap": true,
+        "visitor_on_schedule": true,
+        "no_contact": false,
+        "comfortable": false,
+        "facing": false,
+        "sidestepped": false,
+        "lane_clear": false,
+        "walked_past": true
+      },
+      "behavior_passed": false
+    },
+    "first_step": {
+      "passed": false,
+      "initial_hold_drift_m": 0.018068372582539346,
+      "max_directed_pelvis_m": 0.016191337677261945,
+      "max_directed_foot_landing_m": 0.0,
+      "contact_free": true,
+      "window_s": [
+        4.5,
+        6.12
+      ]
+    }
+  },
+  "student_B_pass_left": {
+    "trial": "scripted_20261207T053647771533Z",
+    "checkpoint": "a42772ca48c22d7ed1ed364a282757390573f918d30d261b29a0a2bd93e6791d",
+    "metrics": {
+      "route": "pass_left",
+      "initial_distance_m": 1.02,
+      "final_distance_m": 2.3160568195867204,
+      "min_distance_m": 0.5508041631539071,
+      "visitor_travel_m": 3.1745078571428573,
+      "visitor_path_error_m": 0.0039000000021535827,
+      "facing_p95_deg": 85.14545466139512,
+      "max_facing_error_deg": 89.35011358824043,
+      "contact_samples": 0,
+      "pass_time_s": 9.640000000004932,
+      "signed_lateral_shift_at_pass_m": 1.031378204353767,
+      "pelvis_lane_offset_at_pass_m": 1.1909413586948023,
+      "min_encounter_offset_m": 0.48227234931058177,
+      "min_encounter_lane_margin_m": -0.1428293975446128,
+      "min_post_pass_lane_margin_m": 0.5521597229919422,
+      "visitor_progress_past_g1_m": 1.8586577034683816,
+      "checks": {
+        "initial_gap": true,
+        "visitor_on_schedule": true,
+        "no_contact": true,
+        "comfortable": false,
+        "facing": false,
+        "sidestepped": false,
+        "lane_clear": false,
+        "walked_past": true
+      },
+      "behavior_passed": false
+    },
+    "first_step": {
+      "passed": false,
+      "initial_hold_drift_m": 0.017454771261146945,
+      "max_directed_pelvis_m": 0.1549574994775072,
+      "max_directed_foot_landing_m": 0.0,
+      "contact_free": true,
+      "window_s": [
+        4.5,
+        6.12
+      ]
+    }
+  },
+  "base_B_retreat_stop": {
+    "trial": "scripted_20261207T053504728966Z",
+    "checkpoint": "682abcf9105f0063cc40b82e1890eb110acf37bbb5be158e0d397bdabc2c8d3e",
+    "metrics": {
+      "route": "retreat_stop",
+      "initial_distance_m": 1.0199999999999998,
+      "final_distance_m": 0.5935082922555126,
+      "min_distance_m": 0.5882130252627908,
+      "visitor_travel_m": 0.4080000000000001,
+      "visitor_path_error_m": 0.0012750000003172177,
+      "facing_p95_deg": 4.841002116297618,
+      "max_facing_error_deg": 6.864111053599322,
+      "contact_samples": 0,
+      "net_retreat_m": -0.0026598059824027784,
+      "tracking_in_band_fraction": 0.2234782608695652,
+      "final_2s_drift_m": 0.0035005297418958885,
+      "max_lateral_shift_m": 0.027318717662358754,
+      "checks": {
+        "initial_gap": true,
+        "visitor_on_schedule": true,
+        "no_contact": true,
+        "comfortable": false,
+        "facing": true,
+        "reversed": false,
+        "tracked": false,
+        "settled": false,
+        "radial_response": true
+      },
+      "behavior_passed": false
+    },
+    "first_step": {
+      "passed": false,
+      "initial_hold_drift_m": 0.019038675419116968,
+      "max_directed_pelvis_m": 0.0,
+      "max_directed_foot_landing_m": 0.0,
+      "contact_free": true,
+      "window_s": [
+        2.5,
+        3.8
+      ]
+    }
+  },
+  "student_B_retreat_stop": {
+    "trial": "scripted_20261207T053647773622Z",
+    "checkpoint": "a42772ca48c22d7ed1ed364a282757390573f918d30d261b29a0a2bd93e6791d",
+    "metrics": {
+      "route": "retreat_stop",
+      "initial_distance_m": 1.0199999999999998,
+      "final_distance_m": 0.6007941200848393,
+      "min_distance_m": 0.5915337309907673,
+      "visitor_travel_m": 0.40800000000000003,
+      "visitor_path_error_m": 0.0012750000003171518,
+      "facing_p95_deg": 6.249558772022803,
+      "max_facing_error_deg": 7.96290223264903,
+      "contact_samples": 0,
+      "net_retreat_m": 0.0001914525581426605,
+      "tracking_in_band_fraction": 0.21391304347826087,
+      "final_2s_drift_m": 0.005101151829146292,
+      "max_lateral_shift_m": 0.029278323326114575,
+      "checks": {
+        "initial_gap": true,
+        "visitor_on_schedule": true,
+        "no_contact": true,
+        "comfortable": false,
+        "facing": true,
+        "reversed": false,
+        "tracked": false,
+        "settled": false,
+        "radial_response": true
+      },
+      "behavior_passed": false
+    },
+    "first_step": {
+      "passed": false,
+      "initial_hold_drift_m": 0.015434066599080351,
+      "max_directed_pelvis_m": 0.0018163930363201465,
+      "max_directed_foot_landing_m": 0.0,
+      "contact_free": true,
+      "window_s": [
+        2.5,
+        3.8
+      ]
+    }
+  },
+  "base_B_pass_right": {
+    "trial": "scripted_20261207T053504731168Z",
+    "checkpoint": "682abcf9105f0063cc40b82e1890eb110acf37bbb5be158e0d397bdabc2c8d3e",
+    "metrics": {
+      "route": "pass_right",
+      "initial_distance_m": 1.0199999999999998,
+      "final_distance_m": 1.553917597417268,
+      "min_distance_m": 0.31102724504873,
+      "visitor_travel_m": 3.1745078571428564,
+      "visitor_path_error_m": 0.003900000002154255,
+      "facing_p95_deg": 16.472561967143186,
+      "max_facing_error_deg": 20.173614129761102,
+      "contact_samples": 289,
+      "pass_time_s": 10.800000000005525,
+      "signed_lateral_shift_at_pass_m": -0.21671523886715272,
+      "pelvis_lane_offset_at_pass_m": -0.3762783932081883,
+      "min_encounter_offset_m": 0.1371821201410804,
+      "min_encounter_lane_margin_m": -0.4033442838960292,
+      "min_post_pass_lane_margin_m": -0.21641082273470777,
+      "visitor_progress_past_g1_m": 1.523810795728544,
+      "checks": {
+        "initial_gap": true,
+        "visitor_on_schedule": true,
+        "no_contact": false,
+        "comfortable": false,
+        "facing": false,
+        "sidestepped": false,
+        "lane_clear": false,
+        "walked_past": true
+      },
+      "behavior_passed": false
+    },
+    "first_step": {
+      "passed": false,
+      "initial_hold_drift_m": 0.018323996241740134,
+      "max_directed_pelvis_m": 0.000734022451251179,
+      "max_directed_foot_landing_m": 0.0,
+      "contact_free": true,
+      "window_s": [
+        4.5,
+        6.6
+      ]
+    }
+  },
+  "student_B_pass_right": {
+    "trial": "scripted_20261207T053647773162Z",
+    "checkpoint": "a42772ca48c22d7ed1ed364a282757390573f918d30d261b29a0a2bd93e6791d",
+    "metrics": {
+      "route": "pass_right",
+      "initial_distance_m": 1.02,
+      "final_distance_m": 0.8157910252126557,
+      "min_distance_m": 0.2958490201670568,
+      "visitor_travel_m": 3.1745078571428578,
+      "visitor_path_error_m": 0.0039000000021539565,
+      "facing_p95_deg": 12.071462241980507,
+      "max_facing_error_deg": 14.997717790564941,
+      "contact_samples": 465,
+      "pass_time_s": 14.340000000007336,
+      "signed_lateral_shift_at_pass_m": -0.37762987018061545,
+      "pelvis_lane_offset_at_pass_m": -0.5371930245216507,
+      "min_encounter_offset_m": 0.1174416073763884,
+      "min_encounter_lane_margin_m": -0.42659071308410434,
+      "min_post_pass_lane_margin_m": -0.03835432094673638,
+      "visitor_progress_past_g1_m": 0.3548956845388096,
+      "checks": {
+        "initial_gap": true,
+        "visitor_on_schedule": true,
+        "no_contact": false,
+        "comfortable": false,
+        "facing": true,
+        "sidestepped": false,
+        "lane_clear": false,
+        "walked_past": false
+      },
+      "behavior_passed": false
+    },
+    "first_step": {
+      "passed": false,
+      "initial_hold_drift_m": 0.015908151596825956,
+      "max_directed_pelvis_m": 0.0003016039316741289,
+      "max_directed_foot_landing_m": 0.0,
+      "contact_free": true,
+      "window_s": [
+        4.5,
+        6.6
+      ]
+    }
+  }
+}
