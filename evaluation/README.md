@@ -134,6 +134,30 @@ the SONIC container from the workspace root.
 python -m evaluation.scripts.first_step pass_left evaluation/outputs/TRIAL/pilot_trajectory.npz
 ```
 
+## Diagnose changes between motion references and measured joints
+
+From the Linux workspace root, copy `evaluation/config/config.yaml` to a local
+YAML file and set `record_motion_signals: true` there. Run the usual simulation
+entry point with the file and an explicit checkpoint.
+
+```sh
+bash evaluation/run_files/evaluate.sh --config /path/to/signals.yaml --yield-route retreat_stop --checkpoint motion_models/outputs/approach_left_brake_v1/final.pt
+```
+
+A completed pilot writes `motion_signals.npz`. It contains the 50 Hz requested
+reference, overlapping replans at the same future frame, and native SONIC target
+and measured angles matched to the 200 Hz physics trace by joint configuration.
+From the workspace root inside the SONIC Python environment, run the following
+on a contact-free interval (times in seconds).
+
+```sh
+python -m evaluation.scripts.reference_smoothness evaluation/outputs/TRIAL/motion_signals.npz 10 13.8
+```
+
+The same command accepts an original paired dataset episode. It reports RMS
+angle oscillation in degrees across leg or arm joints in the 1–5 and 6–18 Hz
+bands. Compare the same physical phase, excluding visitor contact.
+
 ## Native approach fine-tuning experiment
 
 The [native planner study](experiments/approach_native_round1/README.md) compares the original

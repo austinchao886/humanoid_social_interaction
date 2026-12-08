@@ -34,3 +34,10 @@ profiles:
       <<: *base_training
       steps: 2400
       sample_stride: 1
+  approach_left_brake:
+    dataset: approach_left_brake_v1
+    skills: [approach_visitor]
+    training:
+      <<: *base_training
+      steps: 2400
+      sample_stride: 1

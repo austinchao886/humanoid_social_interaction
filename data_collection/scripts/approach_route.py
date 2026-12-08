@@ -146,6 +146,7 @@ def main():
     parser.add_argument("route")
     parser.add_argument("out", type=Path)
     parser.add_argument("--takeover-checkpoint", type=Path)
+    parser.add_argument("--focus", choices=["brake"])
     args = parser.parse_args()
     path = Path(__file__).resolve().parents[1] / "config/config.yaml"
     config = yaml.safe_load(path.read_text())
@@ -177,6 +178,12 @@ def main():
             **config["approach_takeover"], "checkpoint": str(checkpoint),
             "checkpoint_sha256": hashlib.sha256(checkpoint.read_bytes()).hexdigest(),
         }
+    if args.focus:
+        if args.route != "retreat_stop" or not args.takeover_checkpoint:
+            parser.error("Braking capture requires retreat_stop and a learner checkpoint")
+        settings["takeover"].update(config["approach_braking"], focus=args.focus,
+                                    target_m=settings["yield_response"]["target_m"],
+                                    label_until_s=settings["duration_s"] - .12)
     args.out.write_text(yaml.safe_dump({"approach_visitor": settings}, sort_keys=False))
 
 

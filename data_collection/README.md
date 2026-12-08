@@ -280,6 +280,21 @@ Collection explicitly uses 14 arm joints; the Beckon reference uses 29 joints.
 No missing leg joints, measured execution or neutral hold durations are fabricated.
 See docs/migration/collection_normalization_report.json for the latest changes.
 
+For a braking demonstration, run these commands from the Linux workspace root.
+Use the capture ID printed by the first command.
+
+```sh
+bash data_collection/run_files/collect_approach.sh retreat_stop motion_models/outputs/approach_takeover_v1/final.pt brake
+bash data_collection/run_files/finish_approach.sh run-ID brake_new
+```
+
+The visitor must have started moving. Transfer requires at least 5 cm of actual
+backward travel, 0.08 m/s filtered backward speed and a gap within 0.16 m of
+0.90 m. The expert continues through the visitor's stop. The last two seconds
+must stay within 0.80–1.00 m, with at most 5 cm of pelvis drift and a 95th
+percentile speed of at most 0.06 m/s (0.4-second velocity average). Visitor
+contact disqualifies the clip. Only confirmed native planner targets are labels.
+
 ## Range-randomized approach demonstrations
 
 The [range-fit experiment](../evaluation/experiments/approach_ranges_v1/README.md) contains the selected native route configurations and eight measured recordings indexed by the [training and validation manifest](data/datasets/approach_ranges_v1/manifest.jsonl). From the materialized terminal-approach workspace on the simulation host, run `bash data_collection/run_files/collect_approach.sh ranges_0_hold` after installing the published route settings. Verify and package the result with `bash data_collection/run_files/finish_approach.sh run-ID ranges_0_hold`. The report lists the terminal conditions, packet matching checks and replay prerequisites.

@@ -1,6 +1,7 @@
 checkpoint: motion_models/outputs/masked_wave_beckon_v1/checkpoint.pt
 scene: execution_backend/sim/scenes/g1_visitor.xml
 default_scenario: turn_in_place
+record_motion_signals: false
 # Starts at visitor movement or acceleration and ends 1 s after the original demonstration response.
 first_step:
   hold_end_s: 2.50

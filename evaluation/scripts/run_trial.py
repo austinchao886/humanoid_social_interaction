@@ -41,7 +41,7 @@ def record(rows, seconds, skill, state):
         rows[side + "_wrist_height_above_shoulder_m"].append(wrist[2] - state.shoulders[side][2])
 
 
-def run_policy(physics, policy, settings, tracker, out, manual=None):
+def run_policy(physics, policy, settings, tracker, out, manual=None, signals=None):
     schedule = settings["skills"]
     xy = settings["visitor"]["position_xy_m"]
     times, headings = np.array(settings["visitor"]["yaw_keyframes_deg"]).T
@@ -134,6 +134,9 @@ def run_policy(physics, policy, settings, tracker, out, manual=None):
                 observation_time_s=state.physics_time_s,
             )
             window = reference.trajectory_window(physics.names)
+        if signals:
+            current = probe.positions[min(tick, len(probe.positions)-1)] if probe else reference.pose[:29]
+            signals.tick(tick, current, window, policy.warmup_ticks)
         send_and_advance(window)
         state = physics.read_state()
         record(rows, seconds, skill, state)
@@ -161,6 +164,8 @@ def run_policy(physics, policy, settings, tracker, out, manual=None):
         else:
             metrics = pilot_metrics(measured, pilot)
         write_json(out / "pilot_metrics.json", metrics)
+        if signals:
+            signals.save(out, measured, physics.positions, physics.names)
     count = len(rows["time_s"])
     if manual:
         settings["skills"] = manual.schedule
@@ -202,7 +207,12 @@ def run(out, settings_path):
         physics.startup_check = None
         if manual:
             write_json(out / "phase.json", {"phase": "warmup"}, atomic=True)
-        summary = run_policy(physics, policy, settings, tracker, out, manual)
+        signals = None
+        if settings.get("record_motion_signals") and settings.get("pilot"):
+            from evaluation.scripts.motion_signals import MotionSignals
+            signals = MotionSignals()
+            stack.callback(signals.close)
+        summary = run_policy(physics, policy, settings, tracker, out, manual, signals)
         if manual:
             write_json(out / "phase.json", {"phase": "saving"}, atomic=True)
     summary.update(settings=settings, checkpoint_sha256=hashlib.sha256(checkpoint.read_bytes()).hexdigest())

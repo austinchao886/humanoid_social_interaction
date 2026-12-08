@@ -212,7 +212,7 @@ if __name__ == "__main__":
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--device", default="cuda")
     p.add_argument("--config", type=Path, default=ROOT / "motion_models/config/config.yaml")
-    p.add_argument("--profile", choices=["approach_pilot", "approach_takeover"])
+    p.add_argument("--profile", choices=["approach_pilot", "approach_takeover", "approach_left_brake"])
     p.add_argument("--save-final", action="store_true", help="Also retain the fixed-horizon checkpoint")
     p.add_argument("--steps", type=int)
     p.add_argument("--seed", type=int)
