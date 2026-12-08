@@ -1,0 +1,38 @@
+dataset: approach_native_round1
+skills:
+- approach_visitor
+target: sonic_reference
+observation_version: 2
+observation_masks:
+  wave_greet:
+  - robot_state
+  - visitor_bearing
+  - current_skill
+  - gesture_timing
+  beckon:
+  - robot_state
+  - visitor_bearing
+  - current_skill
+  - gesture_timing
+  approach_visitor:
+  - robot_state
+  - visitor_relative_xy
+  - visitor_velocity_xy
+  - current_skill
+training:
+  seed: 26
+  steps: 400
+  batch_size: 64
+  flow_learning_rate: 2.0e-05
+  arm_learning_rate: 0.001
+  transition_oversampling: 3
+  sample_stride: 2
+  label_intervals_s:
+    native_r1_left_a:
+    - 3.5
+    - 16.4
+    native_r1_stop_a:
+    - 6.0
+    - 13.9
+runtime:
+  heading_rate_deg_s: 32.0

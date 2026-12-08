@@ -1,0 +1,76 @@
+{
+  "checkpoint_sha256": "464603a08d577192abad5eb07c6d57a527b2641e0dd263b42a79496d83f2ff6a",
+  "samples": 1900,
+  "accepted": [
+    {
+      "time_s": 0.0,
+      "skill": "wave_greet"
+    },
+    {
+      "time_s": 9.0,
+      "skill": "approach_visitor"
+    },
+    {
+      "time_s": 29.0,
+      "skill": "beckon"
+    }
+  ],
+  "trial_start_distance_m": 1.9577404988562241,
+  "approach_start_distance_m": 1.9626978819307566,
+  "approach_min_distance_m": 1.9479230334286632,
+  "approach": {
+    "skill": "approach_visitor",
+    "window_s": [
+      9,
+      29
+    ],
+    "terminal_window_s": [
+      27.0,
+      29
+    ],
+    "samples": 100,
+    "distance_and_facing_passed": false,
+    "final_distance_m": 1.9610082296151483,
+    "terminal_distance_range_m": [
+      1.9604627380483797,
+      1.9654471997553855
+    ],
+    "status": "scored",
+    "final_facing_error_deg": 14.297817025788468,
+    "terminal_max_facing_error_deg": 14.77293877079049,
+    "distance_in_band": false,
+    "facing_in_band": true
+  },
+  "gesture_segments": [
+    {
+      "skill": "wave_greet",
+      "window_s": [
+        5.0,
+        9
+      ],
+      "sweep_cm": 24.50082095832663,
+      "complete_cycles": 3,
+      "median_cycle_cm": 23.776634434239774,
+      "period_s": 0.8600000000000003,
+      "peak_times_s": [
+        5.76,
+        6.62,
+        7.5,
+        8.34
+      ],
+      "raised_fraction": 1.0
+    },
+    {
+      "skill": "beckon",
+      "window_s": [
+        30.04,
+        38
+      ],
+      "left_sweep_cm": 10.375821747274546,
+      "right_sweep_cm": 9.770344468686435,
+      "correlation": 0.9927771658954294,
+      "complete_cycles": 4,
+      "period_s": 1.5199999999999996
+    }
+  ]
+}
