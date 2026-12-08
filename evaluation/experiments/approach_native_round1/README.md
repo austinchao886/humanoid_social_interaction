@@ -43,13 +43,15 @@ The distance curves use the horizontal pelvis-to-visitor displacement. Facing is
 
 The experiment host preserves the full raw records, paired collections, model outputs, and each individual trial in the usual module artifact directories. The assessment directory is `evaluation/outputs/approach_native_round1/`. It includes the two same-clock comparison videos, 12 measured CSVs, scores, training configuration, and logs.
 
-The native-only experimental runtime is commit `08deb0a225ba938e88669e9ea4e8e7c4756bc4a5` with the [study capture and scoring patch](runtime.patch). The patch includes the recorder, independent verification and dataset selection, interval selection in training, and comparison figure and video tools. The raw captures also preserve their exact collection-time source patches and dependency hashes. The review branch contains the dataset selection and experiment evidence separately from the runtime under study.
+The native-only experimental runtime is commit `08deb0a225ba938e88669e9ea4e8e7c4756bc4a5` with the [study capture and scoring patch](runtime.patch). The patch includes the recorder, interval selection in training, and comparison figure and video tools. The raw captures also preserve their exact collection-time source patches and dependency hashes. The review branch contains the dataset selection and experiment evidence separately from the runtime under study.
 
-Use a disposable checkout of that runtime on the Linux experiment host. Apply the patch with `git apply /path/to/runtime.patch` and copy the files in [inputs](inputs/) to `evaluation/outputs/approach_native_round1/`. Provision the original baseline checkpoint, original selection, raw and processed episode files in their workspace-relative locations. With the historical capture files available, run the alignment and selection command in the pinned SONIC Python environment, from the workspace root:
+Use a disposable checkout of that runtime on the Linux experiment host. Apply the patch with `git apply /path/to/runtime.patch` and overlay [the pair verifier](../../../data_collection/scripts/verify_native_round1.py), [the model input builder](../../../motion_models/scripts/native_round1_fit.py) and [the evaluation coordinator](../../scripts/prepare_native_round1.py) at those same module paths. Copy the files in [inputs](inputs/) to `evaluation/outputs/approach_native_round1/`. Provision the original baseline checkpoint, original selection, raw and processed episode files in their workspace-relative locations. With the historical capture files available, run the alignment and selection command in the pinned SONIC Python environment, from the workspace root:
 
 ```sh
-python -m data_collection.scripts.verify_native_round1
+python -m evaluation.scripts.prepare_native_round1
 ```
+
+Replaying the verification regenerated the six-row manifest, the dataset definition, the validation report and the training YAML byte-for-byte. The pairing and first-step measurements matched the archived values. The model reader produced 848 training windows and 935 validation windows.
 
 The verifier compares every admitted new packet against the stored paired episode, verifies the original right episode, and checks all six train/validation rows through the selection validator. To repeat acquisition, use the Data Collection host commands `bash data_collection/run_files/collect_approach.sh native_r1_left_a` and `bash data_collection/run_files/finish_approach.sh run-ID native_r1_left_a` for each of the four capture IDs. Repeats produce distinct raw records and must pass the same admission checks.
 

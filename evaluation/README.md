@@ -76,3 +76,6 @@ The same clip options apply to a comparison. Completed open-floor G1 runs from t
 
 The [native planner study](experiments/approach_native_round1/README.md) compares the original
 and fine-tuned approach policies on six held-out MuJoCo routes and links their measured curves.
+The reproducible verification entry point is `python -m evaluation.scripts.prepare_native_round1`
+from the materialized workspace root in the pinned SONIC environment. It records step evidence,
+then calls Data Collection to publish the selection and Motion Models to build the training inputs.
