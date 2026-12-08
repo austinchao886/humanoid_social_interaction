@@ -99,3 +99,5 @@ incomplete hold or missing torso measurements receives a status and a null verdi
 pilot trials can supply measured yaw through their adjacent 200 Hz `pilot_trajectory.npz`.
 Switches involving approach have no two-gesture posture latency. This check measures
 spacing and facing; collision, fall and gait checks use their respective trial metrics.
+
+See the [mixed three-skill trial](experiments/mixed_warm_v1/README.md) for the scheduled sequence, measured stopping distance, torso facing and full replay.
