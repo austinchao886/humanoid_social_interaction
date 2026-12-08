@@ -7,10 +7,13 @@ import zmq
 
 
 class YawTrace:
-    def __init__(self):
+    def __init__(self, *, record_poses=False):
         self.socket = zmq.Context.instance().socket(zmq.SUB)
         self.socket.setsockopt(zmq.SUBSCRIBE, b"g1_debug")
         self.socket.connect("tcp://127.0.0.1:5557")
+        self.record_poses = record_poses
+        self.raw_pose = []
+        self.sent_joints = []
         self.native = []
         self.predictions = []
         self.publications = []
@@ -19,13 +22,17 @@ class YawTrace:
         self.socket.close(0)
 
     def prediction(self, tick, anchor, knots, interpolated):
-        self.predictions.append((tick, float(anchor), knots.copy(), interpolated.copy()))
+        self.predictions.append((tick, float(anchor), knots.copy(), interpolated[:, 31].copy()))
+        if self.record_poses:
+            self.raw_pose.append(interpolated.copy())
 
     def publication(self, tick, warmup, window):
         if window is not None:
             # Match the protocol-v1 transport precision, normalization and frame numbering.
             q = np.asarray(window["root_quat_wxyz"], dtype=np.float32)
             q = q / np.linalg.norm(q, axis=1, keepdims=True)
+            if self.record_poses:
+                self.sent_joints.append(np.asarray(window["joint_pos_rad"], dtype=np.float32).copy())
             self.publications.append((tick, window["first_frame"] - warmup, q.copy()))
         self.drain()
 
@@ -38,6 +45,9 @@ class YawTrace:
 
     def save(self, out, trace, joint_positions):
         self.drain()
+        if self.record_poses:
+            np.savez_compressed(out / "lateral_plans.npz", raw_pose=self.raw_pose,
+                                sent_joints=np.concatenate(self.sent_joints))
         decision, anchor, knots, dense = map(np.asarray, zip(*self.predictions))
         packet, first, chunks = zip(*self.publications)
         index, measured, native_q = map(np.asarray, zip(*self.native))

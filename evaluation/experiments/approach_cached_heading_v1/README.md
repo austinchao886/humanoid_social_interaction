@@ -27,7 +27,7 @@ All four physics and model-history digests matched the archived prefixes. Predic
 
 The host archive `evaluation/outputs/approach_cached_heading_v1/` contains two H.264 replays, the actual configs and run logs, the facing CSVs, packet audits and binary checksums. Each replay shows A then B. The left panel resets heading on cached motion and the right panel preserves it. The [summary](summary.json) links each condition to its raw trial directory including the native log, contact trace and controller telemetry.
 
-1. Reconstruct the [PR #14 runtime and its archived prefixes](https://github.com/austinchao886/humanoid_social_interaction/blob/8d531febc2327de2152b53223fc5e4c38c9ab7f8/evaluation/experiments/approach_cache_resend_v1/README.md). Copy that study's analysis and pair runner into the runtime as well. From the runtime root apply [runtime.patch](runtime.patch).
+1. Use this workspace and restore the [PR #14 archived prefixes](../approach_cache_resend_v1/README.md). The study's evaluation changes, originally [runtime.patch](https://github.com/austinchao886/humanoid_social_interaction/blob/5e66b59/evaluation/experiments/approach_cached_heading_v1/runtime.patch), are part of the workspace source as the `keep_cached_heading` setting.
 2. Make a private copy of the provisioned SONIC vendor tree pinned at `b8e92fed16fd967cdf5fea4931b5a9a30f88e7a9`, including its models and configured build tree. Apply [sonic.patch](sonic.patch) in that copy. Export its absolute path as `APPROACH_VENDOR`. The original vendor deployment stays usable. Both arms of this experiment used native executable SHA-256 `09534d02d8b8bc62cd1831cd86b64652fb0ab6fa43136fdc00d925fbf6221a09`.
 3. Rebuild the private executable with the pinned evaluation image:
 

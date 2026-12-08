@@ -239,7 +239,7 @@ def run(out, settings_path):
                     or settings.get("replan_ticks") != 20 or settings.get("paired_probe") or manual):
                 raise ValueError("Yaw comparison requires a live left-yield policy at 0.4 s")
             policy.direct_model_yaw = mode == "model"
-            policy.yaw_trace = YawTrace()
+            policy.yaw_trace = YawTrace(record_poses=settings.get("record_motion_signals", False))
             stack.callback(policy.yaw_trace.close)
         keep_heading = settings.get("keep_cached_heading", False)
         if "keep_cached_heading" in settings and (

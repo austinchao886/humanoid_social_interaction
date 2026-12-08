@@ -42,7 +42,7 @@ The Linux archive `evaluation/outputs/approach_left_tracking_v1/` includes the t
 
 ## Reproduction
 
-Reconstruct the [PR #15 cached-heading evaluation runtime](https://github.com/austinchao886/humanoid_social_interaction/blob/5e66b59b284baab9ff29124c91cfac11c22326de/evaluation/experiments/approach_cached_heading_v1/README.md) and use its provisioned private native build, standing clip and four archived prefixes. Apply [runtime.patch](runtime.patch) from the runtime root and copy `evaluation/scripts/{assess_left_tracking,lateral_kinematics}.py` from this review branch into that runtime. Set `APPROACH_VENDOR` and `EVALUATION_STAND_CLIP` to the private vendor tree and fixture as in PR #15. From the host runtime root, create a new evaluation bundle and run the same inputs:
+Use this workspace with the [PR #15 cached-heading](../approach_cached_heading_v1/README.md) private native build, standing clip and four archived prefixes. The study's instrumentation, originally [runtime.patch](https://github.com/austinchao886/humanoid_social_interaction/blob/392fb92/evaluation/experiments/approach_left_tracking_v1/runtime.patch), is part of the workspace source. Set `APPROACH_VENDOR` and `EVALUATION_STAND_CLIP` to the private vendor tree and fixture as in PR #15. From the host runtime root, create a new evaluation bundle and run the same inputs:
 
 ```sh
 export out=evaluation/outputs/approach_left_tracking_replay

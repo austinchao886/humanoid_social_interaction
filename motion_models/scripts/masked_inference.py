@@ -127,7 +127,7 @@ class MaskedReferencePolicy:
         samples = np.arange(61)
         plan = PchipInterpolator(np.r_[0, KNOTS], np.vstack((anchor, knots)), axis=0)(samples)
         if self.yaw_trace is not None:
-            self.yaw_trace.prediction(self.frame, anchor[31], knots[:, 31], plan[:, 31])
+            self.yaw_trace.prediction(self.frame, anchor[31], knots[:, 31], plan)
         times = (self.frame + samples) / 50.
         if self.active_skill != "approach_visitor":
             plan[:, 15:29] = self.arm(torch.from_numpy(conditioning_at(times, self.timeline))).numpy()
