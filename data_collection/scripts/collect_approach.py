@@ -127,6 +127,17 @@ def collect(out):
                     state, xy, velocity, robot_velocity, (mode, move, face, speed)
                 )
                 rows["aligning"].append(not turn_first.released)
+            if cfg.get("range_settle") and not takeover:
+                gap = float(np.linalg.norm(xy - state.root_pose[:2]))
+                still_visitor = np.linalg.norm(velocity) < 0.01
+                threshold = cfg.get("range_hold_release_m", 0.092) if teacher_hold else cfg.get("range_hold_entry_m", 0.055)
+                teacher_hold = still_visitor and abs(gap - cfg["desired_distance_m"]) < threshold
+                if still_visitor and cfg.get("range_brake_s") and 0.92 < gap < 1.04:
+                    toward_visitor = np.dot(robot_velocity, (xy-state.root_pose[:2])/gap)
+                    if toward_visitor > 0.03 and gap - cfg["range_brake_s"] * toward_visitor < 0.95:
+                        teacher_hold = True
+                if teacher_hold:
+                    mode, move, speed = 0, [0.0, 0.0, 0.0], 0.0
             if landings and detector.trigger and cfg.get("teacher_yaw_tolerance_deg") is not None:
                 delta = xy - state.root_pose[:2]
                 bearing = math.atan2(delta[1], delta[0])
