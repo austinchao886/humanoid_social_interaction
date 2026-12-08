@@ -65,7 +65,8 @@ class ForwardStall:
         if travel >= self.config["min_travel_m"] and speed >= self.config["moving_m_s"]:
             self.armed = True
         elif (eligible and self.armed and travel >= self.config["min_travel_m"]
-              and gap > self.config["far_gap_m"] and speed <= self.config["slowing_m_s"]):
+              and gap > self.config["far_gap_m"]
+              and self.config.get("minimum_closing_speed_m_s", -np.inf) <= speed <= self.config["slowing_m_s"]):
             self.trigger = dict(request_s=round(time, 6), phase="forward", request_gap_m=gap,
                                 pre_progress_m=travel, pre_speed_m_s=speed, axis=(offset/gap).tolist())
 

@@ -155,6 +155,9 @@ def collect(out):
             if isinstance(detector, ForwardStall):
                 gap = np.linalg.norm(xy-state.root_pose[:2])
                 eligible = landings is None or landings.ready(gap, takeover["handoff_range_m"], takeover.get("minimum_sequence", 2))
+                if takeover.get("range_only_handoff"):
+                    low, high = takeover["handoff_range_m"]
+                    eligible = low <= gap <= high
                 detector.update(t, state.root_pose[:2], xy, eligible=eligible)
                 if landings and detector.trigger and "learner_landings" not in detector.trigger:
                     detector.trigger["learner_landings"] = list(landings.landings)
