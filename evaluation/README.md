@@ -71,3 +71,11 @@ bash evaluation/run_files/render.sh "$left" evaluation/outputs/comparison.mp4 \
 ```
 
 The same clip options apply to a comparison. Completed open-floor G1 runs from the original benchmark are also supported. Their recorded base and named joints are displayed in the Evaluation G1 scene.
+
+## Native approach fine-tuning experiment
+
+The [native planner study](experiments/approach_native_round1/README.md) compares the original
+and fine-tuned approach policies on six held-out MuJoCo routes and links their measured curves.
+The reproducible verification entry point is `python -m evaluation.scripts.prepare_native_round1`
+from the materialized workspace root in the pinned SONIC environment. It records step evidence,
+then calls Data Collection to publish the selection and Motion Models to build the training inputs.
