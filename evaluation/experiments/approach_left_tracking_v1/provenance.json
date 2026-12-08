@@ -1,0 +1,46 @@
+[
+  {
+    "start": "A",
+    "repeat": 1,
+    "new_trial": "scripted_20261207T070023062537Z",
+    "previous_trial": "scripted_20261207T064537259843Z",
+    "prefix": "evaluation/outputs/scripted_20261207T061531447479Z/prefix.npz",
+    "prefix_sha256": "6990aac810f1b2131903b3f895e9ad53c41037f30c57b3ebb94e040b459ecda2",
+    "fork_digest": "d969a074a20f15414972e18e516c3c0be2ae721f8272e2005d1b5b7db7f01f35",
+    "first_plan_identical": true,
+    "max_initial_native_command_difference_rad": 0.007976025342941284
+  },
+  {
+    "start": "A",
+    "repeat": 2,
+    "new_trial": "scripted_20261207T070023056634Z",
+    "previous_trial": "scripted_20261207T064648192199Z",
+    "prefix": "evaluation/outputs/scripted_20261207T061531446640Z/prefix.npz",
+    "prefix_sha256": "9257942f4366b6c3ee8c7387be01815a1c7fd9113ac85f19e4439c79378d269e",
+    "fork_digest": "c060731e9260f7be290496e16e2b5cee86a2e8f04ae8b2e6a8bfef1b65aa695d",
+    "first_plan_identical": true,
+    "max_initial_native_command_difference_rad": 0.013110844418406487
+  },
+  {
+    "start": "B",
+    "repeat": 1,
+    "new_trial": "scripted_20261207T070023056809Z",
+    "previous_trial": "scripted_20261207T064537259136Z",
+    "prefix": "evaluation/outputs/scripted_20261207T061531446496Z/prefix.npz",
+    "prefix_sha256": "5f09763dbe458ca0db5043ea51cdebb5edb8eb4146ed02ece218f032723769ee",
+    "fork_digest": "77a3fb4ca03f246446f09434db7b5202c554ace8d93b70dbba3a0ba63259d93b",
+    "first_plan_identical": true,
+    "max_initial_native_command_difference_rad": 0.01045149564743042
+  },
+  {
+    "start": "B",
+    "repeat": 2,
+    "new_trial": "scripted_20261207T070023056853Z",
+    "previous_trial": "scripted_20261207T064648192394Z",
+    "prefix": "evaluation/outputs/scripted_20261207T061531446845Z/prefix.npz",
+    "prefix_sha256": "cda4c6d21261452c2cb3e1039b5fd650ee41fb6638d2c8fc508f8b9ea75a43ab",
+    "fork_digest": "f75833c256df692df8514a7e6acf4d45236ce3738de7d1efc6ee405e38834c79",
+    "first_plan_identical": true,
+    "max_initial_native_command_difference_rad": 0.03940390283241868
+  }
+]

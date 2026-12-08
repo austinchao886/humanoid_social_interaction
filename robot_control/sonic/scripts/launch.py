@@ -13,8 +13,7 @@ import uuid
 from execution_backend.sim.scripts import runtime
 from execution_backend.sim.scripts.connection import dds_environment
 from robot_control.sonic.scripts.config import load_configuration
-
-WORKSPACE = pathlib.Path(__file__).resolve().parents[3]
+from common.scripts.workspace import WORKSPACE_ROOT as WORKSPACE
 
 
 def inside_sonic_container(workspace, workdir):

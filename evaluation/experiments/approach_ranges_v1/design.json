@@ -1,0 +1,78 @@
+{
+  "seed": 20261207,
+  "bands_m": [
+    [
+      1.4,
+      2.2
+    ],
+    [
+      3.0,
+      4.5
+    ],
+    [
+      6.5,
+      8.0
+    ]
+  ],
+  "anchor_m": 6,
+  "checkpoint_sha256": "c06fd4209b580e5a5c53c685693da894d0b1c5059b9a757f994f7adc48cbab61",
+  "cases": [
+    {
+      "label": "static_0",
+      "motion": "static",
+      "distance_m": 2.16,
+      "seconds": 20,
+      "visitor_excursion_m": 0
+    },
+    {
+      "label": "mutual_0",
+      "motion": "mutual",
+      "distance_m": 2.16,
+      "seconds": 20,
+      "visitor_excursion_m": 0.5670000000000002
+    },
+    {
+      "label": "static_1",
+      "motion": "static",
+      "distance_m": 4.18,
+      "seconds": 34,
+      "visitor_excursion_m": 0
+    },
+    {
+      "label": "mutual_1",
+      "motion": "mutual",
+      "distance_m": 4.18,
+      "seconds": 34,
+      "visitor_excursion_m": 1.476
+    },
+    {
+      "label": "static_2",
+      "motion": "static",
+      "distance_m": 6.0,
+      "seconds": 48,
+      "visitor_excursion_m": 0
+    },
+    {
+      "label": "mutual_2",
+      "motion": "mutual",
+      "distance_m": 6.0,
+      "seconds": 48,
+      "visitor_excursion_m": 2.295
+    },
+    {
+      "label": "static_3",
+      "motion": "static",
+      "distance_m": 7.9,
+      "seconds": 62,
+      "visitor_excursion_m": 0
+    },
+    {
+      "label": "mutual_3",
+      "motion": "mutual",
+      "distance_m": 7.9,
+      "seconds": 62,
+      "visitor_excursion_m": 3.15
+    }
+  ],
+  "goal": "all samples in final two seconds in 0.80\u20131.00 m and within 15 deg absolute torso error; full duration, no visitor contact or fall; mutual case also requires at least 0.12 m net robot travel towards visitor while visitor approaches"
+}
