@@ -82,6 +82,14 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s data_collection/tests 
 
 CLI validation writes JSON to stdout and preserves the input trajectories.
 
+## Read measured episodes from another module
+
+Other modules read selected episodes through
+`data_collection.scripts.dataset_episodes.single_skill_measured_episodes(dataset_id)`.
+It yields each unmixed, non-recovery episode with its split, skill, timestamps,
+joint names and measured joint positions. Select joints by name; the reader does
+not promise a column order.
+
 ## Archived v1 migration tools
 
 The tag `data-collection-before-migration-cleanup` contains the four historical
