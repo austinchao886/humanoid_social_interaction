@@ -54,6 +54,11 @@ Update the document whose answer changes, in the same change as the code or expe
   importing a helper from another module. `common` imports no workspace module;
   module-specific knowledge such as joint orders, dataset layouts or DDS settings
   stays in its owning module and is reached through that module's public interface.
+- Data Collection and Motion Models do not import each other. Motion Models reads
+  Data Collection output only through the Dataset Contract files. A capture that
+  runs a model goes through Evaluation, which passes the model to Data Collection
+  as a hook (see `evaluation/run_files/collect_with_model.sh`).
+  `data_collection/tests/test_module_boundary.py` enforces the import rule.
 - Keep user-facing Docker entry scripts under docker/run_files/ and shared image profiles
   in docker/config/config.yaml. Reuse the existing container management code.
   Execution Backend owns simulation and DDS settings. Robot Control owns SONIC

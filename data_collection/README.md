@@ -181,11 +181,14 @@ the visitor's entire straight lane. See the [measured trials](docs/approach_yiel
 ## Collect a correction from a stalled model
 
 From the Linux GPU workspace root, pass the experimental learner as the second
-argument. Provision it inside the worktree used by the simulation.
+argument. Provision it inside the worktree used by the simulation. Data Collection
+loads no models, so a capture that runs a learner checkpoint starts from
+Evaluation's `collect_with_model.sh`. It takes the same arguments as
+`collect_approach.sh` and supplies the Motion Models policy to the collector.
 
 ```sh
 learner=motion_models/outputs/approach_yield_fit_v1_step2400/fixed_step.pt
-bash data_collection/run_files/collect_approach.sh pass_left "$learner"
+bash evaluation/run_files/collect_with_model.sh pass_left "$learner"
 bash data_collection/run_files/finish_approach.sh run-ID correction_pass_left_new
 ```
 
@@ -286,7 +289,7 @@ The optional `HandoverFrame.near_turn` command is for a stationary visitor alrea
 
 ## Terminal approach from 2 m
 
-Terminal approach demonstrations start with the step-1200 learner 2 m from a stationary visitor. From the reconstructed workspace root on the simulation host, run `bash data_collection/run_files/collect_approach.sh terminal_stall motion_models/outputs/approach_midrange_v1/final.pt`. Finish each successful handoff using `bash data_collection/run_files/finish_approach.sh RUN_ID terminal_stall_ID`. The [terminal approach experiment](../evaluation/experiments/approach_terminal_v1/README.md) specifies the 1.05–1.32 m handoff and post-capture checks.
+Terminal approach demonstrations start with the step-1200 learner 2 m from a stationary visitor. From the reconstructed workspace root on the simulation host, run `bash evaluation/run_files/collect_with_model.sh terminal_stall motion_models/outputs/approach_midrange_v1/final.pt`. Finish each successful handoff using `bash data_collection/run_files/finish_approach.sh RUN_ID terminal_stall_ID`. The [terminal approach experiment](../evaluation/experiments/approach_terminal_v1/README.md) specifies the 1.05–1.32 m handoff and post-capture checks.
 
 The [midrange intervention experiment](../evaluation/experiments/approach_midrange_v1/README.md) documents admission of measured two- and three-step takeovers, including distance, learner speed and teacher facing.
 
@@ -296,7 +299,7 @@ For a braking demonstration, run these commands from the Linux workspace root.
 Use the capture ID printed by the first command.
 
 ```sh
-bash data_collection/run_files/collect_approach.sh retreat_stop motion_models/outputs/approach_takeover_v1/final.pt brake
+bash evaluation/run_files/collect_with_model.sh retreat_stop motion_models/outputs/approach_takeover_v1/final.pt brake
 bash data_collection/run_files/finish_approach.sh run-ID brake_new
 ```
 

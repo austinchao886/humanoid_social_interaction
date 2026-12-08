@@ -291,3 +291,20 @@ Switches involving approach have no two-gesture posture latency. This check meas
 spacing and facing; collision, fall and gait checks use their respective trial metrics.
 
 See the [mixed three-skill trial](experiments/mixed_warm_v1/README.md) for the scheduled sequence, measured stopping distance, torso facing and full replay.
+
+## Collect a demonstration that starts from a learner checkpoint
+
+Data Collection owns approach captures but loads no models. For a takeover or
+correction capture, run this from the workspace root on the Linux GPU host:
+
+```sh
+bash evaluation/run_files/collect_with_model.sh ROUTE TAKEOVER_CHECKPOINT [brake|third_step]
+```
+
+It runs `data_collection/run_files/collect_approach.sh` with
+`evaluation.scripts.collect_with_model` as the collector. That module passes the
+Motion Models learner ([takeover_learner.py](scripts/takeover_learner.py)) and the
+checkpoint's observation recorder ([native_observation_stream.py](scripts/native_observation_stream.py))
+to Data Collection's `collect()`. The capture directory and the follow-up
+`finish_approach.sh` step are unchanged. `python -m evaluation.scripts.verify_forward_intervention`
+checks a packaged takeover collection against the learner checkpoint.

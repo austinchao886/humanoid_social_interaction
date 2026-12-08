@@ -7,6 +7,13 @@ if (( $# > 3 )); then
     echo "Usage: bash data_collection/run_files/collect_approach.sh [ROUTE [TAKEOVER_CHECKPOINT [brake|third_step]]]" >&2
     exit 2
 fi
+# A capture that runs a learner checkpoint needs a collector module that supplies the model
+# (bash evaluation/run_files/collect_with_model.sh sets it). Data Collection loads no models.
+collector="${APPROACH_COLLECTOR_MODULE:-data_collection.scripts.collect_approach}"
+if (( $# >= 2 )) && [[ "$collector" == data_collection.scripts.collect_approach ]]; then
+    echo "A learner checkpoint capture runs through: bash evaluation/run_files/collect_with_model.sh $*" >&2
+    exit 2
+fi
 clip="${EVALUATION_STAND_CLIP:-$root/evaluation/assets/standing/greet26-v1-front}"
 vendor="${APPROACH_VENDOR:-$root/third_party/GR00T-WholeBodyControl}"
 test -f "$clip/body_pos.csv"
@@ -22,7 +29,7 @@ mkdir -p "$out/controller" "$out/bootstrap/stand"
 echo "Capture: $root/$out"
 getent passwd root "$(id -u)" > "$out/passwd"
 git rev-parse HEAD > "$out/source_commit.txt"
-git diff HEAD -- data_collection robot_control > "$out/source.patch"
+git diff HEAD -- data_collection robot_control evaluation motion_models > "$out/source.patch"
 options=()
 if (( $# >= 2 )); then options=(--takeover-checkpoint "$2"); fi
 if (( $# == 3 )); then options+=(--focus "$3"); fi
@@ -45,4 +52,4 @@ docker run --rm --pull=never --network none --cpus 6 --gpus "device=${EVALUATION
     -v "$root/$out/passwd:/etc/passwd:ro" -v "$vendor:$mount/third_party/GR00T-WholeBodyControl:ro" \
     -v "$vendor:/workspace/vendor/GR00T-WholeBodyControl:ro" -w "$mount" \
     --entrypoint "${profile[1]}/bin/python" "${profile[2]}" \
-    -u -m data_collection.scripts.collect_approach "$out"
+    -u -m "$collector" "$out"

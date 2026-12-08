@@ -33,7 +33,7 @@ Run on the experiment host from the reconstructed workspace root, with its SONIC
 
 ```bash
 parent=motion_models/outputs/approach_midrange_v1/final.pt
-bash data_collection/run_files/collect_approach.sh terminal_stall "$parent"
+bash evaluation/run_files/collect_with_model.sh terminal_stall "$parent"
 bash data_collection/run_files/finish_approach.sh "$run_id" "$collection_id"
 MOTION_PRIOR="$PWD/$parent" bash motion_models/run_files/train_masked_flow.sh approach_terminal_v1 --config motion_models/config/approach_terminal_v1.yaml --save-final
 out=evaluation/outputs/approach_terminal_replay
