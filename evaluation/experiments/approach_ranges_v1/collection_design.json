@@ -1,0 +1,30 @@
+{
+  "seed": 391072,
+  "bands": [
+    [
+      1.85,
+      2.65
+    ],
+    [
+      3.3,
+      4.9
+    ],
+    [
+      5.8,
+      7.45
+    ]
+  ],
+  "trained_distances_m": [
+    2.35,
+    4.62,
+    6.54
+  ],
+  "test_distances_m": [
+    2.16,
+    4.18,
+    6.0,
+    7.9
+  ],
+  "checkpoint_sha256": "c06fd4209b580e5a5c53c685693da894d0b1c5059b9a757f994f7adc48cbab61",
+  "selection": "validation-best from one independent 1200-update fit; evaluate once per held-out geometry with both motions"
+}
