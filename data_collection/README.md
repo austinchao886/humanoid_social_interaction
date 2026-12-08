@@ -54,8 +54,9 @@ bash data_collection/run_files/finish_approach.sh run-ID approach_visitor_v1
 ```
 
 Use the pinned SONIC image, the installed SONIC checkout with its planner and
-TensorRT engines, and a standing clip. The default clip is in the sibling
-`socialnav_humanoid_ws/motion_exchange/motions/greet26-v1-front`. Set
+TensorRT engines, and a standing clip. The default clip is the one scripted
+evaluation uses, `evaluation/assets/standing/greet26-v1-front` (Git ignores it;
+see [evaluation/README.md](../evaluation/README.md)). Set
 `EVALUATION_STAND_CLIP` or `APPROACH_VENDOR` for other locations.
 Both commands use an isolated loopback container on GPU 1 by default
 (`EVALUATION_GPU` overrides it). Each acquisition creates a new raw run. For
@@ -188,6 +189,14 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s data_collection/tests 
 
 CLI validation writes JSON to stdout and preserves the input trajectories.
 
+## Read measured episodes from another module
+
+Other modules read selected episodes through
+`data_collection.scripts.dataset_episodes.single_skill_measured_episodes(dataset_id)`.
+It yields each unmixed, non-recovery episode with its split, skill, timestamps,
+joint names and measured joint positions. Select joints by name; the reader does
+not promise a column order.
+
 ## Archived v1 migration tools
 
 The tag `data-collection-before-migration-cleanup` contains the four historical
@@ -215,3 +224,7 @@ Edited motions and cycles are Reference Episodes in normal Collections. The arm
 Collection explicitly uses 14 arm joints; the Beckon reference uses 29 joints.
 No missing leg joints, measured execution or neutral hold durations are fabricated.
 See docs/migration/collection_normalization_report.json for the latest changes.
+
+## Range-randomized approach demonstrations
+
+The [range-fit experiment](../evaluation/experiments/approach_ranges_v1/README.md) contains the selected native route configurations and eight measured recordings indexed by the [training and validation manifest](data/datasets/approach_ranges_v1/manifest.jsonl). From the materialized terminal-approach workspace on the simulation host, run `bash data_collection/run_files/collect_approach.sh ranges_0_hold` after installing the published route settings. Verify and package the result with `bash data_collection/run_files/finish_approach.sh run-ID ranges_0_hold`. The report lists the terminal conditions, packet matching checks and replay prerequisites.

@@ -6,10 +6,10 @@ from pathlib import Path
 
 import yaml
 
-from execution_backend.scripts.config import read_yaml_config
+from common.scripts.config import read_yaml_config
+from common.scripts.workspace import WORKSPACE_ROOT as ROOT
 
 
-ROOT = Path(__file__).resolve().parents[2]
 CONFIG = ROOT / "evaluation/config/config.yaml"
 SCENARIOS = CONFIG.parent / "scenarios"
 

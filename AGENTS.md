@@ -37,7 +37,7 @@ Update the document whose answer changes, in the same change as the code or expe
 
 ## Project owner preferences
 
-- **Source and tests.** Put first-party Python programs and helpers in the owning component's `scripts/` directory. Keep tests in `tests/` and package markers in their packages.
+- **Source and tests.** Put first-party Python programs and helpers in the owning component's `scripts/` directory. Shared helpers without module knowledge go in `common/scripts/`. Keep tests in `tests/` and package markers in their packages.
 - **Runnable tools.** Put Bash entry points in the owning component's `run_files/`. For a user-facing tool, document a directly runnable command such as `bash evaluation/run_files/evaluate.sh --scenario turn_in_place`. In the module README, state the working directory and whether the command runs on the host or inside the SONIC container. Use a workspace-level `run_files/` for tools shared across the whole project.
 - **Configuration.** Put user-editable module defaults in the owning component's `config/config.yaml`. Keep dataset manifests, contracts and trial artifacts in their established formats.
 - **Readability.** Use descriptive names, four-space Python indentation and one statement per line. Separate setup, action and assertions in tests. Split dense control flow into steps a reader can follow.
@@ -48,6 +48,12 @@ Update the document whose answer changes, in the same change as the code or expe
 - Use regular package imports and run CLI modules with `python3 -m ...` from the
   workspace root. Do not use importlib file loaders, sys.path manipulation, or
   function __globals__ to reach shared helpers.
+- Put helpers that several modules need, and that carry no module knowledge, in
+  [common/](common/README.md): the workspace root, YAML settings, JSON files and the
+  SONIC interpreter switch. Reuse them instead of writing a module-local copy or
+  importing a helper from another module. `common` imports no workspace module;
+  module-specific knowledge such as joint orders, dataset layouts or DDS settings
+  stays in its owning module and is reached through that module's public interface.
 - Keep user-facing Docker entry scripts under docker/run_files/ and shared image profiles
   in docker/config/config.yaml. Reuse the existing container management code.
   Execution Backend owns simulation and DDS settings. Robot Control owns SONIC

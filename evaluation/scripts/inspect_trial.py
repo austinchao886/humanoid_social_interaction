@@ -10,6 +10,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy.signal import find_peaks
 
+from evaluation.scripts.approach_scores import approach_scores
 from evaluation.scripts.posture_metrics import posture_examples, switch_latencies
 
 
@@ -42,6 +43,13 @@ def inspect(folder, posture_reference=None):
         edges = [entry["time_s"] for entry in schedule] + [report["settings"]["duration_s"]]
         scores = []
         for i, entry in enumerate(schedule):
+            if entry["skill"] == "approach_visitor":
+                start, end = edges[i:i + 2]
+                result = approach_scores(folder, data, start, end, report.get("nominal_hz", 50))
+                scores.append(dict(skill=entry["skill"], window_s=[start, end], **result))
+                continue
+            if entry["skill"] not in {"wave_greet", "beckon"}:
+                raise ValueError(f"Unsupported scoring skill: {entry['skill']}")
             start = edges[i] + (5.0 if i == 0 else 1.04)
             area = (t >= start) & (t < edges[i + 1])
             if area.sum() < 2:
@@ -67,6 +75,7 @@ def inspect(folder, posture_reference=None):
         keyframes = settings["visitor"]["yaw_keyframes_deg"]
         first_wave_turn = (
             settings.get("mode") != "manual" and schedule[0]["skill"] == "wave_greet"
+            and "peak_times_s" in scores[0]
             and any(start < edges[1] and angle != next_angle
                     for (start, angle), (_, next_angle) in zip(keyframes, keyframes[1:]))
         )
@@ -85,7 +94,12 @@ def inspect(folder, posture_reference=None):
                                 turn=wave_scores(t[turn], right[turn, 1], shoulder[turn]),
                                 max_wave_peak_gap_across_turn_s=max_gap,
                                 facing_away=wave_scores(t[away], right[away, 1], shoulder[away]))
-        if posture_reference is None:
+        gesture_pair = any(a["skill"] != "approach_visitor" and b["skill"] != "approach_visitor"
+                          for a, b in zip(schedule, schedule[1:]))
+        only_gestures = all(s["skill"] != "approach_visitor" for s in schedule)
+        if not (gesture_pair or only_gestures):
+            midpoint = direction = accuracy = None
+        elif posture_reference is None:
             midpoint, direction, accuracy = posture_examples()
         else:
             with np.load(posture_reference, allow_pickle=False) as reference:
