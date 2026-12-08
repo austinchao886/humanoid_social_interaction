@@ -280,6 +280,10 @@ Collection explicitly uses 14 arm joints; the Beckon reference uses 29 joints.
 No missing leg joints, measured execution or neutral hold durations are fabricated.
 See docs/migration/collection_normalization_report.json for the latest changes.
 
+## Near-visitor Teacher handover in simulation
+
+The optional `HandoverFrame.near_turn` command is for a stationary visitor already near the target distance. Evaluation starts it at the recorded 12 s handoff. It uses the torso bearing and converts navigation commands into the native planner's initial pelvis frame. The evaluation launcher accepts `paced` to use the adjusted Teacher and `baseline` to use the original Teacher. See the [experiment and measured range](../evaluation/experiments/torso30_teacher_v1/README.md).
+
 ## Terminal approach from 2 m
 
 Terminal approach demonstrations start with the step-1200 learner 2 m from a stationary visitor. From the reconstructed workspace root on the simulation host, run `bash data_collection/run_files/collect_approach.sh terminal_stall motion_models/outputs/approach_midrange_v1/final.pt`. Finish each successful handoff using `bash data_collection/run_files/finish_approach.sh RUN_ID terminal_stall_ID`. The [terminal approach experiment](../evaluation/experiments/approach_terminal_v1/README.md) specifies the 1.05–1.32 m handoff and post-capture checks.

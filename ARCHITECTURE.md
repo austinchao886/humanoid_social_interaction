@@ -26,6 +26,8 @@ Every module may also import the shared helpers in [common/](common/README.md), 
 
 Evaluation selects the scene, checkpoint and skill schedule, coordinates the control loop and records what G1 actually did. In the current scripted loop, Evaluation passes Backend measurements to the policy in Python. The native SONIC controller receives robot state through the simulator's DDS bridge.
 
+For the [near-visitor simulation probe](evaluation/experiments/torso30_teacher_v1/README.md), Evaluation restores the archived learner stance and measures the free simulation. Data Collection supplies the [native Teacher navigation command](data_collection/scripts/near_visitor_teacher.py), which Evaluation passes to the existing Robot Control planner interface.
+
 ## Six modules and their interfaces
 
 | Module | Responsibility and outputs | Interfaces and dependencies |
