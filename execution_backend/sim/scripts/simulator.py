@@ -5,9 +5,9 @@ import os
 import threading
 from pathlib import Path
 
-from execution_backend.sim.scripts.python_env import use_sonic_python
+from common.scripts.sonic_python import use_sonic_python
+from common.scripts.workspace import WORKSPACE_ROOT as WORKSPACE
 
-WORKSPACE = Path(__file__).resolve().parents[3]
 
 # The Unitree bridge bundled with SONIC uses these topic names internally.
 SONIC_TOPICS = {

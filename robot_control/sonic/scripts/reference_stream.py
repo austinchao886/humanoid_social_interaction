@@ -9,7 +9,7 @@ import zmq
 from gear_sonic.envs.env_utils.joint_utils import G1_ISAACLab_ORDER
 from gear_sonic.utils.teleop.zmq.zmq_planner_sender import pack_pose_message
 
-from execution_backend.scripts.config import read_yaml_config
+from common.scripts.config import read_yaml_config
 
 CONFIG = Path(__file__).resolve().parents[1] / "config/config.yaml"
 POSE_TOPIC = b"pose"

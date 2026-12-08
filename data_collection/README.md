@@ -43,6 +43,168 @@ Unknown groups are null: those episodes may pass storage validation but must not
 used for training until grouping is resolved. Model-required optional fields and
 quality acceptance must also be checked by the consuming Motion Models pipeline.
 
+## Collect an approach_visitor demonstration
+
+From the workspace root on the Linux GPU host, run:
+
+```sh
+bash data_collection/run_files/collect_approach.sh
+# Replace run-ID with the directory name printed by the collector.
+bash data_collection/run_files/finish_approach.sh run-ID approach_visitor_v1
+```
+
+Use the pinned SONIC image, the installed SONIC checkout with its planner and
+TensorRT engines, and a standing clip. The default clip is the one scripted
+evaluation uses, `evaluation/assets/standing/greet26-v1-front` (Git ignores it;
+see [evaluation/README.md](../evaluation/README.md)). Set
+`EVALUATION_STAND_CLIP` or `APPROACH_VENDOR` for other locations.
+Both commands use an isolated loopback container on GPU 1 by default
+(`EVALUATION_GPU` overrides it). Each acquisition creates a new raw run. For
+a new accepted collection, choose an unused collection ID.
+
+The settings in `config/config.yaml` specify the route and teacher gains. The
+teacher uses visitor position and velocity to drive the native SONIC planner.
+During acquisition the G1 moves under MuJoCo physics. The 200 Hz trace retains
+the full robot pose and simulated visitor. Each 50 Hz native packet contains
+the measured joint angles and contemporaneous planner reference. Preparation
+matches all 29 angles to a unique physical substep and checks packet sequence,
+coverage, active planner and elapsed time. The skill mask belongs to Motion Models.
+
+The finishing command writes the measured replay, distance CSV/plot, metrics and
+validation report under `data/raw/approach_visitor/run-ID/`. Horizontal distance
+is measured from the G1 pelvis to the visitor center. The collection under
+`data/processed/approach_visitor/` is published after the behavior gates and
+the Dataset Contract v1 training validator pass. Raw runs and collections are
+local data artifacts. This single route supplies one episode in one group.
+
+**Recorded run `run-iO2rzcMJ`.** The G1 started at 2.000 m. During the stationary
+visitor's turn (10–12.5 s), separation was 0.899–0.901 m and pelvis drift was
+1.8 mm. While the visitor walked away at 0.20 m/s (14–20 s), separation was
+0.854–1.012 m. The run ended at 0.865 m with 13.1° maximum torso-facing error
+over the whole run and zero visitor contacts. The validator accepted one episode
+with 1,300 paired samples and zero warnings. Three earlier tuning runs were
+excluded for distance, idle or facing errors.
+
+### Turn toward stationary and incoming visitors
+
+From the Linux GPU host in the workspace root, select an optional route:
+
+```sh
+bash data_collection/run_files/collect_approach.sh incoming_right
+bash data_collection/run_files/finish_approach.sh run-ID approach_incoming_right_v1
+```
+
+Choose `static_left`, `static_right`, `incoming_left` or `incoming_right`.
+Omitting the route selects the original `turn_follow` demonstration. Bearings and
+initial visitor headings are relative to G1's torso at the end of standing
+initialization. Incoming visitors walk in a straight line with a small course
+offset toward the starting robot location. The settings snapshot includes the
+selected route, visitor speed, walk interval and teacher parameters.
+
+The teacher sends zero translational speed while turning until the measured torso
+faces within 12° for ten consecutive control ticks. For a closing visitor it
+projects relative velocity onto the line of sight to anticipate the gap, then
+commands a slower forward step, idle or a backward step. The facing command
+continues to point toward the visitor. Each route has its own episode and group ID.
+
+| Recorded route | Initial bearing | Visitor speed | Start of translation | Final gap | Largest measured retreat |
+|---|---:|---:|---:|---:|---:|
+| `static_left` · `run-dHEYDxoP` | +65° | 0 | 1.40 s | 0.915 m | — |
+| `static_right` · `run-yHJRk3vg` | −55° | 0 | 1.56 s | 0.917 m | — |
+| `incoming_left` · `run-LDk49lB4` | +50° | 0.10 m/s | 1.18 s | 0.865 m | 0.625 m |
+| `incoming_right` · `run-t4JC2B0S` | −55° | 0.15 m/s | 1.72 s | 0.985 m | 0.840 m |
+
+The translation times mark release of the first walking command. During the turn,
+maximum measured pelvis displacement ranged from 2.0 to 5.0 cm. For incoming
+visitors, the fraction of physics samples within 0.80–1.00 m after first entering
+the band and before the visitor stopped was 100% (left) and 96.1% (right). Retreat
+is the largest drop in cumulative measured pelvis travel projected onto torso
+forward during the visitor walk. All four runs ended in band, with zero visitor
+contacts. After turn release, the largest 95th-percentile facing error was 10.7°
+and the single largest error was 15.2°. Each accepted episode spans 23 s with
+1,150 aligned planner packets. Two earlier incoming runs were excluded, one for
+contact and one for spending too little of its tracking interval in band.
+
+### Matched approach pilot
+
+The `approach_pilot` families in `config/config.yaml` fix distance, bearing, speed
+and split before recording. Families a–e train, f validates, and g–h are held
+out for closed-loop testing. Each tests hold, incoming, away and reversal. For
+the revised teacher the visitor ramps up and down and pauses before reversing.
+The raw settings distinguish these clips from early constant-speed captures.
+
+From the workspace root on the Linux GPU host:
+
+```sh
+bash data_collection/run_files/collect_approach.sh pilot_c_reverse
+bash data_collection/run_files/finish_approach.sh run-ID pilot_c_reverse_NEW_ID
+```
+
+The paired collection's metadata gives the route family as its group ID.
+`pilot_metrics.py` measures turn drift, facing, contact, distance and actual signed
+movement from physics. Admission requires a final two seconds inside 0.80–1.00 m,
+at least 75% in that band in the tracking interval, minimum distance at least
+0.75 m, the requested motion response, and zero visitor contacts. Evaluation uses
+these same checks on learned physical trajectories. To build a fresh selection,
+run `python3 -m data_collection.scripts.select_approach_pilot OUTPUT COLLECTION...`
+with the accepted collection directories. It includes the original gesture
+selection, validates grouping and hashes, then publishes the manifest.
+
+## Collect a retreat or side-step demonstration
+
+From the workspace root on the Linux GPU host, run the existing collector with
+`retreat_stop`, `pass_left` or `pass_right`. It prints a fresh capture directory.
+Supply that run ID and a new collection name to render and validate it.
+
+```sh
+bash data_collection/run_files/collect_approach.sh retreat_stop
+bash data_collection/run_files/finish_approach.sh run-ID approach_retreat_stop_v1
+```
+
+All three recipes start at 0.94 m. The visitor approaches at 0.085 m/s and
+either stops or accelerates toward 0.26 m/s on a straight course offset by
+±9°. The demonstration controller uses measured relative position and velocity.
+Inside 0.90 m it requests a backstep. A sustained predicted loss of clearance
+in the visitor's path triggers a lateral step toward the nearer edge. It
+keeps facing the visitor and holds the selected side while they pass. The
+distance can increase once the visitor walks past. A short dip during slow
+backward walking gets a longer recovery interval before triggering a side-step.
+
+`data_collection/config/config.yaml` owns the visitor geometry and response
+parameters. The capture's `metrics.json`, `distance.csv`, `distance.png` and
+`replay.capture.mp4` describe the measured MuJoCo trajectory. An accepted
+collection requires the physical behavior checks, uniquely matched native
+references, and Dataset Contract v1 training validation. The pass checks use
+the G1 collision geometry and visitor proxy radius to measure clearance from
+the visitor's entire straight lane. See the [measured trials](docs/approach_yield.md).
+
+## Collect a correction from a stalled model
+
+From the Linux GPU workspace root, pass the experimental learner as the second
+argument. Provision it inside the worktree used by the simulation.
+
+```sh
+learner=motion_models/outputs/approach_yield_fit_v1_step2400/fixed_step.pt
+bash data_collection/run_files/collect_approach.sh pass_left "$learner"
+bash data_collection/run_files/finish_approach.sh run-ID correction_pass_left_new
+```
+
+Use `retreat_stop`, `pass_left` or `pass_right`. The model controls the tracker
+from its normal streaming warmup. A shadow copy of the yielding teacher observes
+the evolving robot. It requests an intervention after 0.20 s of desired motion
+with less than 0.035 m of pelvis progress in the requested direction. The
+tracker switches to native planner mode in the same physics session. The
+visitor continues on its original clock.
+
+The raw capture preserves the whole approach to the switch, native motion names,
+measured joints, target packets and the exact learner digest. The paired
+correction retains 0.60 s of pre-request history and 2.60 s of planner labels.
+A contiguous planner suffix, exact joint-to-physics alignment, zero visitor
+contact and a directed teacher step are required. The metadata field
+`provenance.parameters.behavior.first_teacher_frame` is the first confirmed
+expert-target index in the packaged episode. Supervised future knots must all
+fall on or after this index. The existing `group_id` keeps route repeats together.
+
 ## Replay one episode in MuJoCo
 
 Edit `collection` and `episode` at the top of `run_files/replay.sh`. Use a path
@@ -82,6 +244,14 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s data_collection/tests 
 
 CLI validation writes JSON to stdout and preserves the input trajectories.
 
+## Read measured episodes from another module
+
+Other modules read selected episodes through
+`data_collection.scripts.dataset_episodes.single_skill_measured_episodes(dataset_id)`.
+It yields each unmixed, non-recovery episode with its split, skill, timestamps,
+joint names and measured joint positions. Select joints by name; the reader does
+not promise a column order.
+
 ## Archived v1 migration tools
 
 The tag `data-collection-before-migration-cleanup` contains the four historical
@@ -113,3 +283,30 @@ See docs/migration/collection_normalization_report.json for the latest changes.
 ## Near-visitor Teacher handover in simulation
 
 The optional `HandoverFrame.near_turn` command is for a stationary visitor already near the target distance. Evaluation starts it at the recorded 12 s handoff. It uses the torso bearing and converts navigation commands into the native planner's initial pelvis frame. The evaluation launcher accepts `paced` to use the adjusted Teacher and `baseline` to use the original Teacher. See the [experiment and measured range](../evaluation/experiments/torso30_teacher_v1/README.md).
+
+## Terminal approach from 2 m
+
+Terminal approach demonstrations start with the step-1200 learner 2 m from a stationary visitor. From the reconstructed workspace root on the simulation host, run `bash data_collection/run_files/collect_approach.sh terminal_stall motion_models/outputs/approach_midrange_v1/final.pt`. Finish each successful handoff using `bash data_collection/run_files/finish_approach.sh RUN_ID terminal_stall_ID`. The [terminal approach experiment](../evaluation/experiments/approach_terminal_v1/README.md) specifies the 1.05–1.32 m handoff and post-capture checks.
+
+The [midrange intervention experiment](../evaluation/experiments/approach_midrange_v1/README.md) documents admission of measured two- and three-step takeovers, including distance, learner speed and teacher facing.
+
+The [forward-stall intervention experiment](../evaluation/experiments/approach_forward_takeover_v1/README.md) documents the simulated learner-to-Native-Teacher capture, paired trajectory admission and source checks.
+
+For a braking demonstration, run these commands from the Linux workspace root.
+Use the capture ID printed by the first command.
+
+```sh
+bash data_collection/run_files/collect_approach.sh retreat_stop motion_models/outputs/approach_takeover_v1/final.pt brake
+bash data_collection/run_files/finish_approach.sh run-ID brake_new
+```
+
+The visitor must have started moving. Transfer requires at least 5 cm of actual
+backward travel, 0.08 m/s filtered backward speed and a gap within 0.16 m of
+0.90 m. The expert continues through the visitor's stop. The last two seconds
+must stay within 0.80–1.00 m, with at most 5 cm of pelvis drift and a 95th
+percentile speed of at most 0.06 m/s (0.4-second velocity average). Visitor
+contact disqualifies the clip. Only confirmed native planner targets are labels.
+
+## Range-randomized approach demonstrations
+
+The [range-fit experiment](../evaluation/experiments/approach_ranges_v1/README.md) contains the selected native route configurations and eight measured recordings indexed by the [training and validation manifest](data/datasets/approach_ranges_v1/manifest.jsonl). From the materialized terminal-approach workspace on the simulation host, run `bash data_collection/run_files/collect_approach.sh ranges_0_hold` after installing the published route settings. Verify and package the result with `bash data_collection/run_files/finish_approach.sh run-ID ranges_0_hold`. The report lists the terminal conditions, packet matching checks and replay prerequisites.

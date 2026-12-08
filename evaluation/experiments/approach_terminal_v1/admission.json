@@ -1,0 +1,544 @@
+{
+  "validation": {
+    "dataset_id": "approach_terminal_v1",
+    "status": "passed",
+    "episodes": 16,
+    "collections": 16,
+    "errors": [],
+    "training_blockers": [],
+    "model_requirements": "not checked; this validates files, contracts and split grouping only"
+  },
+  "corrections": [
+    {
+      "collection": "terminal_stall_03",
+      "raw": "run-s9DWKiq5",
+      "frames": 555,
+      "first_band_episode_s": 1.730000000000885,
+      "max_joint_match_rad": 9.388102859761244e-08,
+      "max_observation_error": 1.1920928955078125e-07,
+      "max_target_error": 5.960464477539063e-08,
+      "behavior_passed": true,
+      "contact_samples": 0,
+      "first_teacher_frame": 32,
+      "planner_s": 5.445000000002786,
+      "final_gap_m": 0.9366486293719557,
+      "final_2s_drift_m": 0.0189740243845036,
+      "final_speed_p95_m_s": 0.03776626668740087,
+      "teacher_step_m": 0.22910207355262047,
+      "settled_facing_p95_deg": 1.7437177780327668,
+      "in_range_phase_facing_p95_deg": 4.7724928599496055,
+      "request_s": 5.38,
+      "phase": "forward",
+      "request_gap_m": 1.1556058528545716,
+      "pre_progress_m": 0.8443941471454284,
+      "pre_speed_m_s": 0.028289456059320237,
+      "axis": [
+        0.9799484189020035,
+        -0.19925133949728807
+      ],
+      "learner_landings": [
+        {
+          "time_s": 1.730000000000885,
+          "side": "right",
+          "forward_m": 0.3966233344283743
+        },
+        {
+          "time_s": 2.3900000000012227,
+          "side": "left",
+          "forward_m": 0.1950298179555631
+        },
+        {
+          "time_s": 2.9250000000014964,
+          "side": "left",
+          "forward_m": 0.27250812427907606
+        },
+        {
+          "time_s": 4.580000000002343,
+          "side": "right",
+          "forward_m": 0.44927110845905305
+        },
+        {
+          "time_s": 5.240000000002681,
+          "side": "left",
+          "forward_m": 0.0503951607671308
+        }
+      ],
+      "learner_streak": 1,
+      "confirmed_gap_m": 1.1634787919587253,
+      "learner_forward_steps": 5,
+      "teacher_forward_steps": 2,
+      "teacher_landings": [
+        {
+          "time_s": 6.110000000003126,
+          "side": "left",
+          "forward_m": 0.35270266827315266,
+          "airborne_s": 0.4250000000002174,
+          "streak": 1
+        },
+        {
+          "time_s": 6.855000000003507,
+          "side": "right",
+          "forward_m": 0.12315187946489148,
+          "airborne_s": 0.15000000000007674,
+          "streak": 1
+        }
+      ],
+      "peak_teacher_closing_m_s": 0.29989461470053713,
+      "final_closing_abs_p95_m_s": 0.024992323650930848,
+      "tight_hold": true,
+      "admitted": true,
+      "expert_windows": 133,
+      "first_supervised_target_frame": 32,
+      "label_end_episode_s": 4.385000100002244
+    },
+    {
+      "collection": "terminal_stall_04",
+      "raw": "run-IYlrwLw1",
+      "frames": 563,
+      "first_band_episode_s": 2.305000000001179,
+      "max_joint_match_rad": 9.77087230278319e-08,
+      "max_observation_error": 1.1920928955078125e-07,
+      "max_target_error": 5.960464477539063e-08,
+      "behavior_passed": true,
+      "contact_samples": 0,
+      "first_teacher_frame": 35,
+      "planner_s": 5.330000000002727,
+      "final_gap_m": 0.9278302623421727,
+      "final_2s_drift_m": 0.02232376722224852,
+      "final_speed_p95_m_s": 0.01847652928908023,
+      "teacher_step_m": 0.26165151915473117,
+      "settled_facing_p95_deg": 1.5835156863003705,
+      "in_range_phase_facing_p95_deg": 6.291158778549213,
+      "request_s": 5.24,
+      "phase": "forward",
+      "request_gap_m": 1.129188612803795,
+      "pre_progress_m": 0.8708113871962051,
+      "pre_speed_m_s": 0.032569336148394856,
+      "axis": [
+        0.9945666562289721,
+        -0.10410171140534416
+      ],
+      "learner_landings": [
+        {
+          "time_s": 1.8500000000009464,
+          "side": "right",
+          "forward_m": 0.474294506592871
+        },
+        {
+          "time_s": 2.0750000000010616,
+          "side": "left",
+          "forward_m": 0.06301968404244473
+        },
+        {
+          "time_s": 2.785000000001425,
+          "side": "left",
+          "forward_m": 0.48187388214093985
+        },
+        {
+          "time_s": 4.545000000002325,
+          "side": "right",
+          "forward_m": 0.3461294745194776
+        },
+        {
+          "time_s": 5.195000000002658,
+          "side": "left",
+          "forward_m": 0.12689591855211257
+        }
+      ],
+      "learner_streak": 3,
+      "confirmed_gap_m": 1.1339192780511325,
+      "learner_forward_steps": 5,
+      "teacher_forward_steps": 2,
+      "teacher_landings": [
+        {
+          "time_s": 5.780000000002957,
+          "side": "left",
+          "forward_m": 0.1409431313492433,
+          "airborne_s": 0.10500000000005372,
+          "streak": 1
+        },
+        {
+          "time_s": 7.085000000003625,
+          "side": "right",
+          "forward_m": 0.3752571635828639,
+          "airborne_s": 0.3600000000001842,
+          "streak": 1
+        }
+      ],
+      "peak_teacher_closing_m_s": 0.30007319667341575,
+      "final_closing_abs_p95_m_s": 0.015503492708192087,
+      "tight_hold": true,
+      "admitted": true,
+      "expert_windows": 183,
+      "first_supervised_target_frame": 35,
+      "label_end_episode_s": 5.445000100002786
+    }
+  ],
+  "excluded_finished": [
+    {
+      "collection": "terminal_stall_06",
+      "raw": "run-vJfMikeH",
+      "frames": 552,
+      "first_band_episode_s": 1.9650000000010053,
+      "max_joint_match_rad": 9.934795928285177e-08,
+      "max_observation_error": 1.1920928955078125e-07,
+      "max_target_error": 2.9802322387695312e-08,
+      "behavior_passed": true,
+      "contact_samples": 0,
+      "first_teacher_frame": 34,
+      "planner_s": 5.510000000002819,
+      "final_gap_m": 0.9229246131919102,
+      "final_2s_drift_m": 0.005579411362866279,
+      "final_speed_p95_m_s": 0.0096629173587206,
+      "teacher_step_m": 0.1882596193891779,
+      "settled_facing_p95_deg": 1.2810390252388573,
+      "in_range_phase_facing_p95_deg": 4.705108799566055,
+      "request_s": 5.42,
+      "phase": "forward",
+      "request_gap_m": 1.0612312179108851,
+      "pre_progress_m": 0.9387687820891146,
+      "pre_speed_m_s": 0.03218868416154719,
+      "axis": [
+        0.9795693090891573,
+        -0.20110685888499943
+      ],
+      "learner_landings": [
+        {
+          "time_s": 1.93500000000099,
+          "side": "right",
+          "forward_m": 0.4339002179316014
+        },
+        {
+          "time_s": 2.590000000001325,
+          "side": "left",
+          "forward_m": 0.24862685223024233
+        },
+        {
+          "time_s": 2.8650000000014657,
+          "side": "left",
+          "forward_m": 0.23404181889977976
+        },
+        {
+          "time_s": 3.6500000000018673,
+          "side": "left",
+          "forward_m": 0.16010089252355675
+        },
+        {
+          "time_s": 4.600000000002353,
+          "side": "right",
+          "forward_m": 0.41659484256792756
+        },
+        {
+          "time_s": 5.295000000002709,
+          "side": "left",
+          "forward_m": 0.07054220203420425
+        }
+      ],
+      "learner_streak": 3,
+      "confirmed_gap_m": 1.060372726803775,
+      "learner_forward_steps": 6,
+      "teacher_forward_steps": 3,
+      "teacher_landings": [
+        {
+          "time_s": 5.930000000003034,
+          "side": "left",
+          "forward_m": 0.08941758122362942,
+          "airborne_s": 0.06500000000003325,
+          "streak": 5
+        },
+        {
+          "time_s": 6.5550000000033535,
+          "side": "left",
+          "forward_m": 0.14009176478001617,
+          "airborne_s": 0.24500000000012534,
+          "streak": 1
+        },
+        {
+          "time_s": 7.160000000003663,
+          "side": "right",
+          "forward_m": 0.1961023167335233,
+          "airborne_s": 0.24000000000012278,
+          "streak": 2
+        }
+      ],
+      "peak_teacher_closing_m_s": 0.26250382957176993,
+      "final_closing_abs_p95_m_s": 0.00677034526235162,
+      "tight_hold": true,
+      "admitted": false
+    },
+    {
+      "collection": "terminal_stall_07",
+      "raw": "run-IR9baMfH",
+      "frames": 558,
+      "first_band_episode_s": 1.8150000000009285,
+      "max_joint_match_rad": 9.722448085804029e-08,
+      "max_observation_error": 1.1920928955078125e-07,
+      "max_target_error": 5.960464477539063e-08,
+      "behavior_passed": true,
+      "contact_samples": 0,
+      "first_teacher_frame": 34,
+      "planner_s": 5.41500000000277,
+      "final_gap_m": 0.9581514219604466,
+      "final_2s_drift_m": 0.008571826795501232,
+      "final_speed_p95_m_s": 0.008892001757298275,
+      "teacher_step_m": 0.20643438786992818,
+      "settled_facing_p95_deg": 2.618656809730942,
+      "in_range_phase_facing_p95_deg": 7.099059772675678,
+      "request_s": 5.32,
+      "phase": "forward",
+      "request_gap_m": 1.1420152689690342,
+      "pre_progress_m": 0.8579847310309658,
+      "pre_speed_m_s": 0.014531730170500705,
+      "axis": [
+        0.9743055815111348,
+        -0.22523017967459358
+      ],
+      "learner_landings": [
+        {
+          "time_s": 1.8750000000009592,
+          "side": "right",
+          "forward_m": 0.4126243334066242
+        },
+        {
+          "time_s": 2.6400000000013506,
+          "side": "left",
+          "forward_m": 0.31465942143188524
+        },
+        {
+          "time_s": 2.7400000000014018,
+          "side": "left",
+          "forward_m": 0.10687818109592806
+        },
+        {
+          "time_s": 3.7250000000019057,
+          "side": "left",
+          "forward_m": 0.15530029954458502
+        },
+        {
+          "time_s": 4.505000000002305,
+          "side": "right",
+          "forward_m": 0.3910459251341686
+        },
+        {
+          "time_s": 5.185000000002653,
+          "side": "left",
+          "forward_m": 0.08486676247774616
+        }
+      ],
+      "learner_streak": 3,
+      "confirmed_gap_m": 1.149950009459152,
+      "learner_forward_steps": 6,
+      "teacher_forward_steps": 2,
+      "teacher_landings": [
+        {
+          "time_s": 6.190000000003167,
+          "side": "left",
+          "forward_m": 0.3119910049495993,
+          "airborne_s": 0.25500000000013046,
+          "streak": 1
+        },
+        {
+          "time_s": 7.325000000003747,
+          "side": "right",
+          "forward_m": 0.09525456253120579,
+          "airborne_s": 0.10000000000005116,
+          "streak": 2
+        }
+      ],
+      "peak_teacher_closing_m_s": 0.3379160788949387,
+      "final_closing_abs_p95_m_s": 0.008798845877417178,
+      "tight_hold": false,
+      "admitted": false
+    },
+    {
+      "collection": "terminal_stall_08",
+      "raw": "run-kFVsPZ2I",
+      "frames": 561,
+      "first_band_episode_s": 1.9700000000010078,
+      "max_joint_match_rad": 9.870661791847909e-08,
+      "max_observation_error": 1.1920928955078125e-07,
+      "max_target_error": 5.960464477539063e-08,
+      "behavior_passed": true,
+      "contact_samples": 0,
+      "first_teacher_frame": 33,
+      "planner_s": 5.3100000000027165,
+      "final_gap_m": 0.8910761235579648,
+      "final_2s_drift_m": 0.02575769597242002,
+      "final_speed_p95_m_s": 0.026890850983947414,
+      "teacher_step_m": 0.17713756178210183,
+      "settled_facing_p95_deg": 2.3894176369602724,
+      "in_range_phase_facing_p95_deg": 5.25385453161022,
+      "request_s": 5.24,
+      "phase": "forward",
+      "request_gap_m": 1.058847928781893,
+      "pre_progress_m": 0.941152071218107,
+      "pre_speed_m_s": 0.01010816871821473,
+      "axis": [
+        0.9753795610280495,
+        -0.22053279105096726
+      ],
+      "learner_landings": [
+        {
+          "time_s": 1.8600000000009516,
+          "side": "right",
+          "forward_m": 0.41952601234699083
+        },
+        {
+          "time_s": 2.725000000001394,
+          "side": "left",
+          "forward_m": 0.40759892426418487
+        },
+        {
+          "time_s": 3.3650000000017215,
+          "side": "left",
+          "forward_m": 0.14475359752872752
+        },
+        {
+          "time_s": 4.510000000002307,
+          "side": "right",
+          "forward_m": 0.5363892457629209
+        },
+        {
+          "time_s": 5.1300000000026245,
+          "side": "left",
+          "forward_m": 0.1152207229917912
+        }
+      ],
+      "learner_streak": 3,
+      "confirmed_gap_m": 1.0671907081731093,
+      "learner_forward_steps": 5,
+      "teacher_forward_steps": 4,
+      "teacher_landings": [
+        {
+          "time_s": 5.720000000002926,
+          "side": "left",
+          "forward_m": 0.2371379669400394,
+          "airborne_s": 0.1900000000000972,
+          "streak": 1
+        },
+        {
+          "time_s": 6.310000000003228,
+          "side": "right",
+          "forward_m": 0.04574384716933666,
+          "airborne_s": 0.07000000000003581,
+          "streak": 1
+        },
+        {
+          "time_s": 6.965000000003563,
+          "side": "right",
+          "forward_m": 0.3041063560428301,
+          "airborne_s": 0.26500000000013557,
+          "streak": 1
+        },
+        {
+          "time_s": 12.070000000006175,
+          "side": "left",
+          "forward_m": 0.061013531539919175,
+          "airborne_s": 0.08000000000004093,
+          "streak": 1
+        }
+      ],
+      "peak_teacher_closing_m_s": 0.24951869162569307,
+      "final_closing_abs_p95_m_s": 0.020492404506022216,
+      "tight_hold": true,
+      "admitted": false
+    },
+    {
+      "collection": "terminal_stall_19",
+      "raw": "run-SIfPex2d",
+      "frames": 524,
+      "first_band_episode_s": 2.2350000000011434,
+      "max_joint_match_rad": 9.329410800147275e-08,
+      "max_observation_error": 1.1920928955078125e-07,
+      "max_target_error": 2.9802322387695312e-08,
+      "behavior_passed": true,
+      "contact_samples": 0,
+      "first_teacher_frame": 33,
+      "planner_s": 6.065000000003103,
+      "final_gap_m": 0.9134736352624685,
+      "final_2s_drift_m": 0.005817059622511259,
+      "final_speed_p95_m_s": 0.01318615409133642,
+      "teacher_step_m": 0.27757496794723124,
+      "settled_facing_p95_deg": 2.5123571251991406,
+      "in_range_phase_facing_p95_deg": 7.36579675815884,
+      "request_s": 6.0,
+      "phase": "forward",
+      "request_gap_m": 1.1812989575475559,
+      "pre_progress_m": 0.8187010424524439,
+      "pre_speed_m_s": 0.01783420516840715,
+      "axis": [
+        0.9921441608816868,
+        -0.12509981626035102
+      ],
+      "learner_landings": [
+        {
+          "time_s": 1.8300000000009362,
+          "side": "right",
+          "forward_m": 0.40318408695822444
+        },
+        {
+          "time_s": 2.635000000001348,
+          "side": "left",
+          "forward_m": 0.31231764558988007
+        },
+        {
+          "time_s": 3.450000000001765,
+          "side": "left",
+          "forward_m": 0.1324859356174472
+        },
+        {
+          "time_s": 5.210000000002665,
+          "side": "right",
+          "forward_m": 0.47481102731400576
+        },
+        {
+          "time_s": 5.900000000003018,
+          "side": "left",
+          "forward_m": 0.12368128998319783
+        }
+      ],
+      "learner_streak": 3,
+      "confirmed_gap_m": 1.1927016019118546,
+      "learner_forward_steps": 5,
+      "teacher_forward_steps": 4,
+      "teacher_landings": [
+        {
+          "time_s": 6.855000000003507,
+          "side": "left",
+          "forward_m": 0.2666093321441353,
+          "airborne_s": 0.3350000000001714,
+          "streak": 1
+        },
+        {
+          "time_s": 7.455000000003814,
+          "side": "right",
+          "forward_m": 0.42654307206113495,
+          "airborne_s": 0.49500000000025324,
+          "streak": 2
+        },
+        {
+          "time_s": 10.28000000000526,
+          "side": "right",
+          "forward_m": 0.2222394496202862,
+          "airborne_s": 0.1800000000000921,
+          "streak": 1
+        },
+        {
+          "time_s": 10.440000000005341,
+          "side": "left",
+          "forward_m": 0.03616990790483898,
+          "airborne_s": 0.040000000000020464,
+          "streak": 2
+        }
+      ],
+      "peak_teacher_closing_m_s": 0.3561551214320885,
+      "final_closing_abs_p95_m_s": 0.007866478348336118,
+      "tight_hold": true,
+      "admitted": false
+    }
+  ],
+  "windows": {
+    "train": 4723,
+    "val": 781
+  }
+}

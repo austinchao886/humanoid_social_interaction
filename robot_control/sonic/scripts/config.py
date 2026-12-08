@@ -3,7 +3,7 @@
 import os
 import pathlib
 
-from execution_backend.scripts.config import read_yaml_config
+from common.scripts.config import read_yaml_config
 from execution_backend.sim.scripts.connection import load_sim_settings
 from execution_backend.sim.scripts.runtime import load_sonic_profile
 

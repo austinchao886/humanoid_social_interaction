@@ -29,7 +29,7 @@ settings["approach_visitor"].update(
 path.write_text(yaml.safe_dump(settings, sort_keys=False))
 PY
 
-clip="${EVALUATION_STAND_CLIP:-$(dirname "$root")/socialnav_humanoid_ws/motion_exchange/motions/greet26-v1-front}"
+clip="${EVALUATION_STAND_CLIP:-$root/evaluation/assets/standing/greet26-v1-front}"
 vendor="${APPROACH_VENDOR:-$root/third_party/GR00T-WholeBodyControl}"
 test -f "$clip/body_pos.csv"
 test -f "$vendor/gear_sonic_deploy/planner/target_vel/V2/planner_sonic.onnx"
