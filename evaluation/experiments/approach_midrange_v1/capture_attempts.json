@@ -1,0 +1,599 @@
+[
+  {
+    "attempt": 1,
+    "raw": "run-TGek42cx",
+    "admitted": false,
+    "collection": null,
+    "reason": "No eligible handover"
+  },
+  {
+    "attempt": 2,
+    "raw": "run-V0lqKDN7",
+    "admitted": false,
+    "collection": null,
+    "reason": "No eligible handover"
+  },
+  {
+    "attempt": 3,
+    "raw": "run-R5BaQkdj",
+    "admitted": false,
+    "collection": null,
+    "reason": "No eligible handover"
+  },
+  {
+    "attempt": 4,
+    "raw": "run-ZFP7H5fV",
+    "admitted": false,
+    "collection": null,
+    "reason": "No eligible handover"
+  },
+  {
+    "attempt": 5,
+    "raw": "run-XMfIKEXB",
+    "admitted": false,
+    "collection": null,
+    "reason": "No eligible handover"
+  },
+  {
+    "attempt": 6,
+    "raw": "run-zjmD5IAi",
+    "admitted": false,
+    "collection": null,
+    "reason": "No eligible handover"
+  },
+  {
+    "attempt": 7,
+    "raw": "run-JejhmFRc",
+    "admitted": false,
+    "collection": null,
+    "behavior": {
+      "behavior_passed": false,
+      "contact_samples": 0,
+      "first_teacher_frame": 35,
+      "planner_s": 3.270000000001673,
+      "final_gap_m": 0.9117857756282886,
+      "final_2s_drift_m": 0.004272458754541246,
+      "final_speed_p95_m_s": 0.003958308121478272,
+      "teacher_step_m": 0.40762709485901494,
+      "settled_facing_p95_deg": 18.10659258166636,
+      "in_range_phase_facing_p95_deg": 19.74535059907732,
+      "request_s": 3.18,
+      "phase": "forward",
+      "request_gap_m": 1.668194418982472,
+      "pre_progress_m": 0.33180558101752844,
+      "pre_speed_m_s": 0.028956023273214008,
+      "axis": [
+        0.9998917870088594,
+        0.014711025532909693
+      ],
+      "learner_landings": [
+        {
+          "time_s": 2.140000000001095,
+          "side": "right",
+          "forward_m": 0.30861583687687716
+        },
+        {
+          "time_s": 3.020000000001545,
+          "side": "left",
+          "forward_m": 0.307758855063872
+        }
+      ],
+      "learner_streak": 2
+    }
+  },
+  {
+    "attempt": 8,
+    "raw": "run-gbrOVarB",
+    "admitted": false,
+    "collection": null,
+    "behavior": {
+      "behavior_passed": false,
+      "contact_samples": 0,
+      "first_teacher_frame": 35,
+      "planner_s": 3.2400000000016576,
+      "final_gap_m": 0.957945236170575,
+      "final_2s_drift_m": 0.010602516824593778,
+      "final_speed_p95_m_s": 0.00929697181910814,
+      "teacher_step_m": 0.3995043743459179,
+      "settled_facing_p95_deg": 17.876716532496392,
+      "in_range_phase_facing_p95_deg": 22.21817152638494,
+      "request_s": 3.14,
+      "phase": "forward",
+      "request_gap_m": 1.6664120185632667,
+      "pre_progress_m": 0.33358798143673307,
+      "pre_speed_m_s": 0.02821497028470327,
+      "axis": [
+        0.9996990030362791,
+        0.02453371819088187
+      ],
+      "learner_landings": [
+        {
+          "time_s": 2.17000000000111,
+          "side": "right",
+          "forward_m": 0.318203239848146
+        },
+        {
+          "time_s": 3.0000000000015348,
+          "side": "left",
+          "forward_m": 0.25447088448462896
+        }
+      ],
+      "learner_streak": 2
+    }
+  },
+  {
+    "attempt": 9,
+    "raw": "run-zT3pBzkP",
+    "admitted": false,
+    "collection": null,
+    "reason": "No eligible handover"
+  },
+  {
+    "attempt": 10,
+    "raw": "run-lz7BLErB",
+    "admitted": false,
+    "collection": null,
+    "reason": "No eligible handover"
+  },
+  {
+    "attempt": 11,
+    "raw": "run-88g4QbdT",
+    "admitted": false,
+    "collection": null,
+    "reason": "No eligible handover"
+  },
+  {
+    "attempt": 12,
+    "raw": "run-lupsgPHg",
+    "admitted": false,
+    "collection": null,
+    "behavior": {
+      "behavior_passed": false,
+      "contact_samples": 0,
+      "first_teacher_frame": 34,
+      "planner_s": 3.3200000000016985,
+      "final_gap_m": 0.9282364531641168,
+      "final_2s_drift_m": 0.005189658249833265,
+      "final_speed_p95_m_s": 0.008876178745633347,
+      "teacher_step_m": 0.3711382362282234,
+      "settled_facing_p95_deg": 13.014361385108671,
+      "in_range_phase_facing_p95_deg": 19.16816631288363,
+      "request_s": 3.24,
+      "phase": "forward",
+      "request_gap_m": 1.618598236544265,
+      "pre_progress_m": 0.38140176345573473,
+      "pre_speed_m_s": 0.02347007433867452,
+      "axis": [
+        0.9999889341288588,
+        -0.004704425557795687
+      ],
+      "learner_landings": [
+        {
+          "time_s": 2.2200000000011357,
+          "side": "right",
+          "forward_m": 0.3685444494806595
+        },
+        {
+          "time_s": 3.0700000000015706,
+          "side": "left",
+          "forward_m": 0.284373831938503
+        }
+      ],
+      "learner_streak": 2
+    }
+  },
+  {
+    "attempt": 13,
+    "raw": "run-mP6Uvc1X",
+    "admitted": false,
+    "collection": null,
+    "reason": "No eligible handover"
+  },
+  {
+    "attempt": 14,
+    "raw": "run-7svoXgTd",
+    "admitted": false,
+    "collection": null,
+    "behavior": {
+      "behavior_passed": false,
+      "contact_samples": 0,
+      "first_teacher_frame": 32,
+      "planner_s": 3.3900000000017343,
+      "final_gap_m": 0.9656495602911348,
+      "final_2s_drift_m": 0.05899763206992025,
+      "final_speed_p95_m_s": 0.09880335899616428,
+      "teacher_step_m": 0.47178361138010677,
+      "settled_facing_p95_deg": 9.503272714796557,
+      "in_range_phase_facing_p95_deg": 13.3274289924301,
+      "request_s": 3.36,
+      "phase": "forward",
+      "request_gap_m": 1.6373794699008426,
+      "pre_progress_m": 0.3626205300991574,
+      "pre_speed_m_s": 0.03384189948723999,
+      "axis": [
+        0.9999598319015057,
+        0.008962956181546805
+      ],
+      "learner_landings": [
+        {
+          "time_s": 2.160000000001105,
+          "side": "right",
+          "forward_m": 0.32600757396315394
+        },
+        {
+          "time_s": 3.1850000000016294,
+          "side": "left",
+          "forward_m": 0.3574102617608829
+        }
+      ],
+      "learner_streak": 2
+    }
+  },
+  {
+    "attempt": 15,
+    "raw": "run-D0kCKYYx",
+    "admitted": false,
+    "collection": null,
+    "behavior": {
+      "behavior_passed": false,
+      "contact_samples": 0,
+      "first_teacher_frame": 33,
+      "planner_s": 6.0600000000031,
+      "final_gap_m": 0.9491365928351794,
+      "final_2s_drift_m": 0.0686505466654188,
+      "final_speed_p95_m_s": 0.15490242352244776,
+      "teacher_step_m": 0.16081077784629727,
+      "settled_facing_p95_deg": 14.293944370362485,
+      "in_range_phase_facing_p95_deg": 14.160196855306506,
+      "request_s": 5.98,
+      "phase": "forward",
+      "request_gap_m": 1.4020502558826002,
+      "pre_progress_m": 0.5979497441173995,
+      "pre_speed_m_s": -0.1362021324532488,
+      "axis": [
+        0.997716453925533,
+        -0.06754167281212357
+      ],
+      "learner_landings": [
+        {
+          "time_s": 1.890000000000967,
+          "side": "right",
+          "forward_m": 0.3517661060752357
+        },
+        {
+          "time_s": 2.9600000000015143,
+          "side": "left",
+          "forward_m": 0.4254373609118094
+        },
+        {
+          "time_s": 4.585000000002346,
+          "side": "right",
+          "forward_m": 0.2825204193494479
+        }
+      ],
+      "learner_streak": 3
+    }
+  },
+  {
+    "attempt": 16,
+    "raw": "run-KzuM1GM7",
+    "admitted": false,
+    "collection": null,
+    "behavior": {
+      "behavior_passed": false,
+      "contact_samples": 0,
+      "first_teacher_frame": 35,
+      "planner_s": 4.000000000002046,
+      "final_gap_m": 0.9174935550308391,
+      "final_2s_drift_m": 0.00868953190831298,
+      "final_speed_p95_m_s": 0.01714146664966824,
+      "teacher_step_m": 0.23486380730117007,
+      "settled_facing_p95_deg": 12.264589294290062,
+      "in_range_phase_facing_p95_deg": 16.651784416164183,
+      "request_s": 3.9,
+      "phase": "forward",
+      "request_gap_m": 1.7913875221142381,
+      "pre_progress_m": 0.20861247788576165,
+      "pre_speed_m_s": 0.03436125914360115,
+      "axis": [
+        0.9998039142669164,
+        0.01980234876353021
+      ],
+      "learner_landings": [
+        {
+          "time_s": 2.455000000001256,
+          "side": "right",
+          "forward_m": 0.15437911333710402
+        },
+        {
+          "time_s": 3.415000000001747,
+          "side": "left",
+          "forward_m": 0.2993786993367218
+        }
+      ],
+      "learner_streak": 2
+    }
+  },
+  {
+    "attempt": 17,
+    "raw": "run-GaBvcJwg",
+    "admitted": false,
+    "collection": null,
+    "reason": "No eligible handover"
+  },
+  {
+    "attempt": 18,
+    "raw": "run-NN8kZyJh",
+    "admitted": false,
+    "collection": null,
+    "reason": "No eligible handover"
+  },
+  {
+    "attempt": 19,
+    "raw": "run-AxUWDhxw",
+    "admitted": false,
+    "collection": null,
+    "reason": "No eligible handover"
+  },
+  {
+    "attempt": 20,
+    "raw": "run-exByB5YB",
+    "admitted": true,
+    "collection": "midrange_stall_20",
+    "behavior": {
+      "behavior_passed": true,
+      "contact_samples": 0,
+      "first_teacher_frame": 34,
+      "planner_s": 3.290000000001683,
+      "final_gap_m": 0.859763078240652,
+      "final_2s_drift_m": 0.01766964594448108,
+      "final_speed_p95_m_s": 0.014920419492553471,
+      "teacher_step_m": 0.3264411715058578,
+      "settled_facing_p95_deg": 8.205684627134316,
+      "in_range_phase_facing_p95_deg": 12.655101911652459,
+      "request_s": 3.22,
+      "phase": "forward",
+      "request_gap_m": 1.64146364517723,
+      "pre_progress_m": 0.3585363548227698,
+      "pre_speed_m_s": 0.030400127958076617,
+      "axis": [
+        0.9999914828128151,
+        0.0041272632369780266
+      ],
+      "learner_landings": [
+        {
+          "time_s": 2.1550000000011025,
+          "side": "right",
+          "forward_m": 0.31408365072195943
+        },
+        {
+          "time_s": 3.0500000000015604,
+          "side": "left",
+          "forward_m": 0.2999303478968246
+        }
+      ],
+      "learner_streak": 2
+    }
+  },
+  {
+    "attempt": 21,
+    "raw": "run-mbjtDJfV",
+    "admitted": false,
+    "collection": null,
+    "reason": "No eligible handover"
+  },
+  {
+    "attempt": 22,
+    "raw": "run-sYstlCr2",
+    "admitted": false,
+    "collection": null,
+    "reason": "No eligible handover"
+  },
+  {
+    "attempt": 23,
+    "raw": "run-kuprV4qX",
+    "admitted": false,
+    "collection": null,
+    "behavior": {
+      "behavior_passed": false,
+      "contact_samples": 77,
+      "first_teacher_frame": 34,
+      "planner_s": 3.1050000000015885,
+      "final_gap_m": 0.7533197202748987,
+      "final_2s_drift_m": 0.25319625257216355,
+      "final_speed_p95_m_s": 0.38100398446176653,
+      "teacher_step_m": 0.4800884337117183,
+      "settled_facing_p95_deg": 17.812880440718807,
+      "in_range_phase_facing_p95_deg": 15.419272935732783,
+      "request_s": 3.02,
+      "phase": "forward",
+      "request_gap_m": 1.7371307119098789,
+      "pre_progress_m": 0.2628692880901211,
+      "pre_speed_m_s": 0.028571491634690763,
+      "axis": [
+        0.9996335879423263,
+        0.027068244449008023
+      ],
+      "learner_landings": [
+        {
+          "time_s": 2.1650000000011076,
+          "side": "right",
+          "forward_m": 0.2888754224205436
+        },
+        {
+          "time_s": 2.9800000000015245,
+          "side": "left",
+          "forward_m": 0.271941613449286
+        }
+      ],
+      "learner_streak": 2
+    }
+  },
+  {
+    "attempt": 24,
+    "raw": "run-LDBeqSTz",
+    "admitted": false,
+    "collection": null,
+    "reason": "No eligible handover"
+  },
+  {
+    "attempt": 25,
+    "raw": "run-8fltAp8a",
+    "admitted": false,
+    "collection": null,
+    "reason": "No eligible handover"
+  },
+  {
+    "attempt": 26,
+    "raw": "run-YE7mMO3s",
+    "admitted": true,
+    "collection": "midrange_stall_26",
+    "behavior": {
+      "behavior_passed": true,
+      "contact_samples": 0,
+      "first_teacher_frame": 33,
+      "planner_s": 3.1250000000015987,
+      "final_gap_m": 0.875992546586358,
+      "final_2s_drift_m": 0.014053729485352006,
+      "final_speed_p95_m_s": 0.03020547175473515,
+      "teacher_step_m": 0.4089166533064956,
+      "settled_facing_p95_deg": 3.328557636016917,
+      "in_range_phase_facing_p95_deg": 5.455445126915379,
+      "request_s": 3.06,
+      "phase": "forward",
+      "request_gap_m": 1.6290363747130376,
+      "pre_progress_m": 0.37096362528696236,
+      "pre_speed_m_s": 0.03283528608526988,
+      "axis": [
+        0.9996953269549547,
+        0.02468305622135354
+      ],
+      "learner_landings": [
+        {
+          "time_s": 1.8300000000009362,
+          "side": "right",
+          "forward_m": 0.08059845156944392
+        },
+        {
+          "time_s": 2.1350000000010922,
+          "side": "right",
+          "forward_m": 0.26971636655934617
+        },
+        {
+          "time_s": 2.930000000001499,
+          "side": "left",
+          "forward_m": 0.3525593711633437
+        }
+      ],
+      "learner_streak": 2
+    }
+  },
+  {
+    "attempt": 27,
+    "raw": "run-hAmXaDlu",
+    "admitted": false,
+    "collection": null,
+    "reason": "No eligible handover"
+  },
+  {
+    "attempt": 28,
+    "raw": "run-JSDrUWOW",
+    "admitted": true,
+    "collection": "midrange_stall_28",
+    "behavior": {
+      "behavior_passed": true,
+      "contact_samples": 0,
+      "first_teacher_frame": 34,
+      "planner_s": 3.9550000000020233,
+      "final_gap_m": 0.8344524867326826,
+      "final_2s_drift_m": 0.0033663787385535327,
+      "final_speed_p95_m_s": 0.008798809267428079,
+      "teacher_step_m": 0.13937250192777084,
+      "settled_facing_p95_deg": 2.132584661706724,
+      "in_range_phase_facing_p95_deg": 4.7568224838175155,
+      "request_s": 3.86,
+      "phase": "forward",
+      "request_gap_m": 1.735702418550042,
+      "pre_progress_m": 0.26429758144995796,
+      "pre_speed_m_s": 0.034457943768867474,
+      "axis": [
+        0.9999967742842157,
+        -0.0025399647956899445
+      ],
+      "learner_landings": [
+        {
+          "time_s": 1.810000000000926,
+          "side": "right",
+          "forward_m": 0.13981549671848645
+        },
+        {
+          "time_s": 2.975000000001522,
+          "side": "left",
+          "forward_m": 0.26791735206399414
+        }
+      ],
+      "learner_streak": 2
+    }
+  },
+  {
+    "attempt": 29,
+    "raw": "run-1dBbo9SG",
+    "admitted": true,
+    "collection": "midrange_stall_29",
+    "behavior": {
+      "behavior_passed": true,
+      "contact_samples": 0,
+      "first_teacher_frame": 33,
+      "planner_s": 2.940000000001504,
+      "final_gap_m": 0.8963674542261411,
+      "final_2s_drift_m": 0.0063266557511443625,
+      "final_speed_p95_m_s": 0.010512299655538468,
+      "teacher_step_m": 0.47041648512799705,
+      "settled_facing_p95_deg": 1.3011174871310989,
+      "in_range_phase_facing_p95_deg": 8.79315306011493,
+      "request_s": 2.86,
+      "phase": "forward",
+      "request_gap_m": 1.6662053234283984,
+      "pre_progress_m": 0.33379467657160156,
+      "pre_speed_m_s": 0.032828210069253,
+      "axis": [
+        0.9998189538895462,
+        0.019027859659284087
+      ],
+      "learner_landings": [
+        {
+          "time_s": 1.8300000000009362,
+          "side": "right",
+          "forward_m": 0.314804129322932
+        },
+        {
+          "time_s": 2.6200000000013404,
+          "side": "left",
+          "forward_m": 0.17576951657938583
+        }
+      ],
+      "learner_streak": 2
+    }
+  },
+  {
+    "attempt": 30,
+    "raw": "run-QUeNMiEt",
+    "admitted": false,
+    "collection": null,
+    "reason": "No eligible handover"
+  },
+  {
+    "attempt": 31,
+    "raw": "run-x6auIIqZ",
+    "admitted": false,
+    "collection": null,
+    "reason": "No eligible handover"
+  },
+  {
+    "attempt": 32,
+    "raw": "run-LQeZfGAa",
+    "admitted": false,
+    "collection": null,
+    "reason": "No eligible handover"
+  }
+]

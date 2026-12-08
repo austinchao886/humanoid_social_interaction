@@ -72,6 +72,8 @@ bash evaluation/run_files/render.sh "$left" evaluation/outputs/comparison.mp4 \
 
 The same clip options apply to a comparison. Completed open-floor G1 runs from the original benchmark are also supported. Their recorded base and named joints are displayed in the Evaluation G1 scene.
 
+The [midrange takeover benchmark](experiments/approach_midrange_v1/README.md) compares the step-400 parent with independent fine-tuned rollouts from 2 m, including measured gaps, torso facing, footfalls and a synchronized replay.
+
 The [forward-step takeover experiment](experiments/approach_forward_takeover_v1/README.md) compares actual alternating foot landings, distance and facing on independent teacher-free rollouts. The report includes a synchronized MuJoCo replay.
 
 ## Standing-start approach experiment

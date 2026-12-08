@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 root="$PWD"
 if (( $# > 3 )); then
-    echo "Usage: bash data_collection/run_files/collect_approach.sh [ROUTE [TAKEOVER_CHECKPOINT [brake]]]" >&2
+    echo "Usage: bash data_collection/run_files/collect_approach.sh [ROUTE [TAKEOVER_CHECKPOINT [brake|third_step]]]" >&2
     exit 2
 fi
 clip="${EVALUATION_STAND_CLIP:-$root/evaluation/assets/standing/greet26-v1-front}"

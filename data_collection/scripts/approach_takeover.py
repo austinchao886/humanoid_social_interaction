@@ -46,7 +46,7 @@ class ForwardStall:
         self.armed = False
         self.trigger = None
 
-    def update(self, time, pelvis, visitor):
+    def update(self, time, pelvis, visitor, *, eligible=True):
         if self.trigger is not None:
             return
         offset = visitor - pelvis
@@ -64,10 +64,58 @@ class ForwardStall:
         travel = self.origin - gap
         if travel >= self.config["min_travel_m"] and speed >= self.config["moving_m_s"]:
             self.armed = True
-        elif (self.armed and travel >= self.config["min_travel_m"]
+        elif (eligible and self.armed and travel >= self.config["min_travel_m"]
               and gap > self.config["far_gap_m"] and speed <= self.config["slowing_m_s"]):
             self.trigger = dict(request_s=round(time, 6), phase="forward", request_gap_m=gap,
                                 pre_progress_m=travel, pre_speed_m_s=speed, axis=(offset/gap).tolist())
+
+
+class MidrangeLandings:
+    """Track real support changes without mutating the running simulation."""
+
+    def __init__(self, model, axis):
+        import mujoco
+        self.model = model
+        self.data = mujoco.MjData(model)
+        self.axis = axis / np.linalg.norm(axis)
+        self.floor = model.geom("floor").id
+        self.feet = [model.body(side + "_ankle_roll_link").id for side in ("left", "right")]
+        self.planted = [None, None]
+        self.lift = [None, None]
+        self.previous = None
+        self.streak = 0
+        self.landings = []
+
+    def observe(self, seconds, pose):
+        import mujoco
+        self.data.qpos[:] = pose
+        mujoco.mj_fwdPosition(self.model, self.data)
+        grounded = set()
+        for pair in self.data.contact:
+            if self.floor in (pair.geom1, pair.geom2):
+                other = pair.geom2 if pair.geom1 == self.floor else pair.geom1
+                grounded.add(self.model.geom_bodyid[other])
+        for side, body in enumerate(self.feet):
+            if body not in grounded:
+                if self.lift[side] is None:
+                    self.lift[side] = seconds
+                continue
+            position = float(self.data.xpos[body, :2] @ self.axis)
+            if self.lift[side] is not None and self.planted[side] is not None and seconds-self.lift[side] >= .04:
+                advance = position - self.planted[side]
+                if advance >= .03:
+                    continues = self.previous is not None and side != self.previous[0] and seconds-self.previous[1] <= 2.
+                    self.streak = self.streak+1 if continues else 1
+                    self.landings.append(dict(time_s=float(seconds), side=("left","right")[side], forward_m=advance))
+                    self.previous = side,seconds
+                else:
+                    self.streak = 0
+                    self.previous = None
+            self.planted[side] = position
+            self.lift[side] = None
+
+    def ready(self, gap, limits, minimum_sequence=2):
+        return limits[0] <= gap <= limits[1] and 2 <= len(self.landings) <= 3 and self.streak >= minimum_sequence
 
 
 class BrakeDetector:
@@ -189,6 +237,17 @@ def correction_segment(sim, times, modes, event, config):
         if event["phase"] == "forward":
             stable = stable and step >= config["teacher_progress_m"]
             details["teacher_step_m"] = step
+            if "handoff_range_m" in config:
+                delta = sim["visitor_xy_yaw"][:, :2] - xy
+                angles = np.arctan2(delta[:,1], delta[:,0]) - sim["torso_yaw"]
+                facing = np.abs(np.rad2deg(np.arctan2(np.sin(angles),np.cos(angles))))
+                band = np.flatnonzero((t >= times[first]) & (np.abs(np.linalg.norm(delta,axis=1)-config["target_m"]) <= .1))
+                if not len(band):
+                    raise ValueError("Teacher never reached the target band")
+                settled_facing = float(np.percentile(facing[final],95))
+                tracking_facing = float(np.percentile(facing[clip & (t >= t[band[0]])],95))
+                details.update(settled_facing_p95_deg=settled_facing, in_range_phase_facing_p95_deg=tracking_facing)
+                stable = stable and max(settled_facing,tracking_facing) <= config["facing_limit_deg"]
     else:
         stable = step >= config["step_m"][event["phase"]]
         details = dict(teacher_step_m=step)

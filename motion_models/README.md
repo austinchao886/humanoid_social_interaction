@@ -73,6 +73,8 @@ MLP, its shell entry points, and the historical benchmark and scoring scripts.
 For their original commands, run
 `git show motion-models-before-baseline-cleanup:motion_models/MASKED_FLOW.md`.
 
+The [midrange approach fit](../evaluation/experiments/approach_midrange_v1/README.md) records new expert-only windows, the independent checkpoints and the host training command.
+
 The [forward-step fine-tuning experiment](../evaluation/experiments/approach_forward_takeover_v1/README.md) records the validated intervention selection, independent candidate weights and training command.
 
 ## Experimental approach fine-tuning

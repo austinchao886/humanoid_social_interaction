@@ -44,6 +44,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("bundle", type=Path)
     parser.add_argument("parent_bundle", type=Path)
+    parser.add_argument("--midrange", action="store_true", help="Compare midrange interventions with their step-400 parent")
     args = parser.parse_args()
     out = args.bundle
     sources = json.loads((out / "admission.json").read_text())["corrections"]
@@ -65,10 +66,14 @@ def main():
             )
             series["teacher", row["trial"]] = t, np.linalg.norm(delta, axis=1), error, row
             records.append(row)
-    for mode, checkpoint in CHECKPOINTS.items():
+    checkpoints = CHECKPOINTS
+    if args.midrange:
+        folder = "motion_models/outputs/approach_midrange_v1"
+        checkpoints = dict(parent=CHECKPOINTS["selected"], selected=f"{folder}/checkpoint.pt", final=f"{folder}/final.pt")
+    for mode, checkpoint in checkpoints.items():
         bundle = args.parent_bundle if mode == "parent" else out
-        prefix = "slow_best" if mode == "parent" else mode
-        repeats = (1, 2) if mode == "parent" else (1, 2, 3, 4)
+        prefix = ("selected" if args.midrange else "slow_best") if mode == "parent" else mode
+        repeats = (1, 2) if mode == "parent" and not args.midrange else (1, 2, 3, 4)
         for repeat in repeats:
             label = prefix if repeat <= 2 else prefix + "_confirm"
             trial = trial_for(bundle, f"{label}_static_front_{1+(repeat-1)%2}")
@@ -80,6 +85,10 @@ def main():
             row["goal_passed"] = bool(
                 row["passed"] and row["settled"] and row["longest_alternating_steps"] >= 3
             )
+            if args.midrange:
+                hits = np.flatnonzero(dist < 1.4)
+                row["first_below_handoff_range_s"] = float(t[hits[0]]) if len(hits) else None
+                row["goal_passed"] = bool(row["passed"] and row["settled"])
             records.append(row)
             series[mode, str(repeat)] = t, dist, yaw, row
     fig, axes = plt.subplots(2, 4, figsize=(14, 6), sharex=True, sharey="row", layout="constrained")
