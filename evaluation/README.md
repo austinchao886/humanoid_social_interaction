@@ -72,6 +72,10 @@ bash evaluation/run_files/render.sh "$left" evaluation/outputs/comparison.mp4 \
 
 The same clip options apply to a comparison. Completed open-floor G1 runs from the original benchmark are also supported. Their recorded base and named joints are displayed in the Evaluation G1 scene.
 
+## Experiment folders
+
+`evaluation/experiments/<name>/` holds one experiment's settings, results, evidence and a README naming the commit and command that produced them. Code an experiment needs is changed in the source in the same PR, never stored as a patch file; see [Experiment code changes](../AGENTS.md#experiment-code-changes). Existing `.patch` files there are historical records.
+
 ## Native approach fine-tuning experiment
 
 The [native planner study](experiments/approach_native_round1/README.md) compares the original
