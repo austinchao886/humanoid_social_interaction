@@ -280,6 +280,10 @@ Collection explicitly uses 14 arm joints; the Beckon reference uses 29 joints.
 No missing leg joints, measured execution or neutral hold durations are fabricated.
 See docs/migration/collection_normalization_report.json for the latest changes.
 
+## Terminal approach from 2 m
+
+Terminal approach demonstrations start with the step-1200 learner 2 m from a stationary visitor. From the reconstructed workspace root on the simulation host, run `bash data_collection/run_files/collect_approach.sh terminal_stall motion_models/outputs/approach_midrange_v1/final.pt`. Finish each successful handoff using `bash data_collection/run_files/finish_approach.sh RUN_ID terminal_stall_ID`. The [terminal approach experiment](../evaluation/experiments/approach_terminal_v1/README.md) specifies the 1.05–1.32 m handoff and post-capture checks.
+
 The [midrange intervention experiment](../evaluation/experiments/approach_midrange_v1/README.md) documents admission of measured two- and three-step takeovers, including distance, learner speed and teacher facing.
 
 The [forward-stall intervention experiment](../evaluation/experiments/approach_forward_takeover_v1/README.md) documents the simulated learner-to-Native-Teacher capture, paired trajectory admission and source checks.

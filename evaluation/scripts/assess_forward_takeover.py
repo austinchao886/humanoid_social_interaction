@@ -44,7 +44,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("bundle", type=Path)
     parser.add_argument("parent_bundle", type=Path)
-    parser.add_argument("--midrange", action="store_true", help="Compare midrange interventions with their step-400 parent")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--midrange", action="store_true", help="Compare midrange interventions with their step-400 parent")
+    modes.add_argument("--terminal", action="store_true", help="Compare terminal interventions with their step-1200 parent")
     args = parser.parse_args()
     out = args.bundle
     sources = json.loads((out / "admission.json").read_text())["corrections"]
@@ -66,15 +68,25 @@ def main():
             )
             series["teacher", row["trial"]] = t, np.linalg.norm(delta, axis=1), error, row
             records.append(row)
+    parent_prefix = "slow_best"
+    parent_repeats = 2
     checkpoints = CHECKPOINTS
     if args.midrange:
+        parent_prefix = "selected"
+        parent_repeats = 4
         folder = "motion_models/outputs/approach_midrange_v1"
         checkpoints = dict(parent=CHECKPOINTS["selected"], selected=f"{folder}/checkpoint.pt", final=f"{folder}/final.pt")
+    if args.terminal:
+        parent_prefix = "final"
+        parent_repeats = 4
+        folder = "motion_models/outputs/approach_terminal_v1"
+        checkpoints = dict(parent="motion_models/outputs/approach_midrange_v1/final.pt",
+                           selected=f"{folder}/checkpoint.pt", final=f"{folder}/final.pt")
     for mode, checkpoint in checkpoints.items():
         bundle = args.parent_bundle if mode == "parent" else out
-        prefix = ("selected" if args.midrange else "slow_best") if mode == "parent" else mode
-        repeats = (1, 2) if mode == "parent" and not args.midrange else (1, 2, 3, 4)
-        for repeat in repeats:
+        prefix = parent_prefix if mode == "parent" else mode
+        repeats = parent_repeats if mode == "parent" else 4
+        for repeat in range(1, repeats + 1):
             label = prefix if repeat <= 2 else prefix + "_confirm"
             trial = trial_for(bundle, f"{label}_static_front_{1+(repeat-1)%2}")
             cfg = settings("static_front")
@@ -85,10 +97,15 @@ def main():
             row["goal_passed"] = bool(
                 row["passed"] and row["settled"] and row["longest_alternating_steps"] >= 3
             )
-            if args.midrange:
-                hits = np.flatnonzero(dist < 1.4)
+            if args.midrange or args.terminal:
+                hits = np.flatnonzero(dist < (1.05 if args.terminal else 1.4))
                 row["first_below_handoff_range_s"] = float(t[hits[0]]) if len(hits) else None
                 row["goal_passed"] = bool(row["passed"] and row["settled"])
+            if args.terminal:
+                tail = t >= t[-1] - 2
+                row["final_facing_p95_deg"] = float(np.percentile(yaw[tail], 95))
+                row["final_facing_deg"] = float(yaw[-1])
+                row["tight_final_2s"] = bool(np.all(np.abs(dist[tail] - 0.9) <= 0.05))
             records.append(row)
             series[mode, str(repeat)] = t, dist, yaw, row
     fig, axes = plt.subplots(2, 4, figsize=(14, 6), sharex=True, sharey="row", layout="constrained")
@@ -120,6 +137,12 @@ def main():
                     )
                 else:
                     ax.axvline(7, color="0.5", ls=":", lw=0.55)
+            if args.terminal:
+                if mode == "teacher":
+                    for event in sources[j]["teacher_landings"]:
+                        when = event["time_s"]
+                        top.plot(when, np.interp(when, t, d), "|", color=color, ms=10)
+                continue
             for event in row["events"]:
                 if event["streak"] in (2, 3):
                     top.plot(
@@ -136,10 +159,11 @@ def main():
     axes[0, 0].set_ylabel("Measured distance (m)")
     axes[1, 0].set_ylabel("Facing error (deg)")
     axes[1, 0].set_ylim(bottom=0)
-    fig.suptitle(
-        "Forward approach from 2 m   •   dots mark Teacher takeover; | and + mark steps 2 and 3",
-        fontsize=14,
-    )
+    if args.terminal:
+        title = "Final approach from 2 m   •   dots mark teacher handoff, ticks mark teacher steps"
+    else:
+        title = "Forward approach from 2 m   •   dots mark Teacher takeover; | and + mark steps 2 and 3"
+    fig.suptitle(title, fontsize=14)
     fig.supxlabel("Seconds after skill start")
     fig.savefig(out / "distance_facing.png", dpi=155)
     plt.close(fig)

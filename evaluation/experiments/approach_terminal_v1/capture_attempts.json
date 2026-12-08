@@ -1,0 +1,152 @@
+[
+  {
+    "capture": 1,
+    "raw": "run-Qh8AI30t",
+    "status": "no eligible slowdown",
+    "last_logged_distance_m": 1.492
+  },
+  {
+    "capture": 2,
+    "raw": "run-dmo2hFFs",
+    "status": "no eligible slowdown",
+    "last_logged_distance_m": 0.841
+  },
+  {
+    "capture": 3,
+    "raw": "run-s9DWKiq5",
+    "final": 0.937,
+    "minimum": 0.928,
+    "request": 1.156,
+    "time": 5.38,
+    "steps": 2,
+    "tight": true,
+    "admitted": true
+  },
+  {
+    "capture": 4,
+    "raw": "run-IYlrwLw1",
+    "final": 0.928,
+    "minimum": 0.868,
+    "request": 1.129,
+    "time": 5.24,
+    "steps": 2,
+    "tight": true,
+    "admitted": true
+  },
+  {
+    "capture": 5,
+    "raw": "run-MlGBERr3",
+    "status": "no eligible slowdown",
+    "last_logged_distance_m": 0.952
+  },
+  {
+    "capture": 6,
+    "raw": "run-vJfMikeH",
+    "final": 0.923,
+    "minimum": 0.874,
+    "request": 1.061,
+    "time": 5.42,
+    "steps": 3,
+    "tight": true,
+    "admitted": false
+  },
+  {
+    "capture": 7,
+    "raw": "run-IR9baMfH",
+    "final": 0.957,
+    "minimum": 0.921,
+    "request": 1.142,
+    "time": 5.32,
+    "steps": 2,
+    "tight": false,
+    "admitted": false
+  },
+  {
+    "capture": 8,
+    "raw": "run-kFVsPZ2I",
+    "final": 0.89,
+    "minimum": 0.877,
+    "request": 1.059,
+    "time": 5.24,
+    "steps": 4,
+    "tight": true,
+    "admitted": false
+  },
+  {
+    "capture": 9,
+    "raw": "run-PTRExDt2",
+    "status": "no eligible slowdown",
+    "last_logged_distance_m": 1.437
+  },
+  {
+    "capture": 10,
+    "raw": "run-jbWUQB1e",
+    "status": "no eligible slowdown",
+    "last_logged_distance_m": 1.441
+  },
+  {
+    "capture": 11,
+    "raw": "run-yZX6Kuwr",
+    "status": "no eligible slowdown",
+    "last_logged_distance_m": 1.419
+  },
+  {
+    "capture": 12,
+    "raw": "run-u4G0G6J3",
+    "status": "no eligible slowdown",
+    "last_logged_distance_m": 0.834
+  },
+  {
+    "capture": 13,
+    "raw": "run-i1haM3ZG",
+    "status": "no eligible slowdown",
+    "last_logged_distance_m": 0.862
+  },
+  {
+    "capture": 14,
+    "raw": "run-sRioCZMi",
+    "status": "no eligible slowdown",
+    "last_logged_distance_m": 1.57
+  },
+  {
+    "capture": 15,
+    "raw": "run-CgGtMU90",
+    "status": "no eligible slowdown",
+    "last_logged_distance_m": 0.901
+  },
+  {
+    "capture": 16,
+    "raw": "run-aeqGKdJv",
+    "status": "no eligible slowdown",
+    "last_logged_distance_m": 1.386
+  },
+  {
+    "capture": 17,
+    "raw": "run-n3NdrWQv",
+    "status": "no eligible slowdown",
+    "last_logged_distance_m": 1.544
+  },
+  {
+    "capture": 18,
+    "raw": "run-CTleeH5g",
+    "status": "no eligible slowdown",
+    "last_logged_distance_m": 1.41
+  },
+  {
+    "capture": 19,
+    "raw": "run-SIfPex2d",
+    "final": 0.914,
+    "minimum": 0.855,
+    "request": 1.181,
+    "time": 6.0,
+    "steps": 4,
+    "tight": true,
+    "admitted": false
+  },
+  {
+    "capture": 20,
+    "raw": "run-c5nrUjln",
+    "status": "no eligible slowdown",
+    "last_logged_distance_m": 0.993
+  }
+]

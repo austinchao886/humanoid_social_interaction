@@ -151,7 +151,7 @@ def main():
     path = Path(__file__).resolve().parents[1] / "config/config.yaml"
     config = yaml.safe_load(path.read_text())
     settings = config["approach_visitor"]
-    if args.route in ("forward_stall", "midrange_stall"):
+    if args.route in ("forward_stall", "midrange_stall", "terminal_stall"):
         if not args.takeover_checkpoint:
             parser.error("Forward stall capture requires a learner checkpoint")
         settings = pilot_settings(config, "h", "hold")
@@ -176,18 +176,18 @@ def main():
         }
     if args.takeover_checkpoint:
         import hashlib
-        if args.route not in ("forward_stall", "midrange_stall") and args.route not in config["yield_routes"]:
+        if args.route not in ("forward_stall", "midrange_stall", "terminal_stall") and args.route not in config["yield_routes"]:
             parser.error("Takeover needs a configured yielding route")
         checkpoint = args.takeover_checkpoint.resolve(strict=True).relative_to(Path.cwd())
         settings["takeover"] = {
             **config["approach_takeover"], "checkpoint": str(checkpoint),
             "checkpoint_sha256": hashlib.sha256(checkpoint.read_bytes()).hexdigest(),
         }
-    if args.route in ("forward_stall", "midrange_stall"):
+    if args.route in ("forward_stall", "midrange_stall", "terminal_stall"):
         settings["takeover"].update(config["forward_stall_capture"], focus="forward", target_m=settings["desired_distance_m"],
                                     label_until_s=settings["duration_s"] - .12)
-        if args.route == "midrange_stall":
-            settings["takeover"].update(config["midrange_stall_capture"])
+        if args.route in ("midrange_stall", "terminal_stall"):
+            settings["takeover"].update(config[args.route + "_capture"])
             settings.update(config["midrange_teacher"])
         settings["native_observation_checkpoint"] = str(checkpoint)
     if args.focus == "third_step":

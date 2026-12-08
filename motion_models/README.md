@@ -73,6 +73,10 @@ MLP, its shell entry points, and the historical benchmark and scoring scripts.
 For their original commands, run
 `git show motion-models-before-baseline-cleanup:motion_models/MASKED_FLOW.md`.
 
+## Terminal approach from 2 m
+
+The [terminal approach fit](../evaluation/experiments/approach_terminal_v1/README.md) fine-tunes the step-1200 midrange checkpoint on verified expert windows. It archives separate validation-selected and fixed-horizon weights. From the reconstructed workspace root on the host, run `MOTION_PRIOR="$PWD/motion_models/outputs/approach_midrange_v1/final.pt" bash motion_models/run_files/train_masked_flow.sh approach_terminal_v1 --config motion_models/config/approach_terminal_v1.yaml --save-final` into a fresh model output directory.
+
 The [midrange approach fit](../evaluation/experiments/approach_midrange_v1/README.md) records new expert-only windows, the independent checkpoints and the host training command.
 
 The [forward-step fine-tuning experiment](../evaluation/experiments/approach_forward_takeover_v1/README.md) records the validated intervention selection, independent candidate weights and training command.

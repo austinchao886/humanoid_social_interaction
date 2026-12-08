@@ -139,3 +139,12 @@ midrange_teacher:
   teacher_hold_release_m: 0.09
   teacher_hold_release_deg: 14
   teacher_heading_i_s: 0.7
+
+terminal_stall_capture:
+  handoff_range_m: [1.05, 1.32]
+  range_only_handoff: true
+  minimum_closing_speed_m_s: -0.035
+  far_gap_m: 1.0
+  teacher_progress_m: 0.04
+  teacher_step_window_s: 2.5
+  facing_limit_deg: 15
