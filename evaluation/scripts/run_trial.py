@@ -59,12 +59,20 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
 
         probe = PairedProbe(ROOT / settings["paired_probe"], physics.names, pilot)
 
+    pair = None
+    if settings.get("paired_start"):
+        from evaluation.scripts.paired_start import PairedStart
+
+        pair = PairedStart(physics, policy, settings, ROOT, out)
+    advance = physics.step if pair is None else pair.advance
+
     def send_and_advance(window):
         if window is not None:
             tracker.send_reference(window)
             starts.append(window["first_frame"])
         if geometry is None:
-            physics.advance_control_tick()
+            for _ in range(physics.substeps):
+                advance()
             return
         for substep in range(physics.substeps):
             state = physics.read_state()
@@ -77,7 +85,7 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
             trace["visitor_xy_yaw"].append([pose.x_m,pose.y_m,pose.yaw_rad])
             trace["contact"].append(any(visitor_geom in (c.geom1,c.geom2) for c in physics.data.contact))
             try:
-                physics.step()
+                advance()
             except RuntimeError as exc:
                 np.savez_compressed(out / "pilot_trajectory.npz", **trace)
                 write_json(out / "pilot_metrics.json", {"behavior_passed": False, "reason": str(exc),
@@ -120,6 +128,8 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
             xy, yaw = geometry.pose(seconds)
         physics.visitor.set_pose(x_m=xy[0], y_m=xy[1], yaw_rad=yaw)
         state = physics.read_state()
+        if pair and tick == pair.fork:
+            pair.verify(policy, state, geometry)
         if probe is not None:
             window = probe.window(tick, policy.warmup_ticks)
         else:
@@ -132,8 +142,11 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
                 visitor_xy=(state.visitor.x_m, state.visitor.y_m),
                 torso_yaw=state.torso_yaw,
                 observation_time_s=state.physics_time_s,
+                allow_replan=pair is None or pair.allow_replan(tick),
             )
             window = reference.trajectory_window(physics.names)
+            if pair and tick == pair.fork:
+                pair.record_plan(reference)
         if signals:
             current = probe.positions[min(tick, len(probe.positions)-1)] if probe else reference.pose[:29]
             signals.tick(tick, current, window, policy.warmup_ticks)

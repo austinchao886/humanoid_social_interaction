@@ -149,8 +149,8 @@ class MaskedReferencePolicy:
         self.rates = np.gradient(self.plan[:, :29], axis=0) * 50
 
     def step(self, *, skill, joints, joint_velocities, root_pose, root_velocity, visitor_xy, torso_yaw,
-             observation_time_s=None):
-        """Advance one measured tick. A nonempty future_pose is a new plan for the tracker."""
+             observation_time_s=None, allow_replan=True):
+        """Observe one tick. On publication, predict or send the remainder of the cached plan."""
         if skill not in self.masks:
             raise ValueError(f"Checkpoint does not support {skill}")
         seconds = (self.frame + 1) / 50.
@@ -175,7 +175,10 @@ class MaskedReferencePolicy:
         cursor = self.frame + self.warmup_ticks
         publish = self.frame % 10 == 0
         if publish:
-            self._replan(cursor, joints, root, visitor, torso_yaw)
+            if allow_replan:
+                self._replan(cursor, joints, root, visitor, torso_yaw)
+            elif self.plan is None or cursor + 10 >= self.plan_start + len(self.plan):
+                raise ValueError("Need a cached plan covering the next publication interval")
         offset = cursor - self.plan_start
         self.last_pose = self.plan[offset].copy()
         start = max(self.plan_start, cursor - 2)
