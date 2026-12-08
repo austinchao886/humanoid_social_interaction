@@ -15,6 +15,8 @@ The container mounts the workstation's X11 socket directory and desktop
 authority file read-only. Its display is configured under `sonic.x11` in
 `config/config.yaml`. Inside the container, `python3 -m execution_backend.sim.scripts.simulator`
 opens MuJoCo on that desktop, including when viewed through AnyDesk.
+Commands that need SONIC's Python call `use_sonic_python()` from [common](../common/README.md),
+which restarts them with the `sonic.virtual_env` interpreter configured here.
 
 The `humanoid_docker` shortcut changes to this directory. In a new checkout you
 can also enter the workspace's `docker/` directory directly.

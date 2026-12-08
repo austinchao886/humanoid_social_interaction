@@ -1,9 +1,16 @@
 dataset: wave_greet_beckon_recovery_v2
 skills: [wave_greet, beckon]
 target: sonic_reference
+# MLP100 initialization weights, provisioned outside Git. A relative path resolves from the
+# workspace root. MOTION_PRIOR overrides the path and skips the checksum.
+prior: motion_models/priors/mlp100_initial_pose.pt
+prior_sha256: b4bd3629caa620c58a3ec39c3f919dec1dda6df1e68f853f3274cdfa58422632
+# 'skills' selects this training run; a mask alone does not enable a checkpoint.
+observation_version: 2
 observation_masks:
-  wave_greet: [visitor_bearing]
-  beckon: [visitor_bearing]
+  wave_greet: [robot_state, visitor_bearing, current_skill, gesture_timing]
+  beckon: [robot_state, visitor_bearing, current_skill, gesture_timing]
+  approach_visitor: [robot_state, visitor_relative_xy, visitor_velocity_xy, current_skill]
 training:
   seed: 26
   steps: 1400

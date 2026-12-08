@@ -7,7 +7,7 @@ import math
 from pathlib import Path
 import time
 
-from execution_backend.sim.scripts.python_env import use_sonic_python
+from common.scripts.sonic_python import use_sonic_python
 
 if __name__ == "__main__":
     use_sonic_python("data_collection.scripts.replay")

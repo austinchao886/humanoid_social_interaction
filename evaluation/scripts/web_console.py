@@ -18,10 +18,11 @@ import yaml
 
 from motion_models.scripts.checkpoints import checkpoint_revision
 from evaluation.scripts.scenarios import load_settings
-from evaluation.scripts.manual import write_json
 from execution_backend.sim.scripts.runtime import load_sonic_profile
+from common.scripts.config import read_yaml_config
+from common.scripts.json_files import write_json
+from common.scripts.workspace import WORKSPACE_ROOT as ROOT
 
-ROOT = Path(__file__).resolve().parents[2]
 OUTPUTS = ROOT / "evaluation/outputs"
 STATIC = ROOT / "evaluation/web"
 SKILLS = {"wave_greet", "beckon"}
@@ -97,7 +98,7 @@ class Console:
             settings.pop("scenario", None)
             (folder / "settings.yaml").write_text(yaml.safe_dump(settings, sort_keys=False))
             command = dict(skill="wave_greet", pose_revision=0, keys=[], keys_until=0)
-            write_json(folder / "control.json", command)
+            write_json(folder / "control.json", command, atomic=True)
             with (folder / "console.log").open("w") as log:
                 self.process = subprocess.Popen(["bash", "evaluation/run_files/evaluate.sh", "--manual-run", name],
                                                 cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
@@ -115,7 +116,7 @@ class Console:
             lines = (folder / "console.log").read_text(errors="replace").splitlines()
             result["detail"] = next((x for x in reversed(lines) if x.strip()), f"Worker exited {code}")
         with self.lock:
-            write_json(folder / "result.json", result)
+            write_json(folder / "result.json", result, atomic=True)
             if self.process is process:
                 self.current = None
 
@@ -134,7 +135,7 @@ class Console:
         if name != self.current and not result and phase != "cancelled":
             phase = "interrupted"
         return {"id": name, "phase": phase, "detail": result.get("detail"),
-                "checkpoint": yaml.safe_load((folder / "settings.yaml").read_text())["checkpoint"],
+                "checkpoint": read_yaml_config(folder / "settings.yaml")["checkpoint"],
                 "live": {k: v for k, v in live.items() if k != "qpos"},
                 "frame": (folder / "frame.jpg").exists(),
                 "files": sorted(p for p in FILES if (folder / p).is_file() and phase == "completed")}
@@ -161,7 +162,7 @@ class Console:
                 command.update(pose=pose, pose_revision=command["pose_revision"] + 1, keys=[], keys_until=0)
             else:
                 raise ValueError("Unknown control")
-            write_json(folder / "control.json", command)
+            write_json(folder / "control.json", command, atomic=True)
             return {}
 
 
@@ -230,7 +231,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.document(dict(checkpoints=console.checkpoints(), default=console.defaults["checkpoint"],
                                           current=console.current,
                                           history=[{"id": p.parent.name, "started": p.stat().st_mtime,
-                                                    "checkpoint": Path(yaml.safe_load(p.read_text())["checkpoint"]).parent.name}
+                                                    "checkpoint": Path(read_yaml_config(p)["checkpoint"]).parent.name}
                                                    for p in history]))
             if url.path == "/api/state":
                 return self.document({**console.state(name), "current": console.current})
