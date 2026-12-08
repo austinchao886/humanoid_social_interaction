@@ -127,3 +127,15 @@ forward_stall_capture:
   replan_ticks: 20
   direct_model_yaw: true
   keep_cached_heading: true
+
+midrange_stall_capture:
+  handoff_range_m: [1.4, 1.8]
+  facing_limit_deg: 15
+
+midrange_teacher:
+  teacher_yaw_tolerance_deg: 10.0
+  facing_feedback_gain: 1.7
+  teacher_hold_start_m: 0.055
+  teacher_hold_release_m: 0.09
+  teacher_hold_release_deg: 14
+  teacher_heading_i_s: 0.7

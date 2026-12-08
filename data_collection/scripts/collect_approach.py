@@ -12,7 +12,7 @@ import numpy as np
 import yaml
 import zmq
 
-from data_collection.scripts.approach_takeover import BrakeDetector, ForwardStall, StallDetector, load_learner, send_learner
+from data_collection.scripts.approach_takeover import BrakeDetector, ForwardStall, MidrangeLandings, StallDetector, load_learner, send_learner
 from data_collection.scripts.approach_route import RouteGeometry, TurnFirst
 from data_collection.scripts.yield_response import CorridorFootprint, YieldResponse
 from execution_backend.sim.scripts.g1_simulation import G1Simulation
@@ -88,7 +88,12 @@ def collect(out):
         initial = physics.read_state()
         route = RouteGeometry(initial.root_pose[:2], initial.torso_yaw, cfg) if "route_id" in cfg else None
         origin = route.origin if route else initial.root_pose[:2] + [cfg["initial_distance_m"], 0]
+        landings = None
+        if takeover and "handoff_range_m" in takeover:
+            landings = MidrangeLandings(physics.model, origin - initial.root_pose[:2])
         turn_first = TurnFirst(cfg, CONTROL_HZ) if route else None
+        teacher_hold = False
+        teacher_heading_bias = 0.0
         previous = origin
         walking = False
         robot_velocity = np.zeros(2)
@@ -122,6 +127,24 @@ def collect(out):
                     state, xy, velocity, robot_velocity, (mode, move, face, speed)
                 )
                 rows["aligning"].append(not turn_first.released)
+            if landings and detector.trigger and cfg.get("teacher_yaw_tolerance_deg") is not None:
+                delta = xy - state.root_pose[:2]
+                bearing = math.atan2(delta[1], delta[0])
+                error = math.atan2(math.sin(bearing-state.torso_yaw), math.cos(bearing-state.torso_yaw))
+                heading_error = abs(math.degrees(error))
+                distance_error = abs(np.linalg.norm(delta) - cfg["desired_distance_m"])
+                teacher_heading_bias = np.clip(teacher_heading_bias + cfg.get("teacher_heading_i_s", 0.0) * error / CONTROL_HZ,
+                                               -cfg["turn_lead_rad"], cfg["turn_lead_rad"])
+                if teacher_hold:
+                    teacher_hold = distance_error <= cfg["teacher_hold_release_m"] and heading_error <= cfg["teacher_hold_release_deg"]
+                else:
+                    teacher_hold = distance_error <= cfg.get("teacher_hold_start_m", -1.0) and heading_error <= cfg["teacher_yaw_tolerance_deg"]
+                if teacher_hold:
+                    mode, move, speed = 0, [0.0, 0.0, 0.0], 0.0
+                elif mode == 0 and heading_error > cfg["teacher_yaw_tolerance_deg"]:
+                    mode, move, speed = 1, [0.0, 0.0, 0.0], 0.0
+                heading = bearing + np.clip(cfg["facing_feedback_gain"] * error + teacher_heading_bias, -cfg["turn_lead_rad"], cfg["turn_lead_rad"])
+                face = [math.cos(heading), math.sin(heading), 0.0]
             if yielding:
                 if turn_first.released:
                     mode, move, face, speed = yielding.command(
@@ -130,7 +153,12 @@ def collect(out):
                     )
                 rows["response_phase"].append(yielding.phase)
             if isinstance(detector, ForwardStall):
-                detector.update(t, state.root_pose[:2], xy)
+                gap = np.linalg.norm(xy-state.root_pose[:2])
+                eligible = landings is None or landings.ready(gap, takeover["handoff_range_m"], takeover.get("minimum_sequence", 2))
+                detector.update(t, state.root_pose[:2], xy, eligible=eligible)
+                if landings and detector.trigger and "learner_landings" not in detector.trigger:
+                    detector.trigger["learner_landings"] = list(landings.landings)
+                    detector.trigger["learner_streak"] = landings.streak
             elif isinstance(detector, BrakeDetector):
                 course = route.velocity / np.linalg.norm(route.velocity)
                 if t >= cfg["walk_start_s"]:
@@ -152,6 +180,8 @@ def collect(out):
             for _ in range(physics.substeps):
                 data = physics.data
                 mujoco.mj_kinematics(physics.model, data)
+                if landings and detector.trigger is None:
+                    landings.observe(data.time-start, data.qpos)
                 if footprint:
                     rows["corridor_margin_m"].append(footprint.margin(data))
                 rows["time_s"].append(data.time - start)
