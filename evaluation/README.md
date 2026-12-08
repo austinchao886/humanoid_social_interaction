@@ -7,7 +7,7 @@ On the Linux workstation host, start from the workspace root. A manual or script
 - A compatible checkpoint on disk. The default is `motion_models/outputs/masked_wave_beckon_v1/checkpoint.pt`.
 - The pinned SONIC image from [the Docker profile](../docker/config/config.yaml), its vendor runtime files, and Docker GPU access (default GPU 1; select another with `EVALUATION_GPU`). H.264 export uses the local `social-motion/kimodo:1aece8c-workspace-v2` image.
 - Gesture scoring data. The [wave and beckon manifest](../data_collection/data/datasets/wave_greet_beckon_recovery_v2/manifest.jsonl) is tracked in Git. Provision the episode metadata and trajectory arrays it references under `data_collection/data/processed/multi_skill/wave_greet_beckon_recovery_v2/`. Before MuJoCo or SONIC starts, the evaluation worker reads the metadata and prepares its posture reference from the single-skill, non-recovery episodes. Both skills need usable training and validation examples. If data is missing, the worker reports the path. Listing scenarios and rendering a saved trajectory work independently of this dataset.
-- A standing clip. The default directory is `../socialnav_humanoid_ws/motion_exchange/motions/greet26-v1-front`. For a different clip, export `EVALUATION_STAND_CLIP=/absolute/path/to/clip` in the host shell before launching the console or scripted trial. Point it to the complete clip directory. The launcher checks for `body_pos.csv` before creating a scripted trial.
+- A standing clip. The default directory is `evaluation/assets/standing/greet26-v1-front`, which Git ignores; provision the complete `greet26-v1-front` clip directory there. For a different clip, export `EVALUATION_STAND_CLIP=/absolute/path/to/clip` in the host shell before launching the console or scripted trial. Point it to the complete clip directory. The launcher checks for `body_pos.csv` before creating a scripted trial.
 
 ## Open the Web console
 
@@ -233,3 +233,33 @@ distance and the measured torso yaw error to the visitor. See the
 From the workspace root inside the SONIC runtime, export the 200 Hz time series
 with `python -m evaluation.scripts.approach_tracking evaluation/outputs/TRIAL/pilot_trajectory.npz /tmp/tracking.csv`.
 The signed yaw error wraps to ±180° and is positive when the visitor lies to the torso's left.
+
+## Native approach fine-tuning experiment
+
+The [native planner study](experiments/approach_native_round1/README.md) compares the original
+and fine-tuned approach policies on six held-out MuJoCo routes and links their measured curves.
+The reproducible verification entry point is `python -m evaluation.scripts.prepare_native_round1`
+from the materialized workspace root in the pinned SONIC environment. It records step evidence,
+then calls Data Collection to publish the selection and Motion Models to build the training inputs.
+
+## Random-distance approach benchmark
+
+From the materialized workspace root on the simulation host, run `bash evaluation/run_files/evaluate_range_fit.sh evaluation/experiments/approach_ranges_v1` with the published candidate checkpoint installed and the SONIC vendor and standing clip configured. This starts eight independent MuJoCo trials and creates a fresh output bundle. In the pinned SONIC environment run `python -m evaluation.scripts.assess_range_fit evaluation/outputs/approach_ranges_v1_heldout` to verify the measured distances, torso headings, contacts and actual robot travel. See the [source runtime, results and videos](experiments/approach_ranges_v1/README.md).
+
+## Score an approach between two gestures
+
+The three-skill [pilot runtime](https://github.com/austinchao886/humanoid_social_interaction/pull/5) accepts timed
+`wave_greet`, `approach_visitor` and `beckon` entries with a checkpoint trained on all three.
+The main workspace ships a two-gesture model. To score an existing trial, run this command
+from the workspace root in the SONIC environment: `python -m evaluation.scripts.inspect_trial evaluation/outputs/TRIAL`.
+
+In `wrist_scores.json`, each approach segment reports the final horizontal pelvis-to-visitor
+distance, its range over the final 2 seconds, and the final and maximum absolute torso facing
+errors. The distance-and-facing check requires every sample in that window to be within
+0.80–1.00 m and 15°. The next command's first sample belongs to the next segment. An
+incomplete hold or missing torso measurements receives a status and a null verdict. Older
+pilot trials can supply measured yaw through their adjacent 200 Hz `pilot_trajectory.npz`.
+Switches involving approach have no two-gesture posture latency. This check measures
+spacing and facing; collision, fall and gait checks use their respective trial metrics.
+
+See the [mixed three-skill trial](experiments/mixed_warm_v1/README.md) for the scheduled sequence, measured stopping distance, torso facing and full replay.

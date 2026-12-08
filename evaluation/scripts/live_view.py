@@ -8,6 +8,7 @@ import time
 import cv2
 import numpy as np
 
+from common.scripts.config import read_yaml_config
 from execution_backend.sim.scripts.scene_renderer import CameraView, ReplayScene
 
 
@@ -46,6 +47,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     args = parser.parse_args()
-    import yaml
-    settings = yaml.safe_load((args.folder / "settings.yaml").read_text())
+    settings = read_yaml_config(args.folder / "settings.yaml")
     preview(args.folder, settings["scene"])
