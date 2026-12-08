@@ -72,6 +72,31 @@ bash evaluation/run_files/render.sh "$left" evaluation/outputs/comparison.mp4 \
 
 The same clip options apply to a comparison. Completed open-floor G1 runs from the original benchmark are also supported. Their recorded base and named joints are displayed in the Evaluation G1 scene.
 
+## Held-out approach pilot
+
+From the Linux GPU host in the workspace root, use the trained experimental checkpoint:
+
+```sh
+bash evaluation/run_files/evaluate.sh --pilot-route g:incoming --checkpoint motion_models/outputs/approach_pilot_v1/checkpoint.pt
+```
+
+The visitor starts relative to the measured robot pose after warmup. Family g
+starts at 0.90 m and family h at 1.80 m. Run hold, incoming, away and reverse for
+each family. The tracker streams references predicted from live observations.
+The measured 200 Hz trace and `pilot_metrics.json` are saved under the trial
+directory. A stability stop preserves the physical prefix and records failure.
+Review distance, turn drift, reaction direction and contact before testing
+transitions. Use `EVALUATION_STAND_CLIP` and `APPROACH_VENDOR` to locate the
+installed assets from a separate worktree.
+
+For a reference-path diagnostic, use the saved probe YAML with `--config`, for
+example `bash evaluation/run_files/evaluate.sh --config evaluation/outputs/approach_pilot_assessment/pilot_g_away_VS3wjVL0.yaml`.
+The YAML contains a `paired_probe` episode NPZ and its exact `pilot` scenario
+from episode metadata. After the standard checkpoint warmup, validated recorded
+joint targets and root orientations drive the streamed windows. Joint velocity
+is differentiated on the measured timestamps. The experiment report distinguishes
+these open-loop diagnostic trials from learned behavior scores.
+
 ## Native approach fine-tuning experiment
 
 The [native planner study](experiments/approach_native_round1/README.md) compares the original

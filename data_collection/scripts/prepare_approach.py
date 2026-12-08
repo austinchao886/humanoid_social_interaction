@@ -11,6 +11,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 import yaml
 
+from data_collection.scripts.pilot_metrics import pilot_metrics
 from data_collection.scripts.approach_quality import turn_first_metrics
 from data_collection.scripts.common.paths import DATASET_CONTRACT_PATH, DATA_COLLECTION_ROOT
 from data_collection.scripts.common.serialization import write_json
@@ -78,7 +79,10 @@ def prepare(raw, dest):
         planner = dict(bundle)
     route_id = cfg.get("route_id")
     episode_id = route_id.replace("_","-") + "-001" if route_id else EPISODE
-    metrics = turn_first_metrics(sim, cfg) if route_id else measure(sim, cfg)
+    if "pilot_motion" in cfg:
+        metrics = pilot_metrics(sim, cfg)
+    else:
+        metrics = turn_first_metrics(sim, cfg) if route_id else measure(sim, cfg)
     write_json(raw / "metrics.json", metrics)
     if not metrics["behavior_passed"]:
         raise ValueError(f"Behavior gates failed: {metrics}")
@@ -172,7 +176,7 @@ def prepare(raw, dest):
                 episode_id=episode_id,
                 collection_id=dest.name,
                 provenance=provenance,
-                group_id=route_id or "straight-turn-away-v1",
+                group_id=cfg.get("group_id", route_id or "straight-turn-away-v1"),
                 frames=frames,
                 skill_schedule=[
                     dict(start_s=0.0, end_s=float(times[-1] + 0.02), skill_id="approach_visitor")

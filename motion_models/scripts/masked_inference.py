@@ -125,7 +125,8 @@ class MaskedReferencePolicy:
         samples = np.arange(61)
         plan = PchipInterpolator(np.r_[0, KNOTS], np.vstack((anchor, knots)), axis=0)(samples)
         times = (self.frame + samples) / 50.
-        plan[:, 15:29] = self.arm(torch.from_numpy(conditioning_at(times, self.timeline))).numpy()
+        if self.active_skill != "approach_visitor":
+            plan[:, 15:29] = self.arm(torch.from_numpy(conditioning_at(times, self.timeline))).numpy()
         if previous is not None:
             weight = np.clip((np.arange(len(previous)) - 1) / 8., 0., 1.)
             weight = (weight**2 * (3. - 2. * weight))[:, None]

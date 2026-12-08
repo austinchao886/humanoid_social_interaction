@@ -125,6 +125,31 @@ and the single largest error was 15.2°. Each accepted episode spans 23 s with
 1,150 aligned planner packets. Two earlier incoming runs were excluded, one for
 contact and one for spending too little of its tracking interval in band.
 
+### Matched approach pilot
+
+The `approach_pilot` families in `config/config.yaml` fix distance, bearing, speed
+and split before recording. Families a–e train, f validates, and g–h are held
+out for closed-loop testing. Each tests hold, incoming, away and reversal. For
+the revised teacher the visitor ramps up and down and pauses before reversing.
+The raw settings distinguish these clips from early constant-speed captures.
+
+From the workspace root on the Linux GPU host:
+
+```sh
+bash data_collection/run_files/collect_approach.sh pilot_c_reverse
+bash data_collection/run_files/finish_approach.sh run-ID pilot_c_reverse_NEW_ID
+```
+
+The paired collection's metadata gives the route family as its group ID.
+`pilot_metrics.py` measures turn drift, facing, contact, distance and actual signed
+movement from physics. Admission requires a final two seconds inside 0.80–1.00 m,
+at least 75% in that band in the tracking interval, minimum distance at least
+0.75 m, the requested motion response, and zero visitor contacts. Evaluation uses
+these same checks on learned physical trajectories. To build a fresh selection,
+run `python3 -m data_collection.scripts.select_approach_pilot OUTPUT COLLECTION...`
+with the accepted collection directories. It includes the original gesture
+selection, validates grouping and hashes, then publishes the manifest.
+
 ## Replay one episode in MuJoCo
 
 Edit `collection` and `episode` at the top of `run_files/replay.sh`. Use a path
