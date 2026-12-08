@@ -101,3 +101,5 @@ Switches involving approach have no two-gesture posture latency. This check meas
 spacing and facing; collision, fall and gait checks use their respective trial metrics.
 
 See the [mixed three-skill trial](experiments/mixed_warm_v1/README.md) for the scheduled sequence, measured stopping distance, torso facing and full replay.
+
+[Two 2 m standing and post-wave approach trials](experiments/mixed_startup_v1/README.md) measure first forward landing, final distance and the remaining gap to the stopping band with the startup-weighted candidate.

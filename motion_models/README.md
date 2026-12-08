@@ -78,3 +78,5 @@ For their original commands, run
 From the materialized step-1200 simulation workspace on the host, run `MOTION_PRIOR="$PWD/motion_models/outputs/approach_terminal_v1/final.pt" bash motion_models/run_files/train_masked_flow.sh approach_ranges_v1 --config motion_models/config/approach_ranges_v1.yaml --save-final` with a fresh output directory and the [validated selection and source assets](../evaluation/experiments/approach_ranges_v1/README.md). The independent output includes the validation-selected checkpoint, final update and selection log.
 
 The [mixed three-skill training and rollout](../evaluation/experiments/mixed_warm_v1/README.md) warm-started from masked_wave_beckon_v1. Both gestures produced measurable cycles. Approach finished at 1.961 m in the one stationary-visitor trial.
+
+[Three-skill startup fine-tuning](../evaluation/experiments/mixed_startup_v1/README.md) uses mixed_warm_v1 as its prior, supervised teacher takeover windows and dedicated batch slots for starting to walk.

@@ -1,0 +1,126 @@
+diff --git a/motion_models/scripts/train_masked_flow.py b/motion_models/scripts/train_masked_flow.py
+index 23a9cb9..46b187e 100644
+--- a/motion_models/scripts/train_masked_flow.py
++++ b/motion_models/scripts/train_masked_flow.py
+@@ -27 +27 @@ def digest(path):
+-def read_episodes(state, settings, masks, manifest):
++def read_episodes(state, settings, masks, manifest, train_buckets=None):
+@@ -75 +75,4 @@ def read_episodes(state, settings, masks, manifest):
+-        frames = np.arange(0, len(t) - KNOTS[-1], settings['sample_stride'])
++        collection = row["collection_id"]
++        dense = split == "train" and collection in settings.get("dense_train_collections", ())
++        stride = 1 if dense else settings["sample_stride"]
++        frames = np.arange(0, len(t) - KNOTS[-1], stride)
+@@ -81,0 +85,15 @@ def read_episodes(state, settings, masks, manifest):
++        params = meta["provenance"]["parameters"]
++        if "takeover" in params.get("scenario", {}):
++            first_teacher = params["behavior"]["first_teacher_frame"]
++            if not 0 < first_teacher < len(t):
++                raise ValueError("Takeover episode has an invalid expert boundary")
++            # Context can precede the switch. Every supervised future knot must be an expert target.
++            take &= frames + KNOTS[0] >= first_teacher
++        interval = settings.get("label_intervals_s", {}).get(row["collection_id"])
++        if interval is not None:
++            begin, end = interval
++            if not 0 <= begin < end:
++                raise ValueError("Invalid target time interval")
++            take &= (t[frames + KNOTS[0]] >= begin) & (t[frames + KNOTS[-1]] <= end)
++            if not np.any(take):
++                raise ValueError("No complete supervised windows within target interval")
+@@ -91 +109,22 @@ def read_episodes(state, settings, masks, manifest):
+-        pools[split].append((x, y, condition[future]))
++        batch = x, y, condition[future]
++        augmentation = settings.get("slow_start_histories", {}).get(row["collection_id"])
++        if augmentation and split == "train":
++            from motion_models.scripts.slow_start import slow_start_windows
++            if row["skill_ids"] != ["approach_visitor"] or "takeover" in params.get("scenario", {}):
++                raise ValueError("Slow-start augmentation requires a native approach demonstration")
++            batch = slow_start_windows(*batch, t[samples], features[0], augmentation)
++        if train_buckets is not None and split == "train":
++            names = np.asarray(list(LABELS), dtype=object)
++            buckets = names[batch[2][:, 0, 0].astype(int)]
++            for group, collections in settings["takeover_groups"].items():
++                if collection in collections:
++                    buckets[:] = group
++            if augmentation:
++                start, stop = augmentation["interval_s"]
++                # slow_start_windows appends variants of only these selected anchors.
++                early = (t[samples] >= start) & (t[samples] < stop)
++                positions = np.flatnonzero(early)
++                buckets[positions] = "slow_start"
++                buckets[len(samples):] = "slow_start"
++            train_buckets.append(buckets)
++        pools[split].append(batch)
+@@ -118 +157,3 @@ def main(args):
+-    pools, origins = read_episodes(warm, settings, masks, manifest)
++    slots = settings.get("batch_slots")
++    buckets = [] if slots is not None else None
++    pools, origins = read_episodes(warm, settings, masks, manifest, buckets)
+@@ -140,0 +182,9 @@ def main(args):
++    bucket_pools = {}
++    if slots is not None:
++        labels = np.concatenate(buckets)
++        if len(labels) != len(x) or set(labels) != set(slots):
++            raise ValueError("The training windows and configured batch groups disagree")
++        if any(type(n) is not int or n <= 0 for n in slots.values()) or sum(slots.values()) != settings["batch_size"]:
++            raise ValueError("Batch slots must be positive and sum to the configured batch size")
++        bucket_pools = {k: torch.as_tensor(np.flatnonzero(labels == k), device=device) for k in slots}
++        print("Sampling pools", {k: len(v) for k, v in bucket_pools.items()}, "slots", slots, flush=True)
+@@ -142 +192,3 @@ def main(args):
+-        if balanced:
++        if bucket_pools:
++            pick = torch.cat([pool[torch.randint(len(pool), (slots[k],), device=device)] for k, pool in bucket_pools.items()])
++        elif balanced:
+@@ -179,2 +231,2 @@ def main(args):
+-            if score < best:
+-                best = score
++            final_requested = getattr(args, "save_final", False) and step == steps
++            if score < best or final_requested:
+@@ -189,2 +241,8 @@ def main(args):
+-                torch.save(selected, output / "checkpoint.partial")
+-                (output / "checkpoint.partial").replace(output / "checkpoint.pt")
++                if score < best:
++                    best = score
++                    torch.save(selected, output / "checkpoint.partial")
++                    (output / "checkpoint.partial").replace(output / "checkpoint.pt")
++                if final_requested:
++                    selected["masked_policy"]["selection"] = "fixed_training_horizon"
++                    torch.save(selected, output / "final.partial")
++                    (output / "final.partial").replace(output / "final.pt")
+@@ -202 +260,2 @@ if __name__ == "__main__":
+-    p.add_argument("--profile", choices=["approach_pilot"])
++    p.add_argument("--profile", choices=["approach_pilot", "approach_takeover", "approach_left_brake"])
++    p.add_argument("--save-final", action="store_true", help="Also retain the fixed-horizon checkpoint")
+diff --git a/motion_models/scripts/slow_start.py b/motion_models/scripts/slow_start.py
+new file mode 100644
+index 0000000..10a29cf
+--- /dev/null
++++ b/motion_models/scripts/slow_start.py
+@@ -0,0 +1,27 @@
++"""Train-only perturbation of early walking histories around the demonstrated initial stance."""
++
++import numpy as np
++
++
++def slow_start_windows(histories, targets, conditions, times, initial, settings):
++    start, stop = settings["interval_s"]
++    scales = settings["motion_scales"]
++    if not 0 <= start < stop or not scales or any(not 0 < scale < 1 for scale in scales):
++        raise ValueError(
++            "Expected a positive time interval and scales strictly between zero and one"
++        )
++    selected = (times >= start) & (times < stop)
++    if not np.any(selected):
++        raise ValueError("The startup interval contains no training windows")
++    robot = slice(0, 67)
++    variants = [histories]
++    for scale in scales:
++        slower = histories[selected].copy()
++        slower[..., robot] = initial[robot] + scale * (slower[..., robot] - initial[robot])
++        variants.append(slower)
++    indices = np.tile(np.flatnonzero(selected), len(scales))
++    return (
++        np.concatenate(variants),
++        np.concatenate((targets, targets[indices])),
++        np.concatenate((conditions, conditions[indices])),
++    )

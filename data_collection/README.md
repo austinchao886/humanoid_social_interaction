@@ -121,3 +121,5 @@ See docs/migration/collection_normalization_report.json for the latest changes.
 ## Range-randomized approach demonstrations
 
 The [range-fit experiment](../evaluation/experiments/approach_ranges_v1/README.md) contains the selected native route configurations and eight measured recordings indexed by the [training and validation manifest](data/datasets/approach_ranges_v1/manifest.jsonl). From the materialized terminal-approach workspace on the simulation host, run `bash data_collection/run_files/collect_approach.sh ranges_0_hold` after installing the published route settings. Verify and package the result with `bash data_collection/run_files/finish_approach.sh run-ID ranges_0_hold`. The report lists the terminal conditions, packet matching checks and replay prerequisites.
+
+[The mixed_startup_v1 selection](data/datasets/mixed_startup_v1/dataset.json) preserves the pilot splits and adds ten previously recorded training-only approach interventions.

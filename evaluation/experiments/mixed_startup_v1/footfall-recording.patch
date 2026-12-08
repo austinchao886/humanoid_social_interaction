@@ -1,0 +1,65 @@
+diff --git a/evaluation/run_files/evaluate.sh b/evaluation/run_files/evaluate.sh
+index 4cc3922..74d1725 100755
+--- a/evaluation/run_files/evaluate.sh
++++ b/evaluation/run_files/evaluate.sh
+@@ -64 +64 @@ docker run --rm --pull=never --network=none --cpus 5 --gpus "device=${EVALUATION
+-    "$python_bin" -u -m evaluation.scripts.run_trial "$out" "$@"
++    "$python_bin" -u -m evaluation.scripts.record_startup_footfalls "$out" "$@"
+diff --git a/evaluation/scripts/record_startup_footfalls.py b/evaluation/scripts/record_startup_footfalls.py
+new file mode 100644
+index 0000000..5eb6429
+--- /dev/null
++++ b/evaluation/scripts/record_startup_footfalls.py
+@@ -0,0 +1,52 @@
++"""Observe measured 200 Hz poses during the normal Evaluation trial."""
++import argparse
++from pathlib import Path
++import numpy as np
++from evaluation.scripts import run_trial
++
++def main():
++    parser=argparse.ArgumentParser()
++    parser.add_argument("output",type=Path)
++    parser.add_argument("--config",type=Path,required=True)
++    args=parser.parse_args()
++    normal_trial=run_trial.run_policy
++    def observe(physics,policy,settings,tracker,out,manual=None):
++        normal_step=physics.step
++        normal_policy=policy.step
++        origin=None
++        time=[]
++        qpos=[]
++        visitor=[]
++        contact=[]
++        skills=[]
++        geom=physics.model.geom("evaluation_visitor_proxy").id
++        def decide(**kw):
++            nonlocal origin
++            if origin is None:
++                origin=float(physics.data.time)
++            return normal_policy(**kw)
++        def advance(*a,**kw):
++            if origin is not None:
++                state=physics.read_state()
++                pose=state.visitor
++                time.append(state.physics_time_s-origin)
++                qpos.append(state.qpos)
++                visitor.append((pose.x_m,pose.y_m,pose.yaw_rad))
++                contact.append(any(geom in (c.geom1,c.geom2) for c in physics.data.contact))
++                skills.append(policy.active_skill)
++            return normal_step(*a,**kw)
++        policy.step=decide
++        physics.step=advance
++        try:
++            return normal_trial(physics,policy,settings,tracker,out,manual)
++        finally:
++            physics.step=normal_step
++            policy.step=normal_policy
++            if time:
++                np.savez_compressed(out/"footfall_trace.npz",time_s=time,qpos=qpos,visitor_xy_yaw=visitor,
++                                    contact=contact,accepted_skill=skills)
++    run_trial.run_policy=observe
++    run_trial.run(args.output,args.config)
++if __name__=="__main__":
++    main()
++

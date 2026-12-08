@@ -1,0 +1,224 @@
+{
+  "stand": {
+    "candidate": "15ebcff211984fdc995c7c7d69d963b498dc64f60f26b90bdbfafea4622c6358",
+    "baseline": "464603a08d577192abad5eb07c6d57a527b2641e0dd263b42a79496d83f2ff6a",
+    "trial_id": "scripted_20261208T211519918062Z",
+    "baseline_trial_id": "scripted_20261208T200424225341Z",
+    "approach_start_s": 0,
+    "first_forward_landing": {
+      "time_s": 2.455000000001256,
+      "side": "left",
+      "forward_m": 0.26264701099219934,
+      "airborne_s": 0.3700000000001893,
+      "streak": 1
+    },
+    "first_landing_trial_time_s": 2.455000000001256,
+    "forward_landings": 6,
+    "landing_events": [
+      {
+        "time_s": 2.455000000001256,
+        "side": "left",
+        "forward_m": 0.26264701099219934,
+        "airborne_s": 0.3700000000001893,
+        "streak": 1
+      },
+      {
+        "time_s": 4.235000000002167,
+        "side": "right",
+        "forward_m": 0.5613569016794902,
+        "airborne_s": 0.4400000000002251,
+        "streak": 2
+      },
+      {
+        "time_s": 4.855000000002484,
+        "side": "left",
+        "forward_m": 0.26076430445138177,
+        "airborne_s": 0.2750000000001407,
+        "streak": 3
+      },
+      {
+        "time_s": 5.830000000002983,
+        "side": "left",
+        "forward_m": 0.3121507334985738,
+        "airborne_s": 0.5350000000002737,
+        "streak": 1
+      },
+      {
+        "time_s": 7.13500000000365,
+        "side": "right",
+        "forward_m": 0.11433212436815443,
+        "airborne_s": 0.0950000000000486,
+        "streak": 2
+      },
+      {
+        "time_s": 11.225000000005743,
+        "side": "left",
+        "forward_m": 0.2049669546285161,
+        "airborne_s": 0.2250000000001151,
+        "streak": 1
+      }
+    ],
+    "minimum_distance_m": 1.0960945201372203,
+    "start_distance_m": 1.95733996980194,
+    "final_2s_drift_m": 0.028467211406203508,
+    "final_2s_speed_p95_m_s": 0.02126720388259917,
+    "stable_in_band": false,
+    "contact_samples": 0,
+    "scored_hold": {
+      "skill": "approach_visitor",
+      "window_s": [
+        0,
+        20
+      ],
+      "terminal_window_s": [
+        18.0,
+        20
+      ],
+      "samples": 100,
+      "distance_and_facing_passed": false,
+      "final_distance_m": 1.1774758206206206,
+      "terminal_distance_range_m": [
+        1.1554707628535072,
+        1.1774758206206206
+      ],
+      "status": "scored",
+      "final_facing_error_deg": 1.9147626961541904,
+      "terminal_max_facing_error_deg": 1.9147626961541904,
+      "distance_in_band": false,
+      "facing_in_band": true
+    },
+    "baseline_hold": {
+      "skill": "approach_visitor",
+      "window_s": [
+        0,
+        20
+      ],
+      "terminal_window_s": [
+        18.0,
+        20
+      ],
+      "samples": 100,
+      "distance_and_facing_passed": false,
+      "final_distance_m": 1.9588889586285163,
+      "terminal_distance_range_m": [
+        1.9588889586285163,
+        1.9678275019918974
+      ],
+      "status": "scored",
+      "final_facing_error_deg": 11.332335385001295,
+      "terminal_max_facing_error_deg": 13.386251547335947,
+      "distance_in_band": false,
+      "facing_in_band": true
+    },
+    "gesture_scores": []
+  },
+  "sequence": {
+    "candidate": "15ebcff211984fdc995c7c7d69d963b498dc64f60f26b90bdbfafea4622c6358",
+    "baseline": "464603a08d577192abad5eb07c6d57a527b2641e0dd263b42a79496d83f2ff6a",
+    "trial_id": "scripted_20261208T211637891943Z",
+    "baseline_trial_id": "scripted_20261208T193302452861Z",
+    "approach_start_s": 9,
+    "first_forward_landing": {
+      "time_s": 3.195000000006239,
+      "side": "left",
+      "forward_m": 0.12508101594724808,
+      "airborne_s": 0.16000000000008185,
+      "streak": 1
+    },
+    "first_landing_trial_time_s": 12.195000000006239,
+    "forward_landings": 1,
+    "landing_events": [
+      {
+        "time_s": 3.195000000006239,
+        "side": "left",
+        "forward_m": 0.12508101594724808,
+        "airborne_s": 0.16000000000008185,
+        "streak": 1
+      }
+    ],
+    "minimum_distance_m": 1.8716596313875178,
+    "start_distance_m": 1.9658986713176385,
+    "final_2s_drift_m": 0.011997280557610724,
+    "final_2s_speed_p95_m_s": 0.013410803756221275,
+    "stable_in_band": false,
+    "contact_samples": 0,
+    "scored_hold": {
+      "skill": "approach_visitor",
+      "window_s": [
+        9,
+        29
+      ],
+      "terminal_window_s": [
+        27.0,
+        29
+      ],
+      "samples": 100,
+      "distance_and_facing_passed": false,
+      "final_distance_m": 1.875412140255337,
+      "terminal_distance_range_m": [
+        1.875412140255337,
+        1.8862851820891133
+      ],
+      "status": "scored",
+      "final_facing_error_deg": 6.658064119242026,
+      "terminal_max_facing_error_deg": 6.658064119242026,
+      "distance_in_band": false,
+      "facing_in_band": true
+    },
+    "baseline_hold": {
+      "skill": "approach_visitor",
+      "window_s": [
+        9,
+        29
+      ],
+      "terminal_window_s": [
+        27.0,
+        29
+      ],
+      "samples": 100,
+      "distance_and_facing_passed": false,
+      "final_distance_m": 1.9610082296151483,
+      "terminal_distance_range_m": [
+        1.9604627380483797,
+        1.9654471997553855
+      ],
+      "status": "scored",
+      "final_facing_error_deg": 14.297817025788468,
+      "terminal_max_facing_error_deg": 14.77293877079049,
+      "distance_in_band": false,
+      "facing_in_band": true
+    },
+    "gesture_scores": [
+      {
+        "skill": "wave_greet",
+        "window_s": [
+          5.0,
+          9
+        ],
+        "sweep_cm": 24.41392087782928,
+        "complete_cycles": 3,
+        "median_cycle_cm": 23.77485974262239,
+        "period_s": 0.8599999999999994,
+        "peak_times_s": [
+          5.76,
+          6.64,
+          7.48,
+          8.34
+        ],
+        "raised_fraction": 1.0
+      },
+      {
+        "skill": "beckon",
+        "window_s": [
+          30.04,
+          38
+        ],
+        "left_sweep_cm": 10.426282441364194,
+        "right_sweep_cm": 10.427608954653394,
+        "correlation": 0.9880987868183435,
+        "complete_cycles": 4,
+        "period_s": 1.5000000000000018
+      }
+    ]
+  }
+}
