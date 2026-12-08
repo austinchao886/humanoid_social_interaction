@@ -1,0 +1,18 @@
+{
+  "A_1": {
+    "path": "evaluation/outputs/scripted_20261207T061531447479Z/prefix.npz",
+    "sha256": "6990aac810f1b2131903b3f895e9ad53c41037f30c57b3ebb94e040b459ecda2"
+  },
+  "A_2": {
+    "path": "evaluation/outputs/scripted_20261207T061531446640Z/prefix.npz",
+    "sha256": "9257942f4366b6c3ee8c7387be01815a1c7fd9113ac85f19e4439c79378d269e"
+  },
+  "B_1": {
+    "path": "evaluation/outputs/scripted_20261207T061531446496Z/prefix.npz",
+    "sha256": "5f09763dbe458ca0db5043ea51cdebb5edb8eb4146ed02ece218f032723769ee"
+  },
+  "B_2": {
+    "path": "evaluation/outputs/scripted_20261207T061531446845Z/prefix.npz",
+    "sha256": "cda4c6d21261452c2cb3e1039b5fd650ee41fb6638d2c8fc508f8b9ea75a43ab"
+  }
+}

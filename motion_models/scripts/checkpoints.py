@@ -3,8 +3,7 @@ import argparse
 import json
 from pathlib import Path
 import pickle
-
-ROOT = Path(__file__).resolve().parents[2]
+from common.scripts.workspace import WORKSPACE_ROOT as ROOT
 
 
 def _checkpoint_files(root):

@@ -15,8 +15,11 @@ Run these commands from the workspace root.
 
 The active training configuration is [config/config.yaml](config/config.yaml). To run inference or evaluation after cloning, provision the checkpoint at the default path above or select another compatible checkpoint. Git ignores the trained weights.
 
-Training reads the MLP100 initialization weights from the sibling workspace
-`socialnav_humanoid_ws`. Offline inference uses the trained checkpoint and the
+Training starts from the MLP100 initialization weights named by `prior` in
+[config/config.yaml](config/config.yaml): `motion_models/priors/mlp100_initial_pose.pt`, which Git
+ignores. Provision that file before training; the launcher checks it against `prior_sha256` and
+stops before starting Docker when it is missing or different. Set `MOTION_PRIOR=/path/to/weights.pt`
+to train from other weights; the checksum is then skipped and the run records the file's sha256. Offline inference uses the trained checkpoint and the
 episode's matching JSON metadata. Choose a new output filename for each prediction.
 
 Example inside the SONIC container:
@@ -122,3 +125,9 @@ This profile retains the original three full routes and nine earlier corrections
 adds four left-start and four retreat-braking corrections, and holds out three
 pilot family-f episodes. Use the fixed 2,400-step snapshot for the primary
 comparison. See the [measured outcomes](APPROACH_LEFT_BRAKE_RESULTS.md).
+
+## Random-distance approach candidate
+
+From the materialized step-1200 simulation workspace on the host, run `MOTION_PRIOR="$PWD/motion_models/outputs/approach_terminal_v1/final.pt" bash motion_models/run_files/train_masked_flow.sh approach_ranges_v1 --config motion_models/config/approach_ranges_v1.yaml --save-final` with a fresh output directory and the [validated selection and source assets](../evaluation/experiments/approach_ranges_v1/README.md). The independent output includes the validation-selected checkpoint, final update and selection log.
+
+The [mixed three-skill training and rollout](../evaluation/experiments/mixed_warm_v1/README.md) warm-started from masked_wave_beckon_v1. Both gestures produced measurable cycles. Approach finished at 1.961 m in the one stationary-visitor trial.
