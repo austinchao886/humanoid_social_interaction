@@ -12,7 +12,7 @@ import numpy as np
 import yaml
 import zmq
 
-from data_collection.scripts.approach_takeover import BrakeDetector, ForwardStall, MidrangeLandings, StallDetector, load_learner, send_learner
+from data_collection.scripts.approach_takeover import BrakeDetector, ForwardStall, MidrangeLandings, StallDetector
 from data_collection.scripts.approach_route import RouteGeometry, TurnFirst
 from data_collection.scripts.yield_response import CorridorFootprint, YieldResponse
 from execution_backend.sim.scripts.g1_simulation import G1Simulation
@@ -50,8 +50,23 @@ def command(state, xy, visitor_velocity, robot_velocity, walking, cfg):
     return int(walking), movement, facing, float(gait_speed) if walking else 0.0
 
 
-def collect(out):
+MODEL_COLLECTOR = "bash evaluation/run_files/collect_with_model.sh"
+
+
+def collect(out, *, start_learner=None, observation_stream=None):
+    """Record one demonstration.
+
+    Captures that run a learner checkpoint or record its observations need the two
+    model hooks. Data Collection does not load models; Evaluation supplies them:
+    start_learner(takeover_settings, physics, tracker) warms up the policy and returns
+    an object with send(state, *, allow_replan); observation_stream(checkpoint_path)
+    returns an object with record(packet, rows) and save(path).
+    """
     cfg = yaml.safe_load((out / "settings.yaml").read_text())["approach_visitor"]
+    if cfg.get("takeover") and start_learner is None:
+        raise RuntimeError(f"This capture runs a learner checkpoint; start it with {MODEL_COLLECTOR}")
+    if "native_observation_checkpoint" in cfg and observation_stream is None:
+        raise RuntimeError(f"This capture records model observations; start it with {MODEL_COLLECTOR}")
     backend = prepare_sim_config(scene=cfg["scene"], output_dir=out)
     config = load_configuration(Path.cwd(), backend_path=backend, bootstrap_override=str(out / "bootstrap"))
     if config["errors"]:
@@ -61,8 +76,7 @@ def collect(out):
     commands = []
     stream = None
     if "native_observation_checkpoint" in cfg:
-        from data_collection.scripts.native_observation_stream import NativeObservationStream
-        stream = NativeObservationStream(Path(cfg["native_observation_checkpoint"]))
+        stream = observation_stream(Path(cfg["native_observation_checkpoint"]))
     with ExitStack() as stack:
         sim = create_simulator(backend, gui=False)
         stack.callback(sim.close)
@@ -78,7 +92,7 @@ def collect(out):
         tracker.enter_control(lambda: physics.step(hold=True))
         physics.advance_for(3.5, hold=True)
         physics.wait_for_standing()
-        learner = load_learner(takeover, physics, tracker) if takeover else None
+        learner = start_learner(takeover, physics, tracker) if takeover else None
         detector = None
         if takeover and takeover.get("focus") == "forward":
             detector = ForwardStall(takeover)
@@ -181,7 +195,7 @@ def collect(out):
                 axis = yielding.normal if yielding.phase == "sidestep" else -np.asarray(face[:2])
                 detector.update(t, state.root_pose[:2], yielding.phase, axis)
             if detector and detector.trigger is None:
-                send_learner(learner, state, physics, tracker, allow_replan=tick % takeover.get("replan_ticks", 10) == 0)
+                learner.send(state, allow_replan=tick % takeover.get("replan_ticks", 10) == 0)
             else:
                 if detector and t - detector.trigger["request_s"] < .16:
                     tracker.request_planner()

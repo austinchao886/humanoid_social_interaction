@@ -41,14 +41,14 @@ For a new capture, run these commands from the Linux workspace root with the PR 
 
 ```bash
 parent=motion_models/outputs/approach_forward_slow_start/checkpoint.pt
-bash data_collection/run_files/collect_approach.sh forward_stall "$parent"
+bash evaluation/run_files/collect_with_model.sh forward_stall "$parent"
 bash data_collection/run_files/finish_approach.sh "$run_id" "$collection_id"
 ```
 
 To verify an archived admission, run the following from the runtime root in the pinned SONIC Python environment.
 
 ```bash
-python -m data_collection.scripts.verify_forward_intervention \
+python -m evaluation.scripts.verify_forward_intervention \
   data_collection/data/processed/approach_visitor/forward_stall_02 motion_models/outputs/approach_forward_slow_start/checkpoint.pt
 python -m data_collection.scripts.validation.validate_selection data_collection/data/datasets/approach_forward_takeover_v1 --for-training
 ```

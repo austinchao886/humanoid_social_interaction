@@ -39,7 +39,7 @@ From the Linux runtime root, use the same vendor and standing-clip environment a
 
 ```bash
 parent=motion_models/outputs/approach_forward_takeover_v1/checkpoint.pt
-bash data_collection/run_files/collect_approach.sh midrange_stall "$parent"
+bash evaluation/run_files/collect_with_model.sh midrange_stall "$parent"
 bash data_collection/run_files/finish_approach.sh "$run_id" "$collection_id"
 ```
 
@@ -47,7 +47,7 @@ In the pinned SONIC environment, verify the archived selection and audit an admi
 
 ```bash
 python -m data_collection.scripts.validation.validate_selection data_collection/data/datasets/approach_midrange_v1 --for-training
-python -m data_collection.scripts.verify_forward_intervention data_collection/data/processed/approach_visitor/midrange_stall_26 motion_models/outputs/approach_forward_takeover_v1/checkpoint.pt
+python -m evaluation.scripts.verify_forward_intervention data_collection/data/processed/approach_visitor/midrange_stall_26 motion_models/outputs/approach_forward_takeover_v1/checkpoint.pt
 python -m evaluation.scripts.check_midrange_capture data_collection/data/raw/approach_visitor/run-YE7mMO3s
 ```
 

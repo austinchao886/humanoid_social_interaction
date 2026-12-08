@@ -10,8 +10,8 @@ import yaml
 
 from data_collection.scripts.validation.validate_dataset import sha256_file
 from data_collection.scripts.validation.validate_selection import validate
-from data_collection.scripts.verify_forward_intervention import verify
 from evaluation.scripts.check_terminal_capture import audit
+from evaluation.scripts.verify_forward_intervention import verify
 from motion_models.scripts.masked_flow import KNOTS
 from motion_models.scripts.train_masked_flow import read_episodes
 

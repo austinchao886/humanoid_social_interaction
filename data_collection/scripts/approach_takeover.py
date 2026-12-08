@@ -148,49 +148,6 @@ class BrakeDetector:
             )
 
 
-def load_learner(cfg, physics, tracker):
-    import hashlib
-    from pathlib import Path
-
-    import torch
-    from motion_models.scripts.masked_inference import MaskedReferencePolicy
-
-    if hashlib.sha256(Path(cfg["checkpoint"]).read_bytes()).hexdigest() != cfg["checkpoint_sha256"]:
-        raise ValueError("Learner checkpoint changed after resolving capture settings")
-    torch.manual_seed(26)
-    torch.set_num_threads(1)
-    policy = MaskedReferencePolicy(
-        cfg["checkpoint"], physics.names, physics.limits, "approach_visitor"
-    )
-    policy.direct_model_yaw = cfg.get("direct_model_yaw", False)
-    tracker.enable_streaming(physics.step)
-    for tick in range(policy.warmup_ticks):
-        state = physics.read_state()
-        ref = policy.warmup(tick, state.root_pose, state.joints)
-        window = ref.trajectory_window(physics.names)
-        if window is not None:
-            tracker.send_reference(window)
-        physics.advance_control_tick()
-    return policy
-
-
-def send_learner(policy, state, physics, tracker, *, allow_replan=True):
-    ref = policy.step(
-        skill="approach_visitor",
-        joints=state.joints,
-        joint_velocities=state.joint_velocities,
-        root_pose=state.root_pose,
-        root_velocity=state.root_velocity,
-        visitor_xy=(state.visitor.x_m, state.visitor.y_m),
-        torso_yaw=state.torso_yaw,
-        observation_time_s=state.physics_time_s,
-        allow_replan=allow_replan,
-    )
-    window = ref.trajectory_window(physics.names)
-    if window is not None:
-        tracker.send_reference(window)
-
-
 def correction_segment(sim, times, modes, event, config):
     """Keep real measured context, then one uninterrupted run of confirmed expert targets."""
     requested = event["request_s"]
