@@ -11,6 +11,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 import yaml
 
+from data_collection.scripts.yield_metrics import yield_metrics
 from data_collection.scripts.pilot_metrics import pilot_metrics
 from data_collection.scripts.approach_quality import turn_first_metrics
 from data_collection.scripts.common.paths import DATASET_CONTRACT_PATH, DATA_COLLECTION_ROOT
@@ -79,7 +80,9 @@ def prepare(raw, dest):
         planner = dict(bundle)
     route_id = cfg.get("route_id")
     episode_id = route_id.replace("_","-") + "-001" if route_id else EPISODE
-    if "pilot_motion" in cfg:
+    if "yield_response" in cfg:
+        metrics = yield_metrics(sim, cfg)
+    elif "pilot_motion" in cfg:
         metrics = pilot_metrics(sim, cfg)
     else:
         metrics = turn_first_metrics(sim, cfg) if route_id else measure(sim, cfg)

@@ -51,6 +51,7 @@ def run_policy(physics, policy, settings, tracker, out, manual=None):
 
     trace = defaultdict(list)
     geometry = None
+    footprint = None
     pilot = settings.get("pilot")
     probe = None
     if settings.get("paired_probe"):
@@ -67,6 +68,8 @@ def run_policy(physics, policy, settings, tracker, out, manual=None):
             return
         for substep in range(physics.substeps):
             state = physics.read_state()
+            if footprint is not None:
+                trace["corridor_margin_m"].append(footprint.margin(physics.data))
             trace["time_s"].append(state.physics_time_s - origin_time)
             trace["qpos"].append(state.qpos)
             trace["torso_yaw"].append(state.torso_yaw)
@@ -95,6 +98,10 @@ def run_policy(physics, policy, settings, tracker, out, manual=None):
         origin_time = initial.physics_time_s
         geometry = RouteGeometry(initial.root_pose[:2], initial.torso_yaw, pilot)
         visitor_geom = physics.model.geom("evaluation_visitor_proxy").id
+        if "yield_response" in pilot:
+            from data_collection.scripts.yield_response import CorridorFootprint
+
+            footprint = CorridorFootprint(physics.model, geometry.origin, geometry.velocity, visitor_geom)
 
     ticks = count_from() if manual else range(count)
     for tick in ticks:
@@ -143,7 +150,13 @@ def run_policy(physics, policy, settings, tracker, out, manual=None):
 
         measured = {k: np.asarray(v) for k,v in trace.items()}
         np.savez_compressed(out / "pilot_trajectory.npz", **measured)
-        write_json(out / "pilot_metrics.json", pilot_metrics(measured, pilot))
+        if "yield_response" in pilot:
+            from data_collection.scripts.yield_metrics import yield_metrics
+
+            metrics = yield_metrics(measured, pilot)
+        else:
+            metrics = pilot_metrics(measured, pilot)
+        write_json(out / "pilot_metrics.json", metrics)
     count = len(rows["time_s"])
     if manual:
         settings["skills"] = manual.schedule

@@ -40,16 +40,21 @@ def validate_timeline(times, duration, label):
         raise ValueError(f"{label} must be in increasing order within the trial")
 
 
-def prepare_trial(path, scenario, checkpoint, pilot_route=None):
+def prepare_trial(path, scenario, checkpoint, pilot_route=None, yield_route=None):
     settings = load_settings(path, scenario)
-    if pilot_route:
-        from data_collection.scripts.approach_route import PILOT_MOTIONS, pilot_settings
+    if pilot_route or yield_route:
+        from data_collection.scripts.approach_route import PILOT_MOTIONS, pilot_settings, yield_settings
 
-        group, motion = pilot_route.split(":")
         spec = read_yaml_config(ROOT / "data_collection/config/config.yaml")
-        if group not in spec["approach_pilot"] or motion not in PILOT_MOTIONS:
-            raise ValueError("Unknown pilot family or visitor motion")
-        route = pilot_settings(spec, group, motion)
+        if yield_route:
+            if yield_route not in spec["yield_routes"]:
+                raise ValueError("Unknown yielding scenario")
+            route = yield_settings(spec, yield_route)
+        else:
+            group, motion = pilot_route.split(":")
+            if group not in spec["approach_pilot"] or motion not in PILOT_MOTIONS:
+                raise ValueError("Unknown pilot family or visitor motion")
+            route = pilot_settings(spec, group, motion)
         settings.update(scenario=route["route_id"], pilot=route, duration_s=route["duration_s"],
                         skills=[{"time_s": 0., "skill": "approach_visitor"}],
                         visitor={"position_xy_m": [0.,0.], "yaw_keyframes_deg": [[0.,0.]]})
@@ -77,7 +82,7 @@ def prepare_trial(path, scenario, checkpoint, pilot_route=None):
             raise ValueError(f"Missing {key}: {settings[key]}")
 
     name = settings.get("scenario")
-    if name not in scenario_names() and not pilot_route:
+    if name not in scenario_names() and not (pilot_route or yield_route):
         name = "scripted"
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     output = Path("evaluation/outputs") / f"{name}_{stamp}"
@@ -92,13 +97,15 @@ def main():
     parser.add_argument("--scenario", help="Override the default scenario")
     parser.add_argument("--config", type=Path, default=CONFIG, help="Evaluation settings YAML")
     parser.add_argument("--checkpoint", type=Path, help="Use a checkpoint from this workspace")
-    parser.add_argument("--pilot-route", metavar="GROUP:MOTION")
+    routes = parser.add_mutually_exclusive_group()
+    routes.add_argument("--pilot-route", metavar="GROUP:MOTION")
+    routes.add_argument("--yield-route", metavar="ROUTE")
     args = parser.parse_args()
     if args.list_scenarios:
         print("\n".join(scenario_names()))
         return
     try:
-        print(prepare_trial(args.config, args.scenario, args.checkpoint, args.pilot_route))
+        print(prepare_trial(args.config, args.scenario, args.checkpoint, args.pilot_route, args.yield_route))
     except (KeyError, OSError, TypeError, ValueError) as exc:
         parser.exit(2, f"{parser.prog}: {exc}\n")
 

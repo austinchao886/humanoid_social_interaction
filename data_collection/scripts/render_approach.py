@@ -21,6 +21,8 @@ def render(raw):
         times = archive["time_s"]
         poses = archive["qpos"]
         visitor = archive["visitor_xy_yaw"]
+        phases = archive["response_phase"] if "response_phase" in archive else None
+        phase_times = archive["commands"][:, 0] if phases is not None else None
         route = cfg.get("route_id")
         if route:
             released = np.flatnonzero(~archive["aligning"])
@@ -71,6 +73,8 @@ def render(raw):
         all_xy = np.vstack([poses[:, :2], visitor[:, :2]])
         center = (all_xy.min(axis=0) + all_xy.max(axis=0)) * 0.5
         view = CameraView([*center, 0.65], 105 + cfg["bearing_deg"], -26, 4.4)
+    if phases is not None:
+        view = CameraView([*center, 0.60], 40, -55, 4.9)
     width, height, fps = 960, 544, 25
     writer = cv2.VideoWriter(
         str(raw / "replay.capture.mp4"), cv2.VideoWriter_fourcc(*"mp4v"), fps, (width, height)
@@ -102,6 +106,10 @@ def render(raw):
                     phase = "Follow & settle"
                 if route:
                     phase = f"{route.replace('_', ' ')}  |  {phase}"
+                if phases is not None:
+                    command_index = max(0, np.searchsorted(phase_times, t, side="right") - 1)
+                    current = phases[command_index]
+                    phase = f"{route.replace('_',' ')}  |  {current}"
                 cv2.rectangle(image, (0, 0), (width, 41), (40, 35, 28), -1)
                 cv2.putText(
                     image,

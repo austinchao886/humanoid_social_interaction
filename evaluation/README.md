@@ -97,6 +97,23 @@ joint targets and root orientations drive the streamed windows. Joint velocity
 is differentiated on the measured timestamps. The experiment report distinguishes
 these open-loop diagnostic trials from learned behavior scores.
 
+## Evaluate a checkpoint on the yielding routes
+
+From the workspace root on the Linux GPU host, select one of the same three
+visitor routes used in Data Collection.
+
+```sh
+bash evaluation/run_files/evaluate.sh --yield-route pass_left --checkpoint motion_models/outputs/approach_pilot_v1/checkpoint.pt
+```
+
+Repeat with `retreat_stop` and `pass_right`. The checkpoint receives the normal
+masked Observation and supplies the motion references. The evaluation runner
+uses the measured pelvis, torso, visitor and collision geometry to score the
+trial with the same function as the demonstration. See `pilot_metrics.json`,
+`pilot_trajectory.npz` and `approach.mp4` in the printed trial directory.
+The [trial report](../data_collection/docs/approach_yield.md) compares the
+original pilot checkpoint with the demonstration controller.
+
 ## Native approach fine-tuning experiment
 
 The [native planner study](experiments/approach_native_round1/README.md) compares the original

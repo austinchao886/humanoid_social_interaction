@@ -44,3 +44,27 @@ approach_pilot:
   f: {split: validation, bearing_deg: -16, initial_distance_m: 0.90, speed_m_s: 0.11}
   g: {split: test, bearing_deg: 14,  initial_distance_m: 0.90, speed_m_s: 0.09}
   h: {split: test, bearing_deg: -43, initial_distance_m: 1.80, speed_m_s: 0.13}
+
+# The teacher receives the same response settings on every route.
+approach_yield:
+  target_m: 0.90
+  brake_lead_s: 0.35
+  reverse_gait_m_s: 0.43
+  prediction_s: 1.65
+  assumed_retreat_m_s: 0.10
+  yield_gap_m: 0.79
+  path_half_width_m: 0.62
+  risk_dwell_s: 0.12
+  slow_approach_m_s: 0.13
+  slow_risk_dwell_s: 0.80
+  lateral_target_m: 1.02
+  sidestep_speed_m_s: 0.52
+  rearm_stop_s: 1.20
+yield_route_defaults:
+  initial_distance_m: 0.94
+  speed_m_s: 0.085
+  walk_start_s: 2.5
+yield_routes:
+  retreat_stop: {bearing_deg: 0, course_offset_deg: 0,  pass_speed_m_s: 0,    walk_end_s: 8.0, duration_s: 14.0}
+  pass_left:    {bearing_deg: 0, course_offset_deg: 9,  pass_speed_m_s: 0.26, walk_end_s: 17.0, duration_s: 16.5}
+  pass_right:   {bearing_deg: 0, course_offset_deg: -9, pass_speed_m_s: 0.26, walk_end_s: 17.0, duration_s: 16.5}
