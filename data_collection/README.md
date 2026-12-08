@@ -54,8 +54,9 @@ bash data_collection/run_files/finish_approach.sh run-ID approach_visitor_v1
 ```
 
 Use the pinned SONIC image, the installed SONIC checkout with its planner and
-TensorRT engines, and a standing clip. The default clip is in the sibling
-`socialnav_humanoid_ws/motion_exchange/motions/greet26-v1-front`. Set
+TensorRT engines, and a standing clip. The default clip is the one scripted
+evaluation uses, `evaluation/assets/standing/greet26-v1-front` (Git ignores it;
+see [evaluation/README.md](../evaluation/README.md)). Set
 `EVALUATION_STAND_CLIP` or `APPROACH_VENDOR` for other locations.
 Both commands use an isolated loopback container on GPU 1 by default
 (`EVALUATION_GPU` overrides it). Each acquisition creates a new raw run. For
