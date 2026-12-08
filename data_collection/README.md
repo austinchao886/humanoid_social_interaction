@@ -43,6 +43,48 @@ Unknown groups are null: those episodes may pass storage validation but must not
 used for training until grouping is resolved. Model-required optional fields and
 quality acceptance must also be checked by the consuming Motion Models pipeline.
 
+## Collect an approach_visitor demonstration
+
+From the workspace root on the Linux GPU host, run:
+
+```sh
+bash data_collection/run_files/collect_approach.sh
+# Replace run-ID with the directory name printed by the collector.
+bash data_collection/run_files/finish_approach.sh run-ID approach_visitor_v1
+```
+
+Use the pinned SONIC image, the installed SONIC checkout with its planner and
+TensorRT engines, and a standing clip. The default clip is the one scripted
+evaluation uses, `evaluation/assets/standing/greet26-v1-front` (Git ignores it;
+see [evaluation/README.md](../evaluation/README.md)). Set
+`EVALUATION_STAND_CLIP` or `APPROACH_VENDOR` for other locations.
+Both commands use an isolated loopback container on GPU 1 by default
+(`EVALUATION_GPU` overrides it). Each acquisition creates a new raw run. For
+a new accepted collection, choose an unused collection ID.
+
+The settings in `config/config.yaml` specify the route and teacher gains. The
+teacher uses visitor position and velocity to drive the native SONIC planner.
+During acquisition the G1 moves under MuJoCo physics. The 200 Hz trace retains
+the full robot pose and simulated visitor. Each 50 Hz native packet contains
+the measured joint angles and contemporaneous planner reference. Preparation
+matches all 29 angles to a unique physical substep and checks packet sequence,
+coverage, active planner and elapsed time. The skill mask belongs to Motion Models.
+
+The finishing command writes the measured replay, distance CSV/plot, metrics and
+validation report under `data/raw/approach_visitor/run-ID/`. Horizontal distance
+is measured from the G1 pelvis to the visitor center. The collection under
+`data/processed/approach_visitor/` is published after the behavior gates and
+the Dataset Contract v1 training validator pass. Raw runs and collections are
+local data artifacts. This single route supplies one episode in one group.
+
+**Recorded run `run-iO2rzcMJ`.** The G1 started at 2.000 m. During the stationary
+visitor's turn (10–12.5 s), separation was 0.899–0.901 m and pelvis drift was
+1.8 mm. While the visitor walked away at 0.20 m/s (14–20 s), separation was
+0.854–1.012 m. The run ended at 0.865 m with 13.1° maximum torso-facing error
+over the whole run and zero visitor contacts. The validator accepted one episode
+with 1,300 paired samples and zero warnings. Three earlier tuning runs were
+excluded for distance, idle or facing errors.
+
 ## Replay one episode in MuJoCo
 
 Edit `collection` and `episode` at the top of `run_files/replay.sh`. Use a path

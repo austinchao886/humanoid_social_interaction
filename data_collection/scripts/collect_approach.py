@@ -1,0 +1,124 @@
+"""Record a native SONIC navigation demonstration in an isolated G1 simulation."""
+import argparse
+from collections import defaultdict
+from contextlib import ExitStack
+import math
+from pathlib import Path
+
+import msgpack
+import mujoco
+import numpy as np
+import yaml
+import zmq
+
+from execution_backend.sim.scripts.g1_simulation import G1Simulation
+from execution_backend.sim.scripts.simulator import create_simulator, prepare_sim_config
+from robot_control.sonic.scripts.config import load_configuration
+from robot_control.sonic.scripts.reference_stream import CONTROL_HZ
+from robot_control.sonic.scripts.sim_session import open_sim_session
+
+
+def visitor_path(t, origin, cfg):
+    fraction = np.clip((t - cfg["turn_start_s"]) / (cfg["turn_end_s"] - cfg["turn_start_s"]), 0, 1)
+    elapsed = np.clip(t - cfg["walk_start_s"], 0, cfg["walk_end_s"] - cfg["walk_start_s"])
+    xy = origin + np.array([cfg["visitor_speed_m_s"] * elapsed, 0.0])
+    return xy, math.pi * (1 - fraction)
+
+
+def command(state, xy, visitor_velocity, robot_velocity, walking, cfg):
+    offset = xy - state.root_pose[:2]
+    distance = np.linalg.norm(offset)
+    direction = offset / distance
+    error = distance - cfg["desired_distance_m"]
+    closing = np.dot(robot_velocity - visitor_velocity, direction)
+    predicted_error = error - cfg["braking_horizon_s"] * closing
+    speed = np.dot(visitor_velocity, direction) + cfg["distance_gain_s_inv"] * predicted_error
+    threshold = cfg["stop_error_m"] if walking else cfg["start_error_m"]
+    walking = abs(error) > threshold and (not walking or predicted_error * error > 0)
+    walking = walking or np.linalg.norm(visitor_velocity) > 0.02
+    bearing = math.atan2(direction[1], direction[0])
+    angle = bearing - state.torso_yaw
+    error_yaw = math.atan2(math.sin(angle), math.cos(angle))
+    heading = bearing + np.clip(cfg["facing_feedback_gain"] * error_yaw, -0.32, 0.32)
+    facing = [math.cos(heading), math.sin(heading), 0.0]
+    movement = [*(np.sign(speed) * direction), 0.0]
+    gait_speed = np.clip(abs(speed), cfg["minimum_walk_speed_m_s"], cfg["speed_limit_m_s"])
+    return int(walking), movement, facing, float(gait_speed) if walking else 0.0
+
+
+def collect(out):
+    cfg = yaml.safe_load((out / "settings.yaml").read_text())["approach_visitor"]
+    backend = prepare_sim_config(scene=cfg["scene"], output_dir=out)
+    config = load_configuration(Path.cwd(), backend_path=backend, bootstrap_override=str(out / "bootstrap"))
+    if config["errors"]:
+        raise ValueError(config["errors"])
+    rows = defaultdict(list)
+    native = defaultdict(list)
+    commands = []
+    with ExitStack() as stack:
+        sim = create_simulator(backend, gui=False)
+        stack.callback(sim.close)
+        physics = G1Simulation(sim, out / "bootstrap/stand", CONTROL_HZ)
+        tracker = stack.enter_context(open_sim_session(config, out, planner_only=True))
+        telemetry = zmq.Context.instance().socket(zmq.SUB)
+        stack.callback(telemetry.close, 0)
+        telemetry.setsockopt(zmq.SUBSCRIBE, b"g1_debug")
+        telemetry.connect("tcp://127.0.0.1:5557")
+        tracker.wait_initialized(lambda: physics.step(hold=True))
+        tracker.enter_control(lambda: physics.step(hold=True))
+        physics.advance_for(3.5, hold=True)
+        physics.wait_for_standing()
+        origin = physics.read_state().root_pose[:2] + [cfg["initial_distance_m"], 0]
+        previous = origin
+        walking = False
+        robot_velocity = np.zeros(2)
+        start = physics.data.time
+        visitor_geom = physics.model.geom("evaluation_visitor_proxy").id
+
+        def drain():
+            while telemetry.poll(0):
+                packet = msgpack.unpackb(telemetry.recv()[len(b"g1_debug"):], raw=False)
+                for key in ("index", "body_q_measured", "body_q_target", "base_quat_target"):
+                    native[key].append(packet[key])
+
+        drain()
+        native.clear()
+        for tick in range(round(cfg["duration_s"] * CONTROL_HZ)):
+            t = tick / CONTROL_HZ
+            xy, yaw = visitor_path(t, origin, cfg)
+            physics.visitor.set_pose(x_m=xy[0], y_m=xy[1], yaw_rad=yaw)
+            state = physics.read_state()
+            velocity = (xy - previous) * CONTROL_HZ
+            alpha = 1 - math.exp(-1 / (CONTROL_HZ * cfg["velocity_filter_s"]))
+            robot_velocity += alpha * (state.root_velocity[:2] - robot_velocity)
+            mode, move, face, speed = command(state, xy, velocity, robot_velocity, walking, cfg)
+            tracker.send_planner_command(mode, move, face, speed)
+            walking = bool(mode)
+            previous = xy
+            commands.append([t, mode, *move[:2], *face[:2], speed])
+            if tick % CONTROL_HZ == 0:
+                print(f"{t:5.1f}s  distance={np.linalg.norm(xy-state.root_pose[:2]):.3f} m  mode={mode} v={speed:.2f}", flush=True)
+            for _ in range(physics.substeps):
+                data = physics.data
+                mujoco.mj_kinematics(physics.model, data)
+                rows["time_s"].append(data.time - start)
+                rows["qpos"].append(data.qpos.copy())
+                rows["joints"].append(data.qpos[physics.positions].copy())
+                rows["joint_velocities"].append(data.qvel[physics.velocities].copy())
+                rows["root_velocity"].append(data.qvel[:6].copy())
+                rows["torso_yaw"].append(math.atan2(physics.torso.xmat[3], physics.torso.xmat[0]))
+                pose = physics.visitor.read_pose()
+                rows["visitor_xy_yaw"].append([pose.x_m, pose.y_m, pose.yaw_rad])
+                rows["visitor_velocity"].append(velocity)
+                rows["contact"].append(any(visitor_geom in (c.geom1, c.geom2) for c in data.contact))
+                physics.step()
+            drain()
+            tracker.check_running()
+        np.savez_compressed(out / "physics.npz", **rows, names=physics.names, commands=commands)
+        np.savez_compressed(out / "planner.npz", **native)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("out", type=Path)
+    collect(parser.parse_args().out)

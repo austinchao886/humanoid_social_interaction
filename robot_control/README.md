@@ -92,6 +92,15 @@ root_quat_wxyz=..., first_frame=...)` for each frame or consecutive 50 Hz
 window. Use world-frame pelvis orientation in wxyz order. Advance the frame
 index across the session. The official PICO publisher has its own pose format.
 
+## Native planner commands in simulation
+
+The isolated Data Collection [approach workflow](../data_collection/README.md#collect-an-approach_visitor-demonstration)
+opens `open_sim_session(configuration, output, planner_only=True)`. After SONIC reports
+CONTROL and the G1 stands freely, call `send_planner_command(mode, movement, facing, speed)`
+at 50 Hz. Movement and facing are world-frame unit directions. The collector uses native
+idle (0) and slow walk (1), with nonnegative speed in m/s. It verifies the active motion
+in the native index log before accepting target telemetry.
+
 ## Offline launcher tests
 
 ```sh

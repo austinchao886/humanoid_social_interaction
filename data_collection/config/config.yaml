@@ -1,0 +1,18 @@
+approach_visitor:
+  scene: execution_backend/sim/scenes/g1_visitor.xml
+  initial_distance_m: 2.0
+  desired_distance_m: 0.90
+  turn_start_s: 10.0
+  turn_end_s: 12.5
+  walk_start_s: 14.0
+  walk_end_s: 20.0
+  visitor_speed_m_s: 0.20
+  duration_s: 26.0
+  speed_limit_m_s: 0.30
+  distance_gain_s_inv: 0.95
+  braking_horizon_s: 0.45
+  start_error_m: 0.09
+  stop_error_m: 0.045
+  velocity_filter_s: 0.22
+  minimum_walk_speed_m_s: 0.21
+  facing_feedback_gain: 0.8
