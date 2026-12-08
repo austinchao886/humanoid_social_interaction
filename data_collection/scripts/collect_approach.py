@@ -11,6 +11,7 @@ import numpy as np
 import yaml
 import zmq
 
+from data_collection.scripts.approach_route import RouteGeometry, TurnFirst
 from execution_backend.sim.scripts.g1_simulation import G1Simulation
 from execution_backend.sim.scripts.simulator import create_simulator, prepare_sim_config
 from robot_control.sonic.scripts.config import load_configuration
@@ -68,7 +69,10 @@ def collect(out):
         tracker.enter_control(lambda: physics.step(hold=True))
         physics.advance_for(3.5, hold=True)
         physics.wait_for_standing()
-        origin = physics.read_state().root_pose[:2] + [cfg["initial_distance_m"], 0]
+        initial = physics.read_state()
+        route = RouteGeometry(initial.root_pose[:2], initial.torso_yaw, cfg) if "route_id" in cfg else None
+        origin = route.origin if route else initial.root_pose[:2] + [cfg["initial_distance_m"], 0]
+        turn_first = TurnFirst(cfg, CONTROL_HZ) if route else None
         previous = origin
         walking = False
         robot_velocity = np.zeros(2)
@@ -85,13 +89,18 @@ def collect(out):
         native.clear()
         for tick in range(round(cfg["duration_s"] * CONTROL_HZ)):
             t = tick / CONTROL_HZ
-            xy, yaw = visitor_path(t, origin, cfg)
+            xy, yaw = route.pose(t) if route else visitor_path(t, origin, cfg)
             physics.visitor.set_pose(x_m=xy[0], y_m=xy[1], yaw_rad=yaw)
             state = physics.read_state()
             velocity = (xy - previous) * CONTROL_HZ
             alpha = 1 - math.exp(-1 / (CONTROL_HZ * cfg["velocity_filter_s"]))
             robot_velocity += alpha * (state.root_velocity[:2] - robot_velocity)
             mode, move, face, speed = command(state, xy, velocity, robot_velocity, walking, cfg)
+            if route:
+                mode, move, face, speed = turn_first.command(
+                    state, xy, velocity, robot_velocity, (mode, move, face, speed)
+                )
+                rows["aligning"].append(not turn_first.released)
             tracker.send_planner_command(mode, move, face, speed)
             walking = bool(mode)
             previous = xy

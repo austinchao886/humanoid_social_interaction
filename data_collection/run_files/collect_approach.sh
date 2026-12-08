@@ -3,6 +3,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 root="$PWD"
+if (( $# > 1 )); then
+    echo "Usage: bash data_collection/run_files/collect_approach.sh [ROUTE]" >&2
+    exit 2
+fi
 clip="${EVALUATION_STAND_CLIP:-$root/evaluation/assets/standing/greet26-v1-front}"
 vendor="${APPROACH_VENDOR:-$root/third_party/GR00T-WholeBodyControl}"
 test -f "$clip/body_pos.csv"
@@ -19,7 +23,7 @@ echo "Capture: $root/$out"
 getent passwd root "$(id -u)" > "$out/passwd"
 git rev-parse HEAD > "$out/source_commit.txt"
 git diff HEAD -- data_collection robot_control > "$out/source.patch"
-cp data_collection/config/config.yaml "$out/settings.yaml"
+python3 -m data_collection.scripts.approach_route "${1:-turn_follow}" "$out/settings.yaml"
 printf '%s\n' "${profile[2]}" > "$out/image_id.txt"
 (
     cd "$vendor/gear_sonic_deploy"
