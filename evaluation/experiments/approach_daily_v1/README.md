@@ -27,7 +27,7 @@ The workspace pilot thresholds include tracking within 0.80–1.00 m at least 75
 
 ## Reproduction
 
-Follow the PR #15 recipe above to provision the isolated native executable, evaluation runtime, checkpoint and standing clip. Apply [runtime.patch](runtime.patch) to that runtime and copy `evaluation/scripts/{run_daily_approach,assess_daily_approach}.py` from this branch into it. The patch admits these ordinary pilot geometries through the existing direct-yaw evaluation option. Configure `APPROACH_VENDOR` and `EVALUATION_STAND_CLIP` as in PR #15. From the Linux runtime root run:
+Follow the PR #15 recipe above to provision the isolated native executable, evaluation runtime, checkpoint and standing clip. The workspace source includes `evaluation/scripts/{run_daily_approach,assess_daily_approach}.py` and the evaluation change from the original [runtime.patch](https://github.com/austinchao886/humanoid_social_interaction/blob/abe5cc0/evaluation/experiments/approach_daily_v1/runtime.patch), which admits these ordinary pilot geometries through the existing direct-yaw evaluation option. Configure `APPROACH_VENDOR` and `EVALUATION_STAND_CLIP` as in PR #15. From the Linux runtime root run:
 
 ```sh
 out=evaluation/outputs/approach_daily_replay
