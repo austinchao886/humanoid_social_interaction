@@ -11,7 +11,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-from execution_backend.scripts.config import read_yaml_config
+from common.scripts.config import read_yaml_config
+from common.scripts.workspace import WORKSPACE_ROOT
 from execution_backend.sim.scripts.connection import dds_environment, load_sim_settings
 
 WORKSPACE_LABEL = "humanoid_motion.workspace"
@@ -228,7 +229,7 @@ def prepare_shell_user(container, run):
     """Map the host IDs to a named account inside this container."""
     uid = os.getuid()
     gid = os.getgid()
-    setup_script = Path(__file__).resolve().parents[3] / "docker/run_files/ensure_shell_user.sh"
+    setup_script = WORKSPACE_ROOT / "docker/run_files/ensure_shell_user.sh"
     result = run(
         [
             "docker",
@@ -324,7 +325,7 @@ def main():
             file=sys.stderr,
         )
         return 1
-    workspace = Path(__file__).resolve().parents[3]
+    workspace = WORKSPACE_ROOT
     try:
         return enter_shell(workspace, mujoco_gui=args.mujoco_gui)
     except (ValueError, KeyError, OSError, subprocess.SubprocessError) as error:

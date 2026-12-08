@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
+from common.scripts.json_files import read_json
 from execution_backend.sim.scripts.scene_renderer import ReplayScene
 
 
@@ -30,10 +31,6 @@ class Recording:
     accepted: np.ndarray | None
     collision: np.ndarray | None
     manual: bool
-
-
-def read_json(path):
-    return json.loads(path.read_text())
 
 
 def archived_recording(folder, data):
