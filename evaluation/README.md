@@ -72,6 +72,10 @@ bash evaluation/run_files/render.sh "$left" evaluation/outputs/comparison.mp4 \
 
 The same clip options apply to a comparison. Completed open-floor G1 runs from the original benchmark are also supported. Their recorded base and named joints are displayed in the Evaluation G1 scene.
 
+## Left-yield tracking experiment
+
+The [left-yield tracking study](experiments/approach_left_tracking_v1/README.md) documents its pinned evaluation runtime, the A/B simulation command, and how to reproduce the side-by-side replays and measured lateral and facing curves.
+
 ## Diagnose approach pelvis yaw
 
 The [paired pelvis-yaw study](experiments/approach_pelvis_yaw_v1/README.md) traces the network prediction, the outgoing SONIC windows, the native target and the measured body. It gives the experimental runtime prerequisites, launch commands and measured results for two held-out left passages.
