@@ -1,0 +1,77 @@
+diff --git a/gear_sonic_deploy/src/g1/g1_deploy_onnx_ref/include/input_interface/zmq_endpoint_interface.hpp b/gear_sonic_deploy/src/g1/g1_deploy_onnx_ref/include/input_interface/zmq_endpoint_interface.hpp
+index 4f56765..5ae60ee 100644
+--- a/gear_sonic_deploy/src/g1/g1_deploy_onnx_ref/include/input_interface/zmq_endpoint_interface.hpp
++++ b/gear_sonic_deploy/src/g1/g1_deploy_onnx_ref/include/input_interface/zmq_endpoint_interface.hpp
+@@ -382,2 +382,3 @@ public:
+             bool did_catchup = false;
++            bool cached_suffix = false;
+             int protocol_version_for_mode_update = -1;
+@@ -443,2 +444,5 @@ public:
+                         std::cout << "[ZMQEndpointInterface] motion name: " << new_motion->name << std::endl;
++                        if (result.did_catchup_reset && result.protocol_version == 1 && result.frame_step == 1 && streamed_motion_) {
++                            cached_suffix = IsCachedSuffix(*streamed_motion_, stream_window_start_, *new_motion, result.window_start);
++                        }
+                         stream_window_start_ = result.window_start;
+@@ -473,3 +477,10 @@ public:
+                     operator_state.play = true; // Auto-play when entering ZMQ mode
+-                    reinitialize_heading = true;
++                    if (cached_suffix) {
++                        streamed_motion_->keep_cached_heading = keep_cached_heading_;
++                        std::cout << "[ZMQEndpointInterface] Cached suffix, preserve_heading="
++                                  << keep_cached_heading_ << std::endl;
++                    }
++                    if (!streamed_motion_->keep_cached_heading) {
++                        reinitialize_heading = true;
++                    }
+                     
+@@ -585,2 +596,30 @@ public:
+ private:
++    const bool keep_cached_heading_ = [] {
++        const char* value = std::getenv("SONIC_SIM_KEEP_CACHED_HEADING");
++        return value && std::string(value) == "1";
++    }();
++
++    // The first-party v1 evaluation stream uses consecutive 50 Hz frames, joints and pelvis quaternions.
++    static bool IsCachedSuffix(const MotionSequence& old, int old_start,
++                               const MotionSequence& incoming, int incoming_start) {
++        const int offset = incoming_start - old_start;
++        const int joints = old.GetNumJoints();
++        const int bodies = old.GetNumBodyQuaternions();
++        if (offset <= 0 || incoming.timesteps != old.timesteps - offset ||
++            joints != incoming.GetNumJoints() || bodies != incoming.GetNumBodyQuaternions()) {
++            return false;
++        }
++        for (int i = 0; i < incoming.timesteps; ++i) {
++            const auto pos = incoming.JointPositions(i);
++            const auto vel = incoming.JointVelocities(i);
++            const auto quat = incoming.BodyQuaternions(i);
++            if (!std::equal(pos, pos + joints, old.JointPositions(i + offset)) ||
++                !std::equal(vel, vel + joints, old.JointVelocities(i + offset)) ||
++                !std::equal(quat, quat + bodies, old.BodyQuaternions(i + offset))) {
++                return false;
++            }
++        }
++        return true;
++    }
++
+     /// Reset the streamed motion buffer, merger state, and protocol version.
+diff --git a/gear_sonic_deploy/src/g1/g1_deploy_onnx_ref/include/motion_data_reader.hpp b/gear_sonic_deploy/src/g1/g1_deploy_onnx_ref/include/motion_data_reader.hpp
+index 3bc8e69..abee830 100644
+--- a/gear_sonic_deploy/src/g1/g1_deploy_onnx_ref/include/motion_data_reader.hpp
++++ b/gear_sonic_deploy/src/g1/g1_deploy_onnx_ref/include/motion_data_reader.hpp
+@@ -58,2 +58,3 @@
+ struct MotionSequence {
++    bool keep_cached_heading = false;  ///< Preserve the reference anchor at local frame zero of a cached suffix.
+     std::string name = "";    ///< Human-readable motion name (folder name or "streamed" / "planner_motion").
+diff --git a/gear_sonic_deploy/src/g1/g1_deploy_onnx_ref/src/g1_deploy_onnx_ref.cpp b/gear_sonic_deploy/src/g1/g1_deploy_onnx_ref/src/g1_deploy_onnx_ref.cpp
+index 08d73dd..252730d 100644
+--- a/gear_sonic_deploy/src/g1/g1_deploy_onnx_ref/src/g1_deploy_onnx_ref.cpp
++++ b/gear_sonic_deploy/src/g1/g1_deploy_onnx_ref/src/g1_deploy_onnx_ref.cpp
+@@ -602,3 +602,6 @@ class G1Deploy {
+
+-      if (current_frame_ == 0) {
++      if (current_frame_ == 0 && !current_motion_->keep_cached_heading) {
++        if (current_motion_->name == "streamed") {
++          std::cout << "[Heading] Refreshing streamed frame-zero anchor" << std::endl;
++        }
+         const auto motion_body_quat_init = current_motion_->BodyQuaternions(0);
