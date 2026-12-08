@@ -63,9 +63,14 @@ def posture_examples(data_root=DATA):
 
 def switch_latencies(data, midpoint, direction, timeline):
     times = data["time_s"]
-    posture = ((data["joint_pos_rad"][:, 15:29] - midpoint) @ direction) > 0
+    posture = None
     rows = []
     for idx, event in enumerate(timeline[1:], 1):
+        if "approach_visitor" in (timeline[idx - 1]["intent"], event["intent"]):
+            rows.append({"at_s": event["time_s"], "posture_latency_s": None, "status": "not_applicable"})
+            continue
+        if posture is None:
+            posture = ((data["joint_pos_rad"][:, 15:29] - midpoint) @ direction) > 0
         start = int(np.searchsorted(times, event["time_s"]))
         target = "beckon" in event["intent"]
         before = posture[max(0, start-25):start]
