@@ -15,8 +15,10 @@ Run these commands from the workspace root.
 
 The active training configuration is [config/config.yaml](config/config.yaml). To run inference or evaluation after cloning, provision the checkpoint at the default path above or select another compatible checkpoint. Git ignores the trained weights.
 
-Training reads the MLP100 initialization weights from the sibling workspace
-`socialnav_humanoid_ws`. Offline inference uses the trained checkpoint and the
+Training starts from the MLP100 initialization weights named by `prior` in
+[config/config.yaml](config/config.yaml). The default still points into the sibling workspace
+`socialnav_humanoid_ws`; set `MOTION_PRIOR=/path/to/weights.pt` to use another copy. The launcher
+stops before starting Docker when the file is missing. Offline inference uses the trained checkpoint and the
 episode's matching JSON metadata. Choose a new output filename for each prediction.
 
 Example inside the SONIC container:

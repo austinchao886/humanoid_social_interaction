@@ -3,46 +3,55 @@ import argparse
 from collections import defaultdict
 import json
 from pathlib import Path
-from zipfile import BadZipFile
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[2]
-DATA = ROOT / "data_collection"
+from data_collection.scripts.common.paths import DATA_COLLECTION_ROOT
+from data_collection.scripts.dataset_episodes import single_skill_measured_episodes
+
+POSTURE_DATASET = "wave_greet_beckon_recovery_v2"
 READOUT_START = 5.
+ARM_JOINT_NAMES = tuple(
+    f"{side}_{part}_joint"
+    for side in ("left", "right")
+    for part in ("shoulder_pitch", "shoulder_roll", "shoulder_yaw", "elbow",
+                 "wrist_roll", "wrist_pitch", "wrist_yaw")
+)
 
 
-def arm_samples(path):
+def arm_columns(joint_names):
+    """Return the column of each arm joint, looked up by name."""
+    names = [str(name) for name in joint_names]
+    missing = [name for name in ARM_JOINT_NAMES if name not in names]
+    if missing:
+        raise ValueError("missing arm joints: " + ", ".join(missing))
+    return [names.index(name) for name in ARM_JOINT_NAMES]
+
+
+def arm_samples(episode):
+    times = episode.time_s
+    joints = episode.joint_pos_rad
     try:
-        with np.load(path, allow_pickle=False) as trajectory:
-            times = trajectory["time_s"]
-            joints = trajectory["measured_joint_pos_rad"]
-            if times.ndim != 1 or times.size == 0 or not np.isfinite(times).all():
-                raise ValueError("expected finite trajectory timestamps")
-            if joints.ndim != 2 or joints.shape[0] != times.size or joints.shape[1] < 29:
-                raise ValueError("expected timestamps and at least 29 measured joint columns")
-            region = (times >= READOUT_START) & (times < times[-1] - 2)
-            samples = joints[region, 15:29]
-            if not np.isfinite(samples).all():
-                raise ValueError("non-finite measured arm positions")
-            return samples
-    except (OSError, EOFError, ValueError, KeyError, BadZipFile) as error:
-        raise ValueError(f"{path}: {error}") from error
+        if times.ndim != 1 or times.size == 0 or not np.isfinite(times).all():
+            raise ValueError("expected finite trajectory timestamps")
+        if joints.ndim != 2 or joints.shape != (times.size, len(episode.joint_names)):
+            raise ValueError("expected one measured joint position per timestamp and joint name")
+        region = (times >= READOUT_START) & (times < times[-1] - 2)
+        samples = joints[region][:, arm_columns(episode.joint_names)]
+        if not np.isfinite(samples).all():
+            raise ValueError("non-finite measured arm positions")
+    except ValueError as error:
+        raise ValueError(f"{episode.episode_id}: {error}") from error
+    return samples
 
 
-def posture_examples(data_root=DATA):
+def posture_examples(data_root=DATA_COLLECTION_ROOT):
     examples = defaultdict(list)
-    manifest = data_root / "data/datasets/wave_greet_beckon_recovery_v2/manifest.jsonl"
-    for line in manifest.read_text().splitlines():
-        row = json.loads(line)
-        metadata = data_root / row["metadata_path"]
-        meta = json.loads(metadata.read_text())
-        if len(meta["skill_schedule"]) != 1 or meta["provenance"]["parameters"]["source_metadata"]["recovery"] is not None:
-            continue
-        skill = meta["skill_schedule"][0]["skill_id"]
-        samples = arm_samples(data_root / row["trajectory_path"])
+    manifest = Path(data_root) / "data/datasets" / POSTURE_DATASET / "manifest.jsonl"
+    for episode in single_skill_measured_episodes(POSTURE_DATASET, data_root):
+        samples = arm_samples(episode)
         if len(samples):
-            examples[row["split"], skill].append(samples)
+            examples[episode.split, episode.skill_id].append(samples)
 
     centers = {}
     for skill in ("wave_greet", "beckon"):
@@ -70,7 +79,8 @@ def switch_latencies(data, midpoint, direction, timeline):
             rows.append({"at_s": event["time_s"], "posture_latency_s": None, "status": "not_applicable"})
             continue
         if posture is None:
-            posture = ((data["joint_pos_rad"][:, 15:29] - midpoint) @ direction) > 0
+            arms = data["joint_pos_rad"][:, arm_columns(data["joint_names"])]
+            posture = ((arms - midpoint) @ direction) > 0
         start = int(np.searchsorted(times, event["time_s"]))
         target = "beckon" in event["intent"]
         before = posture[max(0, start-25):start]
