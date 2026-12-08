@@ -1,0 +1,92 @@
+"""Render matched current/model left-yield rollouts from measured physics poses."""
+
+import argparse
+from contextlib import ExitStack
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+from evaluation.scripts.assess_pelvis_yaw import read, trial_dir, wrap
+from execution_backend.sim.scripts.scene_renderer import CameraView, ReplayScene
+
+
+def text(image, label, xy, scale=0.63, color=(240, 244, 245)):
+    cv2.putText(image, label, xy, cv2.FONT_HERSHEY_SIMPLEX, scale, color, 1, cv2.LINE_AA)
+
+
+def arrow(image, origin, angle, color):
+    direction = np.array([np.cos(angle), -np.sin(angle)])
+    tip = tuple(np.rint(np.asarray(origin) + 26 * direction).astype(int))
+    cv2.arrowedLine(image, origin, tip, color, 2, cv2.LINE_AA, tipLength=0.3)
+
+
+def render(folder, repeat):
+    modes = ("current", "model")
+    size = (1280, 546)
+    writer = cv2.VideoWriter(
+        str(folder / f"repeat_{repeat}.capture.mp4"), cv2.VideoWriter_fourcc(*"mp4v"), 25, size
+    )
+    if not writer.isOpened():
+        raise OSError("Cannot open comparison capture")
+    try:
+        for g, origin in (("A", "0.99 m / +6 deg"), ("B", "1.02 m / -8 deg")):
+            with ExitStack() as stack:
+                data = []
+                renderers = []
+                for mode in modes:
+                    trial = trial_dir(folder, mode, g, repeat)
+                    data.append(stack.enter_context(np.load(trial / "pilot_trajectory.npz")))
+                    scene = ReplayScene(read(trial / "trial.json")["settings"]["scene"])
+                    renderers.append(
+                        stack.enter_context(scene.open_renderer(width=640, height=414))
+                    )
+                np.testing.assert_allclose(data[0]["time_s"], data[1]["time_s"], rtol=0, atol=1e-7)
+                # Load compressed arrays once before the frame loop.
+                data = [dict(x) for x in data]
+                for t in np.arange(0, 16.5, 1 / 25):
+                    canvas = np.full((size[1], size[0], 3), (37, 30, 25), np.uint8)
+                    for j, (bundle, renderer) in enumerate(zip(data, renderers)):
+                        idx = np.searchsorted(bundle["time_s"], t + 1e-8, side="right") - 1
+                        q = bundle["qpos"][idx]
+                        visitor = bundle["visitor_xy_yaw"][idx]
+                        delta = visitor[:2] - q[:2]
+                        mid = (visitor[:2] + q[:2]) / 2
+                        view = CameraView(
+                            [*mid, 0.83], 112, -24, 3.05 + 0.57 * np.linalg.norm(delta)
+                        )
+                        renderer.set_pose(q, visitor)
+                        x = j * 640
+                        canvas[45:459, x : x + 640] = cv2.cvtColor(
+                            renderer.render(view), cv2.COLOR_RGB2BGR
+                        )
+                        title = ("Current output", "Model pelvis yaw")[j]
+                        text(canvas, title, (x + 16, 30), 0.8)
+                        bearing = np.arctan2(delta[1], delta[0])
+                        torso = bundle["torso_yaw"][idx]
+                        angle = np.degrees(abs(wrap(bearing - torso)))
+                        text(canvas, f"Start {g}   {origin}    |    {t:05.2f} s", (x + 16, 485))
+                        text(
+                            canvas,
+                            f"Gap {np.linalg.norm(delta):.2f} m    Facing error {angle:.1f} deg",
+                            (x + 16, 510),
+                        )
+                        text(canvas, "Torso", (x + 16, 535), 0.50, (119, 213, 131))
+                        text(canvas, "Visitor bearing", (x + 76, 535), 0.50, (78, 189, 255))
+                        center = (x + 598, 502)
+                        cv2.circle(canvas, center, 30, (102, 102, 102), 1, cv2.LINE_AA)
+                        arrow(canvas, center, bearing, (78, 189, 255))
+                        arrow(canvas, center, torso, (119, 213, 131))
+                        if bundle["contact"][idx]:
+                            text(canvas, "CONTACT", (x + 460, 485), 0.63, (105, 105, 255))
+                    writer.write(canvas)
+    finally:
+        writer.release()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directory", type=Path)
+    parser.add_argument("repeat", type=int, choices=(1, 2))
+    args = parser.parse_args()
+    render(args.directory, args.repeat)

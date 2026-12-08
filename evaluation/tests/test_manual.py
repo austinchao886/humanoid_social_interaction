@@ -8,7 +8,8 @@ import time
 from types import SimpleNamespace
 import unittest
 
-from evaluation.scripts.manual import ManualControls, write_json
+from common.scripts.json_files import write_json
+from evaluation.scripts.manual import ManualControls
 
 
 class VisitorControlTests(unittest.TestCase):

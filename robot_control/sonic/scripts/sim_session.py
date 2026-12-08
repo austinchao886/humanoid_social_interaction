@@ -6,7 +6,7 @@ import subprocess
 import time
 
 import zmq
-from gear_sonic.utils.teleop.zmq.zmq_planner_sender import build_command_message
+from gear_sonic.utils.teleop.zmq.zmq_planner_sender import build_command_message, build_planner_message
 
 from robot_control.sonic.scripts.launch import build_controller_command, build_controller_environment
 from robot_control.sonic.scripts.reference_stream import send_reference
@@ -34,6 +34,14 @@ class SonicSimSession:
     def enable_streaming(self, advance):
         command = build_command_message(False, False, False)
         self._wait_for_mode("ZMQ streaming enabled", advance, command)
+
+    def request_planner(self):
+        """Switch the running sim tracker back to its native planner without pausing physics."""
+        self._stream.send(build_command_message(False, False, True))
+
+    def send_planner_command(self, mode, movement, facing, speed):
+        """Send one navigation command to the native planner in simulation."""
+        self._stream.send(build_planner_message(mode, movement, facing, speed))
 
     def send_reference(self, window):
         send_reference(self._stream, **window)
@@ -75,7 +83,7 @@ def _stop_tracker(child, stream):
 
 
 @contextmanager
-def open_sim_session(configuration, output):
+def open_sim_session(configuration, output, *, planner_only=False):
     """Bind before launch; startup subscriptions are established by the native manager."""
     if {path.name for path in Path("/sys/class/net").iterdir()} != {"lo"}:
         raise RuntimeError("The SONIC sim session requires an isolated loopback network")
@@ -94,5 +102,8 @@ def open_sim_session(configuration, output):
                                  stdout=writer, stderr=subprocess.STDOUT)
         stack.callback(_stop_tracker, child, stream)
         yield SonicSimSession(child, stream, reader)
-    if "motion name: streamed" not in log_path.read_text(errors="replace"):
+    if planner_only:
+        if "planner_motion" not in (output / "controller/motion_name.csv").read_text():
+            raise RuntimeError("SONIC did not record native planner motion")
+    elif "motion name: streamed" not in log_path.read_text(errors="replace"):
         raise RuntimeError("SONIC did not confirm streamed motion")
