@@ -7,8 +7,8 @@ if [[ ! "$output_name" =~ ^[A-Za-z0-9_-]+$ ]]; then
     echo "Choose an output name containing letters, numbers, underscores or hyphens." >&2
     exit 2
 fi
-legacy="$(dirname "$workspace")/socialnav_humanoid_ws"
-prior="${MOTION_PRIOR:-$legacy/motion_pipeline/motion_pipeline/evaluation/runs/mlp-visitors-20261127a/startup-diagnostic/100/initial-pose.pt}"
+# The prior comes from motion_models/config/config.yaml; MOTION_PRIOR overrides it.
+prior="$(cd "$workspace" && python3 -m motion_models.scripts.training_prior)"
 if (( $# )); then shift; fi
 docker run --rm --network none --cpus 4 --gpus device=1 --user "$(id -u):$(id -g)" \
     -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONPATH=/new \

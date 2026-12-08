@@ -1,0 +1,50 @@
+checkpoint: motion_models/outputs/approach_terminal_v1/final.pt
+scene: execution_backend/sim/scenes/g1_visitor.xml
+duration_s: 48
+skills:
+- time_s: 0.0
+  skill: approach_visitor
+visitor:
+  position_xy_m:
+  - 0
+  - 0
+  yaw_keyframes_deg:
+  - - 0
+    - 0
+scenario: mutual_front
+pilot:
+  scene: execution_backend/sim/scenes/g1_visitor.xml
+  initial_distance_m: 6.0
+  desired_distance_m: 0.9
+  turn_start_s: 10.0
+  turn_end_s: 12.5
+  walk_start_s: 0.0
+  walk_end_s: 18.553846153846152
+  visitor_speed_m_s: 0.2
+  duration_s: 48
+  speed_limit_m_s: 0.3
+  distance_gain_s_inv: 0.95
+  braking_horizon_s: 0.45
+  start_error_m: 0.09
+  stop_error_m: 0.045
+  velocity_filter_s: 0.22
+  minimum_walk_speed_m_s: 0.21
+  facing_feedback_gain: 0.8
+  turn_release_deg: 12
+  turn_dwell_s: 0.2
+  turn_lead_rad: 0.55
+  incoming_lead_s: 0.32
+  max_retreat_gait_m_s: 0.48
+  split: test
+  bearing_deg: 0
+  speed_m_s: 0.13
+  motion_ramp_s: 0.9
+  reverse_pause_s: 0.8
+  route_id: mutual_2
+  group_id: range_holdout_2
+  pilot_motion: incoming
+  visitor_yaw_deg: 70.0
+replan_ticks: 20
+pelvis_yaw_study: model
+resend_cached_window: true
+keep_cached_heading: true

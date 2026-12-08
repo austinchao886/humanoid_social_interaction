@@ -22,7 +22,7 @@ sonic_python="${profile[2]}/bin/python"
 vendordir=third_party/GR00T-WholeBodyControl
 vendor="${APPROACH_VENDOR:-$workspace/$vendordir}"
 # Reuse the standing initialization clip used for the checkpoint's benchmark.
-standing_clip="${EVALUATION_STAND_CLIP:-$(dirname "$workspace")/socialnav_humanoid_ws/motion_exchange/motions/greet26-v1-front}"
+standing_clip="${EVALUATION_STAND_CLIP:-$workspace/evaluation/assets/standing/greet26-v1-front}"
 test -f "$standing_clip/body_pos.csv"
 if [[ "${1:-}" == "--manual-run" ]]; then
     trial_id="${2:?Missing web trial id}"
