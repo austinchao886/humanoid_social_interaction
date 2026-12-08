@@ -35,6 +35,10 @@ class SonicSimSession:
         command = build_command_message(False, False, False)
         self._wait_for_mode("ZMQ streaming enabled", advance, command)
 
+    def request_planner(self):
+        """Switch the running sim tracker back to its native planner without pausing physics."""
+        self._stream.send(build_command_message(False, False, True))
+
     def send_planner_command(self, mode, movement, facing, speed):
         """Send one navigation command to the native planner in simulation."""
         self._stream.send(build_planner_message(mode, movement, facing, speed))

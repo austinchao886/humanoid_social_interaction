@@ -109,3 +109,8 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s robot_control/tests -q
 
 Tests use fake Docker responses/commands and temporary files. Neither the controller
 nor simulation nor a real container is started by tests.
+
+Inside an isolated simulation, `SonicSimSession.request_planner()` requests native
+planner control on the current physics timeline. Data Collection verifies the
+effective transfer using consecutive native motion labels in its
+[correction workflow](../data_collection/README.md#collect-a-correction-from-a-stalled-model).

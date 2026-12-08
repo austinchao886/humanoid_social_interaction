@@ -11,6 +11,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 import yaml
 
+from data_collection.scripts.approach_takeover import correction_segment
 from data_collection.scripts.yield_metrics import yield_metrics
 from data_collection.scripts.pilot_metrics import pilot_metrics
 from data_collection.scripts.approach_quality import turn_first_metrics
@@ -80,14 +81,17 @@ def prepare(raw, dest):
         planner = dict(bundle)
     route_id = cfg.get("route_id")
     episode_id = route_id.replace("_","-") + "-001" if route_id else EPISODE
-    if "yield_response" in cfg:
+    if "takeover" in cfg:
+        metrics = None
+    elif "yield_response" in cfg:
         metrics = yield_metrics(sim, cfg)
     elif "pilot_motion" in cfg:
         metrics = pilot_metrics(sim, cfg)
     else:
         metrics = turn_first_metrics(sim, cfg) if route_id else measure(sim, cfg)
-    write_json(raw / "metrics.json", metrics)
-    if not metrics["behavior_passed"]:
+    if metrics is not None:
+        write_json(raw / "metrics.json", metrics)
+    if metrics is not None and not metrics["behavior_passed"]:
         raise ValueError(f"Behavior gates failed: {metrics}")
     # Match the measured angles in the very same packet as the tracked joint reference.
     errors, nn = cKDTree(sim["joints"]).query(planner["body_q_measured"], k=2)
@@ -95,6 +99,15 @@ def prepare(raw, dest):
     t = sim["time_s"][rows]
     with (raw / "controller/motion_name.csv").open() as stream:
         labels = {int(r["index"]): r["motion_name"] for r in csv.DictReader(stream)}
+    if "takeover" in cfg:
+        modes = np.array([labels.get(i, "") for i in planner["index"]])
+        event = json.loads((raw / "intervention.json").read_text())
+        section, metrics = correction_segment(sim, t, modes, event, cfg["takeover"])
+        write_json(raw / "metrics.json", metrics)
+        if not metrics["behavior_passed"]:
+            raise ValueError(f"First-step correction failed: {metrics}")
+        rows, t, errors = rows[section], t[section], errors[section]
+        planner = {key: values[section] for key, values in planner.items()}
     if (
         not np.isfinite(errors).all()
         or errors[:, 0].max() > 2e-6
@@ -102,9 +115,10 @@ def prepare(raw, dest):
         or np.any(np.diff(rows) <= 0)
         or np.any(np.diff(planner["index"]) != 1)
         or np.diff(t).max() > 0.05
-        or t[0] > 0.05
-        or sim["time_s"][-1] - t[-1] > 0.05
-        or any(labels.get(i) != "planner_motion" for i in planner["index"])
+        or ("takeover" not in cfg and (
+            t[0] > 0.05 or sim["time_s"][-1] - t[-1] > 0.05
+            or any(labels.get(i) != "planner_motion" for i in planner["index"])
+        ))
     ):
         raise ValueError("Native planner references do not uniquely align over the whole route")
     sources = [
@@ -118,6 +132,8 @@ def prepare(raw, dest):
         "vendor_sha256.txt",
         "stand_sha256.txt",
     ]
+    if "takeover" in cfg:
+        sources.append("intervention.json")
     provenance = {
         "sources": [{"uri": str(raw / n), "sha256": sha256_file(raw / n)} for n in sources],
         "steps": [

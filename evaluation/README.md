@@ -114,6 +114,26 @@ trial with the same function as the demonstration. See `pilot_metrics.json`,
 The [trial report](../data_collection/docs/approach_yield.md) compares the
 original pilot checkpoint with the demonstration controller.
 
+## Score a first step after correction training
+
+From the Linux GPU workspace root, run the normal yielding trial with the learned
+checkpoint. The evaluation uses model references for the whole route.
+
+```sh
+bash evaluation/run_files/evaluate.sh --yield-route pass_left --checkpoint motion_models/outputs/approach_takeover_v1/final.pt
+```
+
+Repeat with `retreat_stop` and `pass_right`. `first_step.json` scores a touchdown
+after at least 40 ms airborne, directed foot placement and directed pelvis travel
+during the route's first-response window. The same check rejects visitor contact
+before the end of the window and excessive initial drift. `pilot_metrics.json`
+scores the entire route. For an older measured trace, run the following inside
+the SONIC container from the workspace root.
+
+```sh
+python -m evaluation.scripts.first_step pass_left evaluation/outputs/TRIAL/pilot_trajectory.npz
+```
+
 ## Native approach fine-tuning experiment
 
 The [native planner study](experiments/approach_native_round1/README.md) compares the original

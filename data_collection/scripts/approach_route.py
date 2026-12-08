@@ -145,6 +145,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("route")
     parser.add_argument("out", type=Path)
+    parser.add_argument("--takeover-checkpoint", type=Path)
     args = parser.parse_args()
     path = Path(__file__).resolve().parents[1] / "config/config.yaml"
     config = yaml.safe_load(path.read_text())
@@ -166,6 +167,15 @@ def main():
             **config["approach_route_defaults"],
             **config["approach_routes"][args.route],
             "route_id": args.route,
+        }
+    if args.takeover_checkpoint:
+        import hashlib
+        if args.route not in config["yield_routes"]:
+            parser.error("Takeover needs a configured yielding route")
+        checkpoint = args.takeover_checkpoint.resolve(strict=True).relative_to(Path.cwd())
+        settings["takeover"] = {
+            **config["approach_takeover"], "checkpoint": str(checkpoint),
+            "checkpoint_sha256": hashlib.sha256(checkpoint.read_bytes()).hexdigest(),
         }
     args.out.write_text(yaml.safe_dump({"approach_visitor": settings}, sort_keys=False))
 

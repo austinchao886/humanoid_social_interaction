@@ -79,6 +79,13 @@ def read_episodes(state, settings, masks, manifest):
             when = change["time_s"]
             take &= ~((t[frames] < when) & (t[frames + KNOTS[-1]] >= when))
             biased |= (t[frames] >= when) & (t[frames] < when + 1.4)
+        params = meta["provenance"]["parameters"]
+        if "takeover" in params.get("scenario", {}):
+            first_teacher = params["behavior"]["first_teacher_frame"]
+            if not 0 < first_teacher < len(t):
+                raise ValueError("Takeover episode has an invalid expert boundary")
+            # Context can precede the switch. Every supervised future knot must be an expert target.
+            take &= frames + KNOTS[0] >= first_teacher
         biased &= take
         samples = frames[take]
         if split == "train":
@@ -176,8 +183,8 @@ def main(args):
                          "selection_score_rad": score, "per_skill_joint_mae_rad": per_skill,
                          "arm_mae_rad": float(error[..., 15:29].mean())})
             print(logs[-1], flush=True)
-            if score < best:
-                best = score
+            final_requested = getattr(args, "save_final", False) and step == steps
+            if score < best or final_requested:
                 selected = copy.deepcopy(warm)
                 selected["weights"] = {k: v.detach().cpu() for k, v in flow.state_dict().items()}
                 selected["intent_arm"] = {k: v.detach().cpu() for k, v in arm.state_dict().items()}
@@ -186,8 +193,14 @@ def main(args):
                 selected["masked_policy"] = {"version": 2, "masks": masks, "target": "sonic_reference",
                                              "dataset_sha256": digest(manifest), "prior_sha256": digest(args.prior), "step": step,
                                              "heading_rate_deg_s": config["runtime"]["heading_rate_deg_s"], "seed": seed}
-                torch.save(selected, output / "checkpoint.partial")
-                (output / "checkpoint.partial").replace(output / "checkpoint.pt")
+                if score < best:
+                    best = score
+                    torch.save(selected, output / "checkpoint.partial")
+                    (output / "checkpoint.partial").replace(output / "checkpoint.pt")
+                if final_requested:
+                    selected["masked_policy"]["selection"] = "fixed_training_horizon"
+                    torch.save(selected, output / "final.partial")
+                    (output / "final.partial").replace(output / "final.pt")
     (output / "training.json").write_text(json.dumps({"validation": logs, "episodes": origins,
         "steps": steps, "seed": seed, "mask": masks, "target": "sonic_reference",
         "dataset_sha256": digest(manifest), "pretrained_sha256": digest(args.prior)}, indent=2))
@@ -199,7 +212,8 @@ if __name__ == "__main__":
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--device", default="cuda")
     p.add_argument("--config", type=Path, default=ROOT / "motion_models/config/config.yaml")
-    p.add_argument("--profile", choices=["approach_pilot"])
+    p.add_argument("--profile", choices=["approach_pilot", "approach_takeover"])
+    p.add_argument("--save-final", action="store_true", help="Also retain the fixed-horizon checkpoint")
     p.add_argument("--steps", type=int)
     p.add_argument("--seed", type=int)
     main(p.parse_args())
