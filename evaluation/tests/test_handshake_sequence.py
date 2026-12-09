@@ -1,0 +1,91 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+import unittest
+
+import numpy as np
+
+from common.scripts.config import read_yaml_config
+from common.scripts.workspace import WORKSPACE_ROOT
+from evaluation.scripts.handshake_capture import HandshakeCapture
+from evaluation.scripts.handshake_sequence import HandshakeSequence
+from motion_models.scripts.masked_inference import Reference
+
+
+SCENARIO = WORKSPACE_ROOT / "evaluation/experiments/handshake_sequence_v1/scenario.yaml"
+
+
+class WaveFixture:
+    warmup_ticks = 175
+    mx = np.zeros(86, np.float32)
+    latest_observation = np.arange(86, dtype=np.float32)
+
+    def __init__(self):
+        self.calls = 0
+
+    def warmup(self, tick, root, joints):
+        return Reference(np.zeros(32), np.zeros(29), 0, None, None)
+
+    def step(self, *, skill, **state):
+        assert skill == "wave_greet"
+        cursor = self.calls + self.warmup_ticks
+        self.calls += 1
+        plan = np.full((63, 32), .12)
+        return Reference(plan[2], np.zeros(29), cursor-2, plan, np.zeros((63, 29)))
+
+
+class HandshakeTests(unittest.TestCase):
+    def test_demo_handoff_clock_and_source_of_each_tick(self):
+        config = read_yaml_config(SCENARIO)
+        demo = config["handshake_demo"]
+        with (WORKSPACE_ROOT / demo["trajectory"]).open() as f:
+            arm_names = f.readline().strip().split(",")[1:]
+        names = [str(i) for i in range(22)] + arm_names
+        wave = WaveFixture()
+        policy = HandshakeSequence(wave, names, demo)
+        root = np.array([0, 0, 0.8, 1, 0, 0, 0])
+        inputs = dict(joints=np.zeros(29), joint_velocities=np.zeros(29), root_pose=root,
+                      root_velocity=np.zeros(6), visitor_xy=np.array([.95, 0]), torso_yaw=0)
+        policy.warmup(0, root, inputs["joints"])
+        last_plan = None
+        previous_skill = None
+        for i in range(900):
+            sec = i / 50
+            skill = next(e["skill"] for e in reversed(config["skills"]) if sec >= e["time_s"])
+            ref = policy.step(skill=skill, observation_time_s=sec, **inputs)
+            if i % 10 == 0:
+                if previous_skill is not None and previous_skill != skill:
+                    offset = i + wave.warmup_ticks - last_plan.start_frame
+                    np.testing.assert_allclose(ref.pose, last_plan.future_pose[offset])
+                last_plan = ref
+            offset = i + wave.warmup_ticks - last_plan.start_frame
+            np.testing.assert_allclose(ref.pose, last_plan.future_pose[offset])
+            if skill == "wave_greet":
+                np.testing.assert_array_equal(policy.observation, wave.latest_observation)
+            else:
+                np.testing.assert_allclose(policy.observation[67:69], [.95, 0])
+            if i == 650:
+                self.assertLess(ref.pose[22], -.60)
+            previous_skill = skill
+        self.assertEqual(wave.calls, 400)
+        np.testing.assert_array_equal(ref.pose, np.zeros(32))
+
+    def test_same_clock_joins_publication_to_measured_response_and_rejects_a_gap(self):
+        capture = HandshakeCapture()
+        state = SimpleNamespace(joints=np.ones(29), joint_velocities=np.zeros(29), physics_time_s=5.,
+                                root_pose=np.array([0, 0, .8, 1, 0, 0, 0]), root_velocity=np.zeros(6),
+                                visitor=SimpleNamespace(x_m=.95, y_m=0, yaw_rad=0))
+        window = dict(first_frame=175, joint_pos_rad=np.tile(np.arange(3)[:, None], (1, 29)),
+                      joint_vel_rad_s=np.zeros((3, 29)), root_quat_wxyz=np.tile([1, 0, 0, 0], (3, 1)))
+        with TemporaryDirectory() as tmp:
+            for i in range(2):
+                capture.command(i, "wait_neutral", np.zeros(86), 175+i, state, window if i == 0 else None)
+                state.physics_time_s += .02
+                capture.response(state, False)
+            capture.save(Path(tmp), list(map(str, range(29))))
+            with np.load(Path(tmp) / "synchronized.npz") as data:
+                np.testing.assert_array_equal(data["target32"][:, 0], [0, 1])
+                np.testing.assert_allclose(data["measured32"][1], data["response32"][0])
+            capture.rows["response_physics_time_s"][0] += .02
+            with self.assertRaisesRegex(ValueError, "alignment"):
+                capture.save(Path(tmp), [])
