@@ -85,7 +85,9 @@ class StandingHandPolicy:
         self.scale = spec["scale"].numpy()
         self.output_mean = spec["output_mean"].numpy()
         self.output_scale = spec["output_scale"].numpy()
-        self.net = HandDecoder(len(self.mean))
+        # Loading the fitted head must preserve the frozen gesture sampler's RNG stream.
+        with torch.random.fork_rng(devices=[]):
+            self.net = HandDecoder(len(self.mean))
         self.net.load_state_dict(spec["weights"])
         self.net.eval()
         self.masks = {
