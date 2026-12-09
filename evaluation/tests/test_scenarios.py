@@ -5,7 +5,7 @@ import unittest
 
 import yaml
 
-from evaluation.scripts.scenarios import load_settings
+from evaluation.scripts.scenarios import load_settings, visitor_position_keyframes
 
 
 class ScenarioTests(unittest.TestCase):
@@ -42,6 +42,16 @@ class ScenarioTests(unittest.TestCase):
             path = Path(folder) / "settings.yaml"
             path.write_text(yaml.safe_dump(settings))
             self.assertEqual(load_settings(path), settings)
+
+    def test_position_keyframes_preserve_fixed_start_and_validate_timeline(self):
+        visitor = {"position_xy_m": [1, 2]}
+        self.assertEqual(visitor_position_keyframes(visitor, 5), [[0, 1, 2]])
+        frames = [[0, 1, 2], [3, 0, 2]]
+        visitor["position_keyframes_m"] = frames
+        self.assertEqual(visitor_position_keyframes(visitor, 5), frames)
+        for invalid in ([], [[0, 0, 0]], [[0, 1, 2], [6, 0, 2]], [[0, 1, float("nan")]]):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                visitor_position_keyframes({**visitor, "position_keyframes_m": invalid}, 5)
 
     def test_unknown_scenario_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "Unknown scenario"):

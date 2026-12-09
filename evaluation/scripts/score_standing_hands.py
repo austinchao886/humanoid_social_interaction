@@ -33,6 +33,10 @@ def score(folder):
         neutral = wrists[baseline].mean(axis=0)
         joint_pos = a["response32"][:, :29]
         neutral_q = joint_pos[baseline].mean(axis=0)
+        visitor = b["visitor_xy_yaw"]
+        visitor_delta = visitor[:, :2] - b["qpos"][:, :2]
+        facing_error = np.arctan2(visitor_delta[:, 1], visitor_delta[:, 0]) - b["torso_yaw"]
+        facing_error = np.rad2deg(np.abs(np.arctan2(np.sin(facing_error), np.cos(facing_error))))
         per_segment = []
         for i, j in zip(start, end):
             tail = wrists[max(i, j - 25) : j]
@@ -40,6 +44,9 @@ def score(folder):
             segment = dict(
                 skill=str(skill[i]),
                 duration_s=round((j - i) * 0.02, 3),
+                visitor_distance_at_entry_m=float(np.linalg.norm(visitor_delta[i])),
+                visitor_world_yaw_at_entry_deg=float(np.rad2deg(visitor[i, 2])),
+                torso_facing_error_at_entry_deg=float(facing_error[i]),
                 right_forward_m=float(center[0, 0] - neutral[0, 0]),
                 right_neutral_error_m=float(np.linalg.norm(center[0] - neutral[0])),
                 left_neutral_error_m=float(np.linalg.norm(center[1] - neutral[1])),

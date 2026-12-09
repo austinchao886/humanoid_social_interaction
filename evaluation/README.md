@@ -353,3 +353,15 @@ bash evaluation/run_files/evaluate.sh --config evaluation/experiments/standing_g
 ```
 
 The [experiment report](experiments/standing_gesture_switches_v2/README.md) includes the four evaluation schedules, checkpoint comparison and videos.
+
+### Evaluate visitor-independent standing skills
+
+From the workspace root on the provisioned Linux host, after fitting or provisioning the [masked standing checkpoint](../motion_models/README.md#standing-handshake-candidate):
+
+```bash
+for scenario in handshake_80cm handshake_120cm handshake_160cm chain_wave_first chain_beckon_first neutral_moving; do
+    bash evaluation/run_files/evaluate.sh --config "evaluation/experiments/standing_visitor_mask_v3/$scenario.yaml" || break
+done
+```
+
+Each run writes a full-speed video, measured trajectory and segment scores to a fresh trial directory. To translate the visitor, supply `visitor.position_keyframes_m` as increasing `[time_s, world_x_m, world_y_m]` rows starting at time zero and `position_xy_m`. The runner interpolates linearly and holds the last point. See the [test settings, scoring definitions and videos](experiments/standing_visitor_mask_v3/README.md).

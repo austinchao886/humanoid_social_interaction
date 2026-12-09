@@ -12,7 +12,7 @@ import torch
 
 from execution_backend.sim.scripts.simulator import create_simulator, prepare_sim_config
 from execution_backend.sim.scripts.g1_simulation import G1Simulation
-from evaluation.scripts.scenarios import CONFIG, load_settings
+from evaluation.scripts.scenarios import CONFIG, load_settings, visitor_position_keyframes
 from evaluation.scripts.manual import ManualControls, StartupCancelled
 from common.scripts.json_files import write_json
 from motion_models.scripts.masked_inference import MaskedReferencePolicy
@@ -42,7 +42,9 @@ def record(rows, seconds, skill, state):
 
 def run_policy(physics, policy, settings, tracker, out, manual=None, signals=None):
     schedule = settings["skills"]
-    xy = settings["visitor"]["position_xy_m"]
+    visitor = settings["visitor"]
+    xy = visitor["position_xy_m"]
+    position_times, xs, ys = np.asarray(visitor_position_keyframes(visitor, settings["duration_s"])).T
     times, headings = np.array(settings["visitor"]["yaw_keyframes_deg"]).T
     rows = defaultdict(list)
     starts = []
@@ -142,6 +144,8 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
         if manual:
             skill, xy, yaw = manual.inputs(1 / CONTROL_HZ)
         else:
+            if len(position_times) > 1:
+                xy = (np.interp(seconds, position_times, xs), np.interp(seconds, position_times, ys))
             yaw = math.radians(np.interp(seconds, times, headings))
             skill = next(s["skill"] for s in reversed(schedule) if seconds >= s["time_s"])
         if geometry is not None:

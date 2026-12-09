@@ -16,7 +16,7 @@ from motion_models.scripts.masked_flow import pelvis_angles
 from motion_models.scripts.standing_hands import HAND_SKILLS, HandDecoder, features, visitor_local_xy
 
 
-def read_split(dataset, split, names, neutral):
+def read_split(dataset, split, names, neutral, *, mask_visitor_xy=False):
     root = dataset.parents[2]
     features_by_time = []
     targets = []
@@ -65,7 +65,7 @@ def read_split(dataset, split, names, neutral):
                 for tick in range(first, stop, 5):
                     indices = tick + np.array([0, 2, 5, 10, 16, 24, 36, 48, 60])
                     indices = indices[indices < stop]
-                    local = visitor_local_xy(root_pose[tick], visitor[tick])
+                    local = visitor_local_xy(root_pose[tick], visitor[tick], mask_visitor_xy=mask_visitor_xy)
                     x = features(skill, t[indices] - t[start], q[tick], dq[tick], *initial, local, from_wave)
                     features_by_time.append(x)
                     targets.append(target[indices])
@@ -86,8 +86,17 @@ def train(dataset, prior, output, settings):
     torch.manual_seed(seed)
     torch.set_num_threads(2)
     rng = np.random.default_rng(seed)
-    x, y, labels, n = read_split(dataset, "train", state["joint_names"], state["initial_pose"].numpy())
-    vx, vy, vlabels, nv = read_split(dataset, "val", state["joint_names"], state["initial_pose"].numpy())
+    mask_visitor_xy = settings.get("mask_visitor_xy", False)
+    if not isinstance(mask_visitor_xy, bool):
+        raise ValueError("mask_visitor_xy must be a boolean")
+
+    def load_split(split):
+        return read_split(
+            dataset, split, state["joint_names"], state["initial_pose"].numpy(), mask_visitor_xy=mask_visitor_xy
+        )
+
+    x, y, labels, n = load_split("train")
+    vx, vy, vlabels, nv = load_split("val")
     mean = x.mean(axis=0, dtype=np.float64).astype(np.float32)
     scale = np.maximum(x.std(axis=0, dtype=np.float64).astype(np.float32), 0.1)
     ym = np.median(y, axis=0)
@@ -122,7 +131,7 @@ def train(dataset, prior, output, settings):
             chosen = step
             weights = {k: v.detach().clone() for k, v in model.state_dict().items()}
     state["standing_hands"] = dict(
-        version=1,
+        version=2 if mask_visitor_xy else 1,
         skills=list(HAND_SKILLS),
         weights=weights,
         mean=torch.from_numpy(mean),
@@ -132,8 +141,10 @@ def train(dataset, prior, output, settings):
         dataset_sha256=digest(dataset / "manifest.jsonl"),
         prior_sha256=digest(prior),
     )
+    if mask_visitor_xy:
+        state["standing_hands"]["mask_visitor_xy"] = True
     model.load_state_dict(weights)
-    tx, ty, tlabels, nt = read_split(dataset, "test", state["joint_names"], state["initial_pose"].numpy())
+    tx, ty, tlabels, nt = load_split("test")
     with torch.inference_mode():
         test_x = torch.from_numpy((tx - mean) / scale)
         test_pred = np.concatenate([model(chunk).numpy() for chunk in test_x.split(1024)]) * ys + ym
