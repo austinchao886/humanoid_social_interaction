@@ -1,0 +1,92 @@
+{
+  "samples": 635,
+  "neutral_baseline": "initial_neutral_hold",
+  "visitor_contact_ticks": 0,
+  "both_feet_supported_fraction": 1.0,
+  "max_pelvis_displacement_m": 0.025165878262703063,
+  "segments": [
+    {
+      "skill": "wait_neutral",
+      "duration_s": 3.64,
+      "right_forward_m": 0.0,
+      "right_neutral_error_m": 0.0,
+      "left_neutral_error_m": 0.0,
+      "right_hold_spread_m": 7.594858975365547e-05,
+      "whole_body_neutral_rms_rad": 0.00016633441403140318,
+      "max_final_mean_joint_offset_rad": 3.108624468950438e-16
+    },
+    {
+      "skill": "wave_greet",
+      "duration_s": 2.9,
+      "right_forward_m": 0.1883756495046862,
+      "right_neutral_error_m": 0.4242344749361863,
+      "left_neutral_error_m": 0.11706608009328182,
+      "right_hold_spread_m": 0.14615813820694515,
+      "switch_s": 3.64,
+      "command_step_at_switch_rad": 5.470879841595888e-06,
+      "max_command_step_around_switch_rad": 0.0022510972521292416,
+      "max_measured_step_around_switch_rad": 0.003337195079514438,
+      "max_right_wrist_speed_around_switch_m_s": 0.013424826427997218,
+      "right_wrist_velocity_change_at_switch_m_s": 5.050152841139136e-06,
+      "rise_latency_s": 0.52,
+      "wave": {
+        "sweep_cm": 24.37809375699424,
+        "complete_cycles": 1,
+        "median_cycle_cm": 23.417079001897147,
+        "period_s": 0.8399999999999999,
+        "peak_times_s": [
+          4.9,
+          5.74
+        ],
+        "raised_fraction": 0.7517241379310344
+      }
+    },
+    {
+      "skill": "offer_handshake",
+      "duration_s": 2.56,
+      "right_forward_m": 0.20654725680853328,
+      "right_neutral_error_m": 0.2652942824554237,
+      "left_neutral_error_m": 0.0079698050727967,
+      "right_hold_spread_m": 0.001602374425614537,
+      "switch_s": 6.54,
+      "command_step_at_switch_rad": 0.014218240976333618,
+      "max_command_step_around_switch_rad": 0.07000000000000006,
+      "max_measured_step_around_switch_rad": 0.06186237295015429,
+      "max_right_wrist_speed_around_switch_m_s": 0.9379518715071918,
+      "right_wrist_velocity_change_at_switch_m_s": 0.19496822334867836,
+      "right_dip_below_offer_m": 0.0011764632597151548
+    },
+    {
+      "skill": "retract_hand",
+      "duration_s": 0.72,
+      "right_forward_m": 0.18746902118032258,
+      "right_neutral_error_m": 0.23377694085556142,
+      "left_neutral_error_m": 0.015472688714832077,
+      "right_hold_spread_m": 0.11414800087203367,
+      "switch_s": 9.1,
+      "command_step_at_switch_rad": 0.00011169747449457645,
+      "max_command_step_around_switch_rad": 0.002949940273538232,
+      "max_measured_step_around_switch_rad": 0.005734715657896655,
+      "max_right_wrist_speed_around_switch_m_s": 0.01767538997956347,
+      "right_wrist_velocity_change_at_switch_m_s": 2.9250488263081167e-05,
+      "right_retraction_m": 0.019078235628210705
+    },
+    {
+      "skill": "wait_neutral",
+      "duration_s": 2.88,
+      "right_forward_m": -0.00031471308560256095,
+      "right_neutral_error_m": 0.004559871592170332,
+      "left_neutral_error_m": 0.003062137162418447,
+      "right_hold_spread_m": 0.003094968814448319,
+      "switch_s": 9.82,
+      "command_step_at_switch_rad": 0.036347089044284075,
+      "max_command_step_around_switch_rad": 0.03768216073513031,
+      "max_measured_step_around_switch_rad": 0.041883737208307625,
+      "max_right_wrist_speed_around_switch_m_s": 0.9503238184498941,
+      "right_wrist_velocity_change_at_switch_m_s": 0.04801741051890073,
+      "whole_body_neutral_rms_rad": 0.011405464533523767,
+      "max_final_mean_joint_offset_rad": 0.030467465428136355,
+      "both_wrists_settled_within_3cm_s": 0.64
+    }
+  ]
+}
