@@ -316,17 +316,16 @@ The [range-fit experiment](../evaluation/experiments/approach_ranges_v1/README.m
 
 ### Standing handshake training data
 
-From the workspace root with NumPy installed, extract the 48 accepted near groups from the original visitor-welcome archive. The archive includes the original trial manifest, split assignments and measured right arm.
+From the workspace root on the provisioned Linux host, extract the 48 accepted near groups from the original visitor-welcome archive. The archive includes the original trial manifest, split assignments and measured right arm.
 
 ```bash
-raw=data_collection/data/raw/standing_hands
-python3 -m data_collection.scripts.standing_hand_sources /path/to/welcome-trajectories.tar.gz "$raw"
+bash data_collection/run_files/standing_hands_data.sh extract /path/to/welcome-trajectories.tar.gz
 ```
 
-After Evaluation has replayed each source and supplied its synchronized trial recording, package the measured state and corresponding pre-SONIC reference through Dataset Contract v1. Run this command from the same workspace using a Python environment with NumPy.
+After Evaluation has replayed each source and supplied its synchronized trial recording, package the measured state and corresponding pre-SONIC reference through Dataset Contract v1. This host entry point uses the configured image on CPU.
 
 ```bash
-python3 -m data_collection.scripts.package_standing_hands "$raw" standing_hands_v1
+bash data_collection/run_files/standing_hands_data.sh package standing_hands_v1
 ```
 
 The collection lives under `data/processed/multi_skill/` and the selection under `data/datasets/`. Admission checks reference/state alignment, visitor contact, file hashes, 60 captures across 48 source groups, their original 36/6/6 group split and schema validation. Use a fresh selection name when collecting a new realization.
