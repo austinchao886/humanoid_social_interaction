@@ -71,9 +71,17 @@ def prepare_trial(path, scenario, checkpoint, pilot_route=None, yield_route=None
         raise ValueError("duration_s must be positive")
     skills = settings["skills"]
     validate_timeline([entry["time_s"] for entry in skills], duration, "skills")
-    if "handshake_demo" in settings:
+    if settings.get("standing_hand_policy"):
+        if "handshake_demo" in settings or "paired_probe" in settings:
+            raise ValueError("A learned standing trial must use the checkpoint alone")
+        if any(s["skill"] not in {"wave_greet","beckon","offer_handshake","retract_hand","wait_neutral"} for s in skills):
+            raise ValueError("Unsupported standing skill")
+    elif "handshake_demo" in settings:
         expected = ("wait_neutral", "wave_greet", "offer_handshake", "retract_hand", "wait_neutral")
-        if tuple(entry["skill"] for entry in skills) != expected:
+        if settings.get("capture_only"):
+            if any(row["skill"] not in {*expected, "beckon"} for row in skills):
+                raise ValueError("Unknown demonstration skill")
+        elif tuple(entry["skill"] for entry in skills) != expected:
             raise ValueError("Invalid handshake sequence")
         if any(not math.isclose(entry["time_s"] * 5, round(entry["time_s"] * 5), abs_tol=1e-8)
                for entry in skills):

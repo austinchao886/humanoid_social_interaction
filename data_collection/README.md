@@ -313,3 +313,20 @@ contact disqualifies the clip. Only confirmed native planner targets are labels.
 ## Range-randomized approach demonstrations
 
 The [range-fit experiment](../evaluation/experiments/approach_ranges_v1/README.md) contains the selected native route configurations and eight measured recordings indexed by the [training and validation manifest](data/datasets/approach_ranges_v1/manifest.jsonl). From the materialized terminal-approach workspace on the simulation host, run `bash data_collection/run_files/collect_approach.sh ranges_0_hold` after installing the published route settings. Verify and package the result with `bash data_collection/run_files/finish_approach.sh run-ID ranges_0_hold`. The report lists the terminal conditions, packet matching checks and replay prerequisites.
+
+### Standing handshake training data
+
+From the workspace root with NumPy installed, extract the 48 accepted near groups from the original visitor-welcome archive. The archive includes the original trial manifest, split assignments and measured right arm.
+
+```bash
+raw=data_collection/data/raw/standing_hands
+python3 -m data_collection.scripts.standing_hand_sources /path/to/welcome-trajectories.tar.gz "$raw"
+```
+
+After Evaluation has replayed each source and supplied its synchronized trial recording, package the measured state and corresponding pre-SONIC reference through Dataset Contract v1. Run this command from the same workspace using a Python environment with NumPy.
+
+```bash
+python3 -m data_collection.scripts.package_standing_hands "$raw" standing_hands_v1
+```
+
+The collection lives under `data/processed/multi_skill/` and the selection under `data/datasets/`. Admission checks reference/state alignment, visitor contact, file hashes, 48 source groups, their original 36/6/6 split and schema validation. Use a fresh selection name when collecting a new realization.

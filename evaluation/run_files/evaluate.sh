@@ -33,6 +33,10 @@ else
     out="$(python3 -m evaluation.scripts.scenarios "$@")"
     set -- --config "$out/scenario.yaml"
 fi
+evaluation_mode="$(python3 -c 'import sys,yaml
+with open(sys.argv[1]) as source:
+    settings = yaml.safe_load(source)
+print("capture" if settings.get("capture_only") else "standing" if settings.get("standing_hand_policy") else "standard")' "$2")"
 mkdir -p "$out/controller" "$out/bootstrap/stand"
 printf '%s\n' "$standing_clip" > "$out/bootstrap_source.txt"
 identity_file="$(mktemp)"
@@ -41,7 +45,7 @@ getent passwd root "$(id -u)" > "$identity_file"
 echo "Trial output: $workspace/$out"
 docker run --rm --pull=never --network=none --cpus 5 --gpus "device=${EVALUATION_GPU:-1}" \
   --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,mode=1777,exec \
-  -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1 -e OMP_NUM_THREADS=1 -e OPENBLAS_NUM_THREADS=1 \
+  -e "EVALUATION_MODE=$evaluation_mode" -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1 -e OMP_NUM_THREADS=1 -e OPENBLAS_NUM_THREADS=1 \
   -e MUJOCO_GL=egl -e NVIDIA_DRIVER_CAPABILITIES=all \
   -e SONIC_SIM_SYNC_REFERENCE_TO_LOWSTATE_TICK=1 -e SONIC_SIM_TICK_DELTA_PER_CONTROL=20 \
   -e SONIC_SIM_COMMAND_PUBLISH_HZ=50 -e SONIC_SIM_HISTORY_WARMUP_TICKS=10 \
@@ -63,8 +67,11 @@ docker run --rm --pull=never --network=none --cpus 5 --gpus "device=${EVALUATION
     fi
     "$python_bin" -u -m evaluation.scripts.run_trial "$out" "$@"
     [[ -f "$out/trial.json" ]] || exit 0
+    if [[ "$EVALUATION_MODE" == "capture" ]]; then exit 0; fi
     if [[ -n "${preview_pid:-}" ]]; then stop_preview; trap - EXIT; fi
-    if [[ -f "$out/synchronized.npz" ]]; then
+    if [[ "$EVALUATION_MODE" == "standing" ]]; then
+      "$python_bin" -m evaluation.scripts.score_standing_hands "$out"
+    elif [[ -f "$out/synchronized.npz" ]]; then
       "$python_bin" -m evaluation.scripts.score_handshake "$out"
     elif [[ ! -f "$out/pilot_metrics.json" ]]; then
       "$python_bin" -m evaluation.scripts.posture_metrics "$posture_reference"
@@ -74,6 +81,7 @@ docker run --rm --pull=never --network=none --cpus 5 --gpus "device=${EVALUATION
   ' evaluate "$sonic_python" "$out" "$@"
 
 [[ -f "$out/trial.json" ]] || exit 0
+if [[ "$evaluation_mode" == "capture" ]]; then exit 0; fi
 # Reuse the project's H.264 encoder for a browser-playable result.
 video=wave_beckon.mp4
 if [[ -f "$out/handshake_scores.json" ]]; then video=handshake_sequence.mp4; fi

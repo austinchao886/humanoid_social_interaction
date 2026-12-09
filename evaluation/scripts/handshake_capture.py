@@ -32,13 +32,15 @@ class HandshakeCapture:
         joints = self.window["joint_pos_rad"][index]
         quat = self.window["root_quat_wxyz"][index]
         data = dict(time_s=tick / CONTROL_HZ, physics_time_s=state.physics_time_s, reference_frame=frame,
-                    skill=skill, wave_model_active=skill == "wave_greet", observation86=observation,
+                    skill=skill, wave_model_active=skill in ("wave_greet", "beckon"),
                     target32=np.r_[joints, pelvis_angles(quat)], target_root_quat_wxyz=quat,
                     target_joint_vel_rad_s=self.window["joint_vel_rad_s"][index],
                     measured32=np.r_[state.joints, pelvis_angles(state.root_pose[3:7])],
                     measured_joint_vel_rad_s=state.joint_velocities, root_pose=state.root_pose,
                     root_velocity=state.root_velocity, visitor_xy_yaw=[state.visitor.x_m, state.visitor.y_m,
                                                                       state.visitor.yaw_rad])
+        if observation is not None:
+            data["observation86"] = observation
         for key, value in data.items():
             self.rows[key].append(value)
 
@@ -51,7 +53,7 @@ class HandshakeCapture:
         arrays = {k: np.asarray(v) for k, v in self.rows.items()}
         n = len(arrays["skill"])
         dt = 1 / CONTROL_HZ
-        if (arrays["observation86"].shape != (n, 86) or
+        if (("observation86" in arrays and arrays["observation86"].shape != (n, 86)) or
                 any(arrays[k].shape != (n, 32) for k in ("target32", "measured32", "response32")) or
                 any(not np.isfinite(v).all() for v in arrays.values() if v.dtype.kind == "f") or
                 not np.allclose(np.diff(arrays["physics_time_s"]), dt, atol=1e-7, rtol=0) or

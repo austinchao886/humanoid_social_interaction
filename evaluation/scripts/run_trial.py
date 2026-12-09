@@ -49,7 +49,7 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
     count = round(settings["duration_s"] * CONTROL_HZ)
 
     capture = None
-    if "handshake_demo" in settings:
+    if "handshake_demo" in settings or settings.get("standing_hand_policy"):
         from evaluation.scripts.handshake_capture import HandshakeCapture
         capture = HandshakeCapture()
         visitor_id = physics.model.geom("evaluation_visitor_proxy").id
@@ -177,7 +177,7 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
             current = probe.positions[min(tick, len(probe.positions)-1)] if probe else reference.pose[:29]
             signals.tick(tick, current, window, policy.warmup_ticks)
         if capture is not None:
-            capture.command(tick, policy.active_skill, policy.observation, tick + policy.warmup_ticks,
+            capture.command(tick, policy.active_skill, getattr(policy, "observation", None), tick + policy.warmup_ticks,
                             state, window, policy.wave_observation)
         send_and_advance(window)
         if policy.yaw_trace is not None:
@@ -185,6 +185,10 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
         state = physics.read_state()
         if capture is not None:
             capture.response(state, any(visitor_id in (c.geom1, c.geom2) for c in physics.data.contact))
+        if settings.get("standing_hand_policy"):
+            contacts = {c.geom2 if c.geom1 == physics.floor else c.geom1 for c in physics.data.contact
+                        if physics.floor in (c.geom1, c.geom2)}
+            rows["both_feet_supported"].append(physics.feet <= {physics.model.geom_bodyid[g] for g in contacts})
         record(rows, seconds, skill, state)
         rows["accepted_skill"].append(policy.active_skill)
         if manual:
@@ -242,7 +246,11 @@ def run(out, settings_path):
         torch.manual_seed(26)
         torch.set_num_threads(1)
         first_skill = "wave_greet" if "handshake_demo" in settings else settings["skills"][0]["skill"]
-        policy = MaskedReferencePolicy(checkpoint, physics.names, physics.limits, first_skill)
+        if settings.get("standing_hand_policy"):
+            from motion_models.scripts.standing_hands import load_standing_policy
+            policy = load_standing_policy(checkpoint, physics.names, physics.limits)
+        else:
+            policy = MaskedReferencePolicy(checkpoint, physics.names, physics.limits, first_skill)
         if "handshake_demo" in settings:
             from evaluation.scripts.handshake_sequence import HandshakeSequence
             policy = HandshakeSequence(policy, physics.names, settings["handshake_demo"])

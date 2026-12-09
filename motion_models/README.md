@@ -153,3 +153,13 @@ selects the period and mode and records the resulting physical motion.
 From the materialized step-1200 simulation workspace on the host, run `MOTION_PRIOR="$PWD/motion_models/outputs/approach_terminal_v1/final.pt" bash motion_models/run_files/train_masked_flow.sh approach_ranges_v1 --config motion_models/config/approach_ranges_v1.yaml --save-final` with a fresh output directory and the [validated selection and source assets](../evaluation/experiments/approach_ranges_v1/README.md). The independent output includes the validation-selected checkpoint, final update and selection log.
 
 The [mixed three-skill training and rollout](../evaluation/experiments/mixed_warm_v1/README.md) warm-started from masked_wave_beckon_v1. Both gestures produced measurable cycles. Approach finished at 1.961 m in the one stationary-visitor trial.
+
+### Standing handshake candidate
+
+From the workspace root on the provisioned Linux host, fit the three standing skills to the paired `standing_hands_v1` dataset selection. Supply the gesture checkpoint at `motion_models/outputs/masked_wave_beckon_v1/checkpoint.pt`.
+
+```bash
+bash motion_models/run_files/train_standing_hands.sh standing_hands_v1
+```
+
+The trainer runs on CPU inside the configured SONIC image. The output contains one checkpoint holding the frozen gesture network and fitted whole-body decoder, plus training, validation and held-out test metrics. The held-out groups are scored after validation chooses a checkpoint. [Training settings](config/standing_hands_v1.yaml) give the dataset, gesture prior and optimization budget. At inference the decoder uses the selected skill, elapsed time, pelvis-relative visitor position, current and switch-time measured joints/velocities and the last reference at the switch. It publishes the existing timed, named trajectory interface.
