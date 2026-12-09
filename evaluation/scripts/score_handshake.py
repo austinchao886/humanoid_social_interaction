@@ -9,6 +9,16 @@ from common.scripts.json_files import read_json, write_json
 from evaluation.scripts.inspect_trial import wave_scores
 
 
+def rise_latency(times, height, neutral_height):
+    """First 100 ms of continuous wrist rise at least 5 cm above its prior hold."""
+    if len(times) < 5:
+        return None
+    raised = height >= neutral_height + .05
+    held = np.convolve(raised.astype(int), np.ones(5, dtype=int), mode="valid")
+    starts = np.flatnonzero(held == 5)
+    return float(times[starts[0]] - times[0]) if len(starts) else None
+
+
 def score(out):
     settings = read_json(out / "trial.json")["settings"]
     with np.load(out / "synchronized.npz", allow_pickle=False) as capture, np.load(
@@ -39,7 +49,10 @@ def score(out):
             wrist_centers.append(wrist[max(start, end-25):end].mean(axis=0))
         wave = active == "wave_greet"
         neutral = np.asarray(wrist_centers[0])
-        result = dict(samples=len(t), duration_s=len(t) * dt, contact_ticks=int(capture["visitor_contact"].sum()),
+        offer = active == "offer_handshake"
+        result = dict(wave_rise_latency_s=rise_latency(t[wave], wrist[wave, 2], neutral[2]),
+                      reach_dip_below_hold_m=max(0., float(wrist_centers[2][2] - wrist[offer, 2].min())),
+                      samples=len(t), duration_s=len(t) * dt, contact_ticks=int(capture["visitor_contact"].sum()),
                       switches=switches, wave=wave_scores(t[wave], wrist[wave, 1], height[wave]),
                       offer_forward_from_neutral_m=float(wrist_centers[2][0] - neutral[0]),
                       retract_backward_m=float(wrist_centers[2][0] - wrist_centers[3][0]),

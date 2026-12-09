@@ -9,6 +9,7 @@ from common.scripts.config import read_yaml_config
 from common.scripts.workspace import WORKSPACE_ROOT
 from evaluation.scripts.handshake_capture import HandshakeCapture
 from evaluation.scripts.handshake_sequence import HandshakeSequence
+from evaluation.scripts.score_handshake import rise_latency
 from motion_models.scripts.masked_inference import Reference
 
 
@@ -35,6 +36,12 @@ class WaveFixture:
 
 
 class HandshakeTests(unittest.TestCase):
+    def test_rise_latency_counts_from_command_and_requires_five_consecutive_samples(self):
+        time = 3.4 + np.arange(10) / 50
+        height = np.array([0, .06, .06, 0, .05, .05, .05, .05, .05, 0])
+        self.assertAlmostEqual(rise_latency(time, height, 0), .08)
+        self.assertIsNone(rise_latency(time, height * .5, 0))
+
     def test_demo_handoff_clock_and_source_of_each_tick(self):
         config = read_yaml_config(SCENARIO)
         demo = config["handshake_demo"]

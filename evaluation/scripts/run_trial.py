@@ -4,7 +4,6 @@ from collections import defaultdict
 from contextlib import ExitStack
 from itertools import count as count_from
 import hashlib
-import json
 import math
 from pathlib import Path
 
@@ -290,7 +289,7 @@ def run(out, settings_path):
         if manual:
             write_json(out / "phase.json", {"phase": "saving"}, atomic=True)
     summary.update(settings=settings, checkpoint_sha256=hashlib.sha256(checkpoint.read_bytes()).hexdigest())
-    (out / "trial.json").write_text(json.dumps(summary, indent=2) + "\n")
+    write_json(out / "trial.json", summary, indent=2)
     print(summary, flush=True)
 
 
