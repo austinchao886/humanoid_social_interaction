@@ -1,0 +1,9 @@
+{
+  "dataset_id": "standing_gesture_switches_v2",
+  "status": "passed",
+  "episodes": 72,
+  "collections": 1,
+  "errors": [],
+  "training_blockers": [],
+  "model_requirements": "not checked; this validates files, contracts and split grouping only"
+}

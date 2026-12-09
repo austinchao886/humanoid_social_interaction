@@ -1,0 +1,43 @@
+{
+  "episodes": 12,
+  "splits": {
+    "train": 8,
+    "val": 2,
+    "test": 2
+  },
+  "frames": 18150,
+  "visitor_contact_ticks": 0,
+  "transitions": {
+    "train": {
+      "wait_neutral -> beckon": 5,
+      "beckon -> offer_handshake": 16,
+      "offer_handshake -> wave_greet": 5,
+      "wave_greet -> offer_handshake": 8,
+      "offer_handshake -> beckon": 11,
+      "offer_handshake -> retract_hand": 8,
+      "retract_hand -> wait_neutral": 8,
+      "wait_neutral -> wave_greet": 3
+    },
+    "val": {
+      "wait_neutral -> wave_greet": 1,
+      "wave_greet -> offer_handshake": 2,
+      "offer_handshake -> beckon": 3,
+      "beckon -> offer_handshake": 4,
+      "offer_handshake -> retract_hand": 2,
+      "retract_hand -> wait_neutral": 2,
+      "wait_neutral -> beckon": 1,
+      "offer_handshake -> wave_greet": 1
+    },
+    "test": {
+      "wait_neutral -> beckon": 1,
+      "beckon -> offer_handshake": 4,
+      "offer_handshake -> wave_greet": 1,
+      "wave_greet -> offer_handshake": 2,
+      "offer_handshake -> beckon": 3,
+      "offer_handshake -> retract_hand": 2,
+      "retract_hand -> wait_neutral": 2,
+      "wait_neutral -> wave_greet": 1
+    }
+  },
+  "max_measured_joint_step_rad": 0.10766228765882879
+}
