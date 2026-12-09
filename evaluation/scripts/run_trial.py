@@ -178,7 +178,8 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
             current = probe.positions[min(tick, len(probe.positions)-1)] if probe else reference.pose[:29]
             signals.tick(tick, current, window, policy.warmup_ticks)
         if capture is not None:
-            capture.command(tick, policy.active_skill, policy.observation, tick + policy.warmup_ticks, state, window)
+            capture.command(tick, policy.active_skill, policy.observation, tick + policy.warmup_ticks,
+                            state, window, policy.wave_observation)
         send_and_advance(window)
         if policy.yaw_trace is not None:
             policy.yaw_trace.publication(tick, policy.warmup_ticks, window)

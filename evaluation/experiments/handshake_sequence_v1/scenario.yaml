@@ -1,18 +1,18 @@
 checkpoint: motion_models/outputs/masked_wave_beckon_v1/checkpoint.pt
 scene: execution_backend/sim/scenes/g1_visitor.xml
-duration_s: 18
+duration_s: 16
 skills:
   - {time_s: 0, skill: wait_neutral}
-  - {time_s: 2, skill: wave_greet}
-  - {time_s: 10, skill: offer_handshake}
-  - {time_s: 14, skill: retract_hand}
-  - {time_s: 16, skill: wait_neutral}
+  - {time_s: 3.4, skill: wave_greet}
+  - {time_s: 8, skill: offer_handshake}
+  - {time_s: 12, skill: retract_hand}
+  - {time_s: 14, skill: wait_neutral}
 visitor:
   position_xy_m: [0.95, 0.0]
   yaw_keyframes_deg: [[0, 180]]
 handshake_demo:
   trajectory: evaluation/experiments/handshake_sequence_v1/right_arm_demo.csv
   sha256: 2a92def3a85f737546d167e7f09691d516cd133e8091b3c55a4eddcf32e02b29
-  offer_source_s: [9.96, 13.90]
+  offer_source_s: [10.90, 13.90]
   retract_source_s: [13.90, 15.90]
-  blend_s: 0.8
+  blend_s: 1.0

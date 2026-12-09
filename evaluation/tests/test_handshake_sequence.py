@@ -49,7 +49,7 @@ class HandshakeTests(unittest.TestCase):
         policy.warmup(0, root, inputs["joints"])
         last_plan = None
         previous_skill = None
-        for i in range(900):
+        for i in range(round(config["duration_s"] * 50)):
             sec = i / 50
             skill = next(e["skill"] for e in reversed(config["skills"]) if sec >= e["time_s"])
             ref = policy.step(skill=skill, observation_time_s=sec, **inputs)
@@ -64,10 +64,11 @@ class HandshakeTests(unittest.TestCase):
                 np.testing.assert_array_equal(policy.observation, wave.latest_observation)
             else:
                 np.testing.assert_allclose(policy.observation[67:69], [.95, 0])
-            if i == 650:
+            if i == 550:
                 self.assertLess(ref.pose[22], -.60)
             previous_skill = skill
         self.assertEqual(wave.calls, 400)
+        self.assertIsNone(policy.wave_observation)
         np.testing.assert_array_equal(ref.pose, np.zeros(32))
 
     def test_same_clock_joins_publication_to_measured_response_and_rejects_a_gap(self):

@@ -12,8 +12,13 @@ class HandshakeCapture:
     def __init__(self):
         self.rows = defaultdict(list)
         self.windows = defaultdict(list)
+        self.wave_inputs = []
+        self.wave_ticks = []
 
-    def command(self, tick, skill, observation, frame, state, window):
+    def command(self, tick, skill, observation, frame, state, window, wave_observation=None):
+        if wave_observation is not None:
+            self.wave_ticks.append(tick)
+            self.wave_inputs.append(wave_observation)
         if window is not None:
             self.window = window
             self.windows["publish_tick"].append(tick)
@@ -53,7 +58,8 @@ class HandshakeCapture:
                 not np.allclose(arrays["response_physics_time_s"] - arrays["physics_time_s"], dt, atol=1e-7, rtol=0) or
                 not np.allclose(arrays["response32"][:-1], arrays["measured32"][1:], atol=1e-7, rtol=0)):
             raise ValueError("Gesture sequence capture lost observation, reference or response alignment")
-        np.savez_compressed(out / "synchronized.npz", **arrays, joint_names=names)
+        np.savez_compressed(out / "synchronized.npz", **arrays, joint_names=names,
+                            wave_input_ticks=self.wave_ticks, wave_input86=self.wave_inputs)
         packets = {k: np.concatenate(v) if k in ("joint_pos_rad", "joint_vel_rad_s", "root_quat_wxyz")
                    else np.asarray(v) for k, v in self.windows.items()}
         np.savez_compressed(out / "published_windows.npz", **packets, joint_names=names)

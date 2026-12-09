@@ -71,9 +71,13 @@ class HandshakeSequence:
         live_wave = skill == "wave_greet"
         visitor = np.asarray(state["visitor_xy"])
         stamp = state["observation_time_s"]
+        # Prepare the checkpoint on real standing measurements during the initial hold.
+        self.wave_observation = None
+        if live_wave or (self.onset == 0 and skill == "wait_neutral"):
+            wave = self.wave.step(skill="wave_greet", **state)
+            self.wave_observation = self.wave.latest_observation
         if live_wave:
-            wave = self.wave.step(skill=skill, **state)
-            self.observation = self.wave.latest_observation
+            self.observation = self.wave_observation
         else:
             velocity = measured_xy_velocity(visitor, self.previous_visitor,
                                             None if self.previous_stamp is None else stamp - self.previous_stamp)
@@ -86,7 +90,7 @@ class HandshakeSequence:
             first = max(0, self.tick - 2)
             frames = np.arange(first, self.tick + 61)
             if live_wave:
-                indices = frames - self.onset + self.warmup_ticks - wave.start_frame
+                indices = frames + self.warmup_ticks - wave.start_frame
                 if wave.future_pose is None or indices.min() < 0 or indices.max() >= len(wave.future_pose):
                     raise ValueError("Wave model did not publish a complete reference window")
                 plan = wave.future_pose[indices].copy()
