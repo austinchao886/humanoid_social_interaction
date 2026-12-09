@@ -323,9 +323,12 @@ Start at the workspace root on the provisioned simulation host. Prepare the sour
 for source in data_collection/data/raw/standing_hands/near_*; do
     python3 -m evaluation.scripts.standing_hand_collection "$source" || break
 done
+while read -r group; do
+    python3 -m evaluation.scripts.standing_hand_collection "data_collection/data/raw/standing_hands/$group" --raised || break
+done < evaluation/experiments/standing_hand_skills_v1/raised_groups.txt
 ```
 
-Each completed group has a `run.json` pointer to the synchronized recording. Completed groups are skipped on retry. After dataset admission and training, run a checkpoint-only evaluation with the normal launcher.
+The 12 follow-up sessions use two wave-to-offer transitions at different command times. They enter the same right-arm track 68% through the reach-to-hold interval, matching the raised wrist. Each completed group has a `run.json` pointer to the synchronized recording. Completed groups are skipped on retry. After dataset admission and training, run a checkpoint-only evaluation with the normal launcher.
 
 ```bash
 bash evaluation/run_files/evaluate.sh --config evaluation/experiments/standing_hand_skills_v1/nominal.yaml

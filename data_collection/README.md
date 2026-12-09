@@ -329,4 +329,4 @@ After Evaluation has replayed each source and supplied its synchronized trial re
 python3 -m data_collection.scripts.package_standing_hands "$raw" standing_hands_v1
 ```
 
-The collection lives under `data/processed/multi_skill/` and the selection under `data/datasets/`. Admission checks reference/state alignment, visitor contact, file hashes, 48 source groups, their original 36/6/6 split and schema validation. Use a fresh selection name when collecting a new realization.
+The collection lives under `data/processed/multi_skill/` and the selection under `data/datasets/`. Admission checks reference/state alignment, visitor contact, file hashes, 60 captures across 48 source groups, their original 36/6/6 group split and schema validation. Use a fresh selection name when collecting a new realization.

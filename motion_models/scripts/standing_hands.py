@@ -11,7 +11,15 @@ HAND_SKILLS = ("offer_handshake", "retract_hand", "wait_neutral")
 
 
 def features(
-    skill, elapsed, current_joints, velocity, onset_joints, onset_velocity, onset_target, visitor_local
+    skill,
+    elapsed,
+    current_joints,
+    velocity,
+    onset_joints,
+    onset_velocity,
+    onset_target,
+    visitor_local,
+    from_wave=False,
 ):
     """Use only state available at the replan and latched at the actual intention change."""
     t = np.clip(np.atleast_1d(elapsed), 0.0, 3.2)
@@ -24,6 +32,7 @@ def features(
     return np.column_stack(
         (
             repeat(code),
+            np.full(len(t), from_wave),
             clock,
             repeat(current_joints),
             repeat(np.clip(velocity, -6, 6)),
@@ -98,6 +107,7 @@ class StandingHandPolicy:
         q = np.asarray(state["joints"])
         dq = np.asarray(state["joint_velocities"])
         if skill != self.active_skill:
+            self.from_wave = self.active_skill == "wave_greet"
             self.active_skill = skill
             self.onset = self.tick
             self.anchor = (q.copy(), dq.copy(), self.last.copy())
@@ -115,7 +125,7 @@ class StandingHandPolicy:
             frames = np.arange(first, self.tick + 61)
             if skill in HAND_SKILLS:
                 local = visitor_local_xy(np.asarray(state["root_pose"]), state["visitor_xy"])
-                x = features(skill, (frames - self.onset) / 50.0, q, dq, *self.anchor, local)
+                x = features(skill, (frames - self.onset) / 50.0, q, dq, *self.anchor, local, self.from_wave)
                 plan = (
                     self.net(torch.from_numpy((x - self.mean) / self.scale)).numpy() * self.output_scale
                     + self.output_mean

@@ -26,6 +26,7 @@ def write_rows(path, rows):
 
 def episode(source_dir, collection, robot, contract):
     info = json.loads((source_dir / "source.json").read_text())
+    episode_id = info.get("episode_id", info["group"])
     run_dir = WORKSPACE_ROOT / json.loads((source_dir / "run.json").read_text())["output"]
     data_file = run_dir / "synchronized.npz"
     with np.load(data_file, allow_pickle=False) as data:
@@ -59,7 +60,7 @@ def episode(source_dir, collection, robot, contract):
             visitor_yaw_rad=data["visitor_xy_yaw"][:, 2:3],
             visitor_velocity_xy_m_s=(np.diff(xy, axis=0, prepend=xy[:1]) / 0.02)[:, None, :],
         )
-        file = collection / "episodes" / (info["group"] + ".npz")
+        file = collection / "episodes" / (episode_id + ".npz")
         np.savez_compressed(
             file,
             time_s=t,
@@ -84,6 +85,7 @@ def episode(source_dir, collection, robot, contract):
         parameters=dict(
             archive_sha256=info["archive_sha256"],
             original_split=info["split"],
+            teacher_entry=info.get("teacher_entry", "full_reach"),
             reference_source="Near source right arm with standing pelvis and legs; native wave/beckon during gestures",
         ),
     )
@@ -98,7 +100,7 @@ def episode(source_dir, collection, robot, contract):
     save(
         meta,
         dict(
-            episode_id=info["group"],
+            episode_id=episode_id,
             collection_id=collection.name,
             group_id=info["group"],
             skill_schedule=schedule,
@@ -109,13 +111,13 @@ def episode(source_dir, collection, robot, contract):
         ),
     )
     item = dict(
-        episode_id=info["group"],
+        episode_id=episode_id,
         trajectory_path="episodes/" + file.name,
         trajectory_sha256=sha256_file(file),
         metadata_path="episodes/" + meta.name,
         metadata_sha256=sha256_file(meta),
     )
-    return names, item, sorted(set(skills.tolist())), info["split"]
+    return names, item, sorted(set(skills.tolist())), info["split"], info["group"]
 
 
 def package(source, name):
@@ -135,15 +137,19 @@ def package(source, name):
     with TemporaryDirectory(dir=dest.parent) as temp:
         collection = Path(temp) / name
         (collection / "episodes").mkdir(parents=True)
-        for src in sorted(source.glob("near_*")):
-            names, row, skills, split = episode(src, collection, names, contract)
+        captures = sorted(source.glob("near_*")) + sorted(source.glob("near_*/raised"))
+        for src in captures:
+            names, row, skills, split, group = episode(src, collection, names, contract)
             codes.update(skills)
             rows.append(row)
-            item = dict(row, collection_id=name, group_id=row["episode_id"], skill_ids=skills, split=split)
+            item = dict(row, collection_id=name, group_id=group, skill_ids=skills, split=split)
             for key in ("trajectory_path", "metadata_path"):
                 item[key] = str(dest.relative_to(root) / row[key])
             selected.append(item)
-        if Counter(r["split"] for r in selected) != {"train": 36, "val": 6, "test": 6}:
+        groups = {r["group_id"]: r["split"] for r in selected}
+        if Counter(groups.values()) != {"train": 36, "val": 6, "test": 6} or Counter(
+            r["split"] for r in selected
+        ) != {"train": 44, "val": 8, "test": 8}:
             raise ValueError("Incomplete original near split")
         write_rows(collection / "manifest.jsonl", rows)
         save(collection / "robot.json", dict(robot_model="g1_29dof", joint_names=names))
@@ -164,7 +170,7 @@ def package(source, name):
                 generation=dict(
                     sources=[dict(uri="manifest.jsonl", sha256=sha256_file(collection / "manifest.jsonl"))],
                     steps=[dict(program="package_standing_hands", version="1")],
-                    parameters=dict(near_groups=len(rows)),
+                    parameters=dict(near_groups=len(groups), episodes=len(rows)),
                 ),
                 grouping_policy=dict(
                     id="original_near_episode",

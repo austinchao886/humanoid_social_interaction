@@ -45,17 +45,28 @@ def read_split(dataset, split, names, neutral):
             target = np.column_stack(
                 (ep["reference_joint_pos_rad"], pelvis_angles(ep["reference_root_quat_wxyz"]))
             )
-            for command in meta["skill_schedule"]:
+            schedule = meta["skill_schedule"]
+            for index, command in enumerate(schedule):
                 skill = command["skill_id"]
                 if skill not in HAND_SKILLS:
                     continue
                 start, stop = np.searchsorted(t, [command["start_s"], command["end_s"]])
                 initial = (q[start], dq[start], target[start - 1] if start else neutral)
-                for tick in range(start, stop, 5):
+                from_wave = index > 0 and schedule[index - 1]["skill_id"] == "wave_greet"
+                first = start
+                if (
+                    skill == "offer_handshake"
+                    and from_wave
+                    and meta["provenance"]["parameters"]["teacher_entry"] == "full_reach"
+                ):
+                    # These primary captures restart from a low hand. Use their held offer and
+                    # learn the moving wave-to-offer from the elevated-entry captures.
+                    first += 100
+                for tick in range(first, stop, 5):
                     indices = tick + np.array([0, 2, 5, 10, 16, 24, 36, 48, 60])
                     indices = indices[indices < stop]
                     local = visitor_local_xy(root_pose[tick], visitor[tick])
-                    x = features(skill, t[indices] - t[start], q[tick], dq[tick], *initial, local)
+                    x = features(skill, t[indices] - t[start], q[tick], dq[tick], *initial, local, from_wave)
                     features_by_time.append(x)
                     targets.append(target[indices])
                     skills.extend([skill] * len(indices))
