@@ -1,0 +1,13 @@
+checkpoint: motion_models/outputs/standing_visitor_mask_v3/checkpoint.pt
+standing_hand_policy: true
+scene: execution_backend/sim/scenes/g1_visitor.xml
+duration_s: 27.54
+skills:
+  - {time_s: 0, skill: wait_neutral}
+  - {time_s: 3.24, skill: wave_greet}
+  - {time_s: 4.68, skill: wait_neutral}
+  - {time_s: 12.68, skill: beckon}
+  - {time_s: 19.54, skill: wait_neutral}
+visitor:
+  position_xy_m: [0.99, 0.035]
+  yaw_keyframes_deg: [[0, 180]]
