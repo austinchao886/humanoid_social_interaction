@@ -31,6 +31,19 @@ def wave_scores(times, side, height):
                 raised_fraction=float(np.mean(height >= -.10)))
 
 
+def beckon_scores(times, left_forward, right_forward):
+    positions = np.stack([left_forward, right_forward])
+    peaks = peaks_in_window(times, -positions.mean(axis=0), 1.05, .047)
+    correlation = float(np.corrcoef(positions)[0, 1]) if min(positions.std(axis=1)) > 1e-8 else None
+    return dict(
+        left_sweep_cm=float(np.ptp(left_forward) * 100),
+        right_sweep_cm=float(np.ptp(right_forward) * 100),
+        correlation=correlation,
+        complete_cycles=max(0, len(peaks) - 1),
+        period_s=float(np.median(np.diff(times[peaks]))) if len(peaks) >= 2 else None,
+    )
+
+
 def inspect(folder, posture_reference=None):
     report = json.loads((folder / "trial.json").read_text())
     schedule = report["settings"]["skills"]
@@ -59,13 +72,7 @@ def inspect(folder, posture_reference=None):
             if entry["skill"] == "wave_greet":
                 result = wave_scores(t[area], right[area, 1], shoulder[area])
             else:
-                positions = np.stack([left[area, 0], right[area, 0]])
-                peaks = peaks_in_window(t[area], -positions.mean(axis=0), 1.05, .047)
-                result = dict(left_sweep_cm=float(np.ptp(positions[0]) * 100),
-                              right_sweep_cm=float(np.ptp(positions[1]) * 100),
-                              correlation=float(np.corrcoef(positions)[0, 1]) if min(positions.std(axis=1)) > 1e-8 else None,
-                              complete_cycles=max(0, len(peaks) - 1),
-                              period_s=float(np.median(np.diff(t[area][peaks]))) if len(peaks) >= 2 else None)
+                result = beckon_scores(t[area], left[area, 0], right[area, 0])
             scores.append(dict(skill=entry["skill"], window_s=[start, edges[i + 1]], **result))
 
         yaw = np.degrees(np.unwrap(visitor[:, 2]))

@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from common.scripts.json_files import write_json
-from evaluation.scripts.inspect_trial import wave_scores
+from evaluation.scripts.inspect_trial import beckon_scores, wave_scores
 from evaluation.scripts.score_handshake import rise_latency
 
 
@@ -47,7 +47,12 @@ def score(folder):
             )
             if i:
                 window = slice(max(0, i - 6), min(len(v), i + 10))
+                # Include the delayed response during the first 1.3 s after the request.
+                response = slice(i - 1, min(i + 64, j - 1))
                 segment.update(
+                    previous_skill=str(skill[i - 1]),
+                    peak_target_step_first_1p3s_rad=float(target_change[response].max()),
+                    peak_right_wrist_speed_first_1p3s_m_s=float(np.linalg.norm(v[response, 0], axis=1).max()),
                     switch_s=round(i * 0.02, 3),
                     command_step_at_switch_rad=float(target_change[i - 1]),
                     max_command_step_around_switch_rad=float(target_change[window].max()),
@@ -57,7 +62,9 @@ def score(folder):
                         np.linalg.norm(v[min(i, len(v) - 1), 0] - v[i - 1, 0])
                     ),
                 )
-            if i and skill[i] == "offer_handshake" and skill[i - 1] == "wave_greet":
+            if i and skill[i] == "offer_handshake" and skill[i - 1] in ("wave_greet", "beckon"):
+                lower_height = min(wrists[i - 1, 0, 2], center[0, 2])
+                segment["right_dip_below_entry_and_hold_m"] = max(0.0, float(lower_height - wrists[i:j, 0, 2].min()))
                 segment["right_dip_below_offer_m"] = max(0.0, float(center[0, 2] - wrists[i:j, 0, 2].min()))
             if i and skill[i] == "retract_hand":
                 old_center = wrists[max(0, i - 25) : i, 0].mean(axis=0)
@@ -78,6 +85,9 @@ def score(folder):
                 segment["wave"] = wave_scores(
                     t[i:j], wrists[i:j, 0, 1], b["right_wrist_height_above_shoulder_m"][i:j]
                 )
+            if skill[i] == "beckon" and j - i >= 55:
+                first = i + 52
+                segment["beckon"] = beckon_scores(t[first:j], wrists[first:j, 1, 0], wrists[first:j, 0, 0])
             per_segment.append(segment)
         result = dict(
             samples=len(t),

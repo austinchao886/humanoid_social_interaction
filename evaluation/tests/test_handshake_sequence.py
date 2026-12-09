@@ -10,6 +10,7 @@ from common.scripts.workspace import WORKSPACE_ROOT
 from evaluation.scripts.handshake_capture import HandshakeCapture
 from evaluation.scripts.handshake_sequence import HandshakeSequence
 from evaluation.scripts.score_handshake import rise_latency
+from evaluation.scripts.inspect_trial import beckon_scores
 from evaluation.scripts.standing_hand_collection import schedule
 from motion_models.scripts.masked_inference import Reference
 
@@ -37,6 +38,31 @@ class WaveFixture:
 
 
 class HandshakeTests(unittest.TestCase):
+    def test_bilateral_beckon_scores_separate_full_cycles_from_a_constant_wrist(self):
+        times = np.arange(320) / 50
+        left = .06 * np.cos(2 * np.pi * times / 1.5)
+
+        measured = beckon_scores(times, left, 2 * left)
+        still = beckon_scores(times, np.zeros_like(left), left)
+        self.assertEqual(measured["complete_cycles"], 3)
+        self.assertAlmostEqual(measured["period_s"], 1.5, delta=.02)
+        self.assertAlmostEqual(measured["correlation"], 1.)
+        self.assertAlmostEqual(measured["right_sweep_cm"], 24., delta=.05)
+        self.assertIsNone(still["correlation"])
+
+    def test_gestures_can_interrupt_offer_in_either_direction(self):
+        seen = set()
+        for number in (0, 10):
+            commands, _ = schedule(number, gesture_switches=True)
+            names = [row["skill"] for row in commands]
+            edges = list(zip(names, names[1:]))
+            self.assertTrue(all(a == "offer_handshake" for a, b in edges if b == "retract_hand"))
+            seen.update(edges)
+
+        for gesture in ("wave_greet", "beckon"):
+            self.assertIn((gesture, "offer_handshake"), seen)
+            self.assertIn(("offer_handshake", gesture), seen)
+
     def test_raised_entry_capture_repeats_wave_to_offer_at_varied_times(self):
         spans = set()
         for seed in range(12):

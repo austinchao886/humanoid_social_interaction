@@ -120,7 +120,7 @@ def episode(source_dir, collection, robot, contract):
     return names, item, sorted(set(skills.tolist())), info["split"], info["group"]
 
 
-def package(source, name):
+def package(source, name, gesture_switches=False):
     root = DATA_COLLECTION_ROOT
     dest = root / "data/processed/multi_skill" / name
     selection = root / "data/datasets" / name
@@ -138,6 +138,16 @@ def package(source, name):
         collection = Path(temp) / name
         (collection / "episodes").mkdir(parents=True)
         captures = sorted(source.glob("near_*")) + sorted(source.glob("near_*/raised"))
+        expected_splits = Counter(train=44, val=8, test=8)
+        if gesture_switches:
+            supplementary = sorted(source.glob("near_*/gesture_switches"))
+            extra_splits = Counter(
+                json.loads((src / "source.json").read_text())["split"] for src in supplementary
+            )
+            if extra_splits != {"train": 8, "val": 2, "test": 2}:
+                raise ValueError("Incomplete gesture-switch supplement")
+            captures.extend(supplementary)
+            expected_splits.update(extra_splits)
         for src in captures:
             names, row, skills, split, group = episode(src, collection, names, contract)
             codes.update(skills)
@@ -147,9 +157,10 @@ def package(source, name):
                 item[key] = str(dest.relative_to(root) / row[key])
             selected.append(item)
         groups = {r["group_id"]: r["split"] for r in selected}
-        if Counter(groups.values()) != {"train": 36, "val": 6, "test": 6} or Counter(
-            r["split"] for r in selected
-        ) != {"train": 44, "val": 8, "test": 8}:
+        if (
+            Counter(groups.values()) != {"train": 36, "val": 6, "test": 6}
+            or Counter(r["split"] for r in selected) != expected_splits
+        ):
             raise ValueError("Incomplete original near split")
         write_rows(collection / "manifest.jsonl", rows)
         save(collection / "robot.json", dict(robot_model="g1_29dof", joint_names=names))
@@ -221,5 +232,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("sources", type=Path)
     parser.add_argument("name")
+    parser.add_argument("--gesture-switches", action="store_true")
     args = parser.parse_args()
-    package(args.sources, args.name)
+    package(args.sources, args.name, args.gesture_switches)
