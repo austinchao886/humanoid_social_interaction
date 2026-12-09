@@ -64,7 +64,9 @@ docker run --rm --pull=never --network=none --cpus 5 --gpus "device=${EVALUATION
     "$python_bin" -u -m evaluation.scripts.run_trial "$out" "$@"
     [[ -f "$out/trial.json" ]] || exit 0
     if [[ -n "${preview_pid:-}" ]]; then stop_preview; trap - EXIT; fi
-    if [[ ! -f "$out/pilot_metrics.json" ]]; then
+    if [[ -f "$out/synchronized.npz" ]]; then
+      "$python_bin" -m evaluation.scripts.score_handshake "$out"
+    elif [[ ! -f "$out/pilot_metrics.json" ]]; then
       "$python_bin" -m evaluation.scripts.posture_metrics "$posture_reference"
       "$python_bin" -m evaluation.scripts.inspect_trial "$out" --posture-reference "$posture_reference"
     fi
@@ -74,6 +76,7 @@ docker run --rm --pull=never --network=none --cpus 5 --gpus "device=${EVALUATION
 [[ -f "$out/trial.json" ]] || exit 0
 # Reuse the project's H.264 encoder for a browser-playable result.
 video=wave_beckon.mp4
+if [[ -f "$out/handshake_scores.json" ]]; then video=handshake_sequence.mp4; fi
 if [[ -f "$out/pilot_metrics.json" ]]; then video=approach.mp4; fi
 docker run --rm --pull=never --network none --cpus 3 --user "$(id -u):$(id -g)" \
   -v "$workspace/$out:/out" --entrypoint /usr/bin/ffmpeg social-motion/kimodo:1aece8c-workspace-v2 \

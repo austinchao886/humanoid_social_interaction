@@ -69,7 +69,9 @@ def load_recording(folder):
             settings = trial["settings"]
             scene = ReplayScene(settings["scene"])
             title = Path(settings["checkpoint"]).parent.name
-            if trial.get("checkpoint_sha256"):
+            if "handshake_demo" in settings:
+                title = "wave model + handshake demonstration"
+            elif trial.get("checkpoint_sha256"):
                 title += " / " + trial["checkpoint_sha256"][:8]
             recording = Recording(
                 scene, title, data["time_s"], 1 / trial["nominal_hz"], data["qpos"],

@@ -63,6 +63,11 @@ class MaskedReferencePolicy:
         self.yaw_trace = None
         self.reset(first_skill)
 
+    @property
+    def latest_observation(self):
+        """Return the latest unnormalized, masked observation passed to the policy history."""
+        return self.history[-1].copy()
+
     def reset(self, first_skill="wave_greet"):
         if first_skill not in self.masks:
             raise ValueError(f"Checkpoint does not support {first_skill}")

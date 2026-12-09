@@ -49,6 +49,11 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
     starts = []
     count = round(settings["duration_s"] * CONTROL_HZ)
 
+    capture = None
+    if "handshake_demo" in settings:
+        from evaluation.scripts.handshake_capture import HandshakeCapture
+        capture = HandshakeCapture()
+        visitor_id = physics.model.geom("evaluation_visitor_proxy").id
     trace = defaultdict(list)
     geometry = None
     footprint = None
@@ -172,10 +177,14 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
         if signals:
             current = probe.positions[min(tick, len(probe.positions)-1)] if probe else reference.pose[:29]
             signals.tick(tick, current, window, policy.warmup_ticks)
+        if capture is not None:
+            capture.command(tick, policy.active_skill, policy.observation, tick + policy.warmup_ticks, state, window)
         send_and_advance(window)
         if policy.yaw_trace is not None:
             policy.yaw_trace.publication(tick, policy.warmup_ticks, window)
         state = physics.read_state()
+        if capture is not None:
+            capture.response(state, any(visitor_id in (c.geom1, c.geom2) for c in physics.data.contact))
         record(rows, seconds, skill, state)
         rows["accepted_skill"].append(policy.active_skill)
         if manual:
@@ -183,6 +192,8 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
         if tick % 300 == 0:
             print(f"{seconds:.1f}s  {skill}", flush=True)
 
+    if capture is not None:
+        capture.save(out, physics.names)
     np.savez_compressed(out / "executed_trajectory.npz", **rows, joint_names=physics.names,
                         reference_start_frames=starts)
     if pilot:
@@ -230,7 +241,11 @@ def run(out, settings_path):
         physics = G1Simulation(sim, out / "bootstrap/stand", CONTROL_HZ)
         torch.manual_seed(26)
         torch.set_num_threads(1)
-        policy = MaskedReferencePolicy(checkpoint, physics.names, physics.limits, settings["skills"][0]["skill"])
+        first_skill = "wave_greet" if "handshake_demo" in settings else settings["skills"][0]["skill"]
+        policy = MaskedReferencePolicy(checkpoint, physics.names, physics.limits, first_skill)
+        if "handshake_demo" in settings:
+            from evaluation.scripts.handshake_sequence import HandshakeSequence
+            policy = HandshakeSequence(policy, physics.names, settings["handshake_demo"])
         if "pelvis_yaw_study" in settings:
             from evaluation.scripts.yaw_trace import YawTrace
             mode = settings["pelvis_yaw_study"]

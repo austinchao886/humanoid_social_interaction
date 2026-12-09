@@ -71,7 +71,16 @@ def prepare_trial(path, scenario, checkpoint, pilot_route=None, yield_route=None
         raise ValueError("duration_s must be positive")
     skills = settings["skills"]
     validate_timeline([entry["time_s"] for entry in skills], duration, "skills")
-    if skills[-1]["time_s"] >= duration or any(entry["skill"] not in {"wave_greet", "beckon", "approach_visitor"} for entry in skills):
+    if "handshake_demo" in settings:
+        expected = ("wait_neutral", "wave_greet", "offer_handshake", "retract_hand", "wait_neutral")
+        if tuple(entry["skill"] for entry in skills) != expected:
+            raise ValueError("Invalid handshake sequence")
+        if any(not math.isclose(entry["time_s"] * 5, round(entry["time_s"] * 5), abs_tol=1e-8)
+               for entry in skills):
+            raise ValueError("Each handoff must land on a 0.2 s publication boundary")
+    elif any(entry["skill"] not in {"wave_greet", "beckon", "approach_visitor"} for entry in skills):
+        raise ValueError("Unknown checkpoint skill in schedule")
+    if skills[-1]["time_s"] >= duration:
         raise ValueError("Each skill needs a supported name and time before the end of the trial")
     visitor = settings["visitor"]
     position = visitor["position_xy_m"]
