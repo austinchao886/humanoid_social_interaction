@@ -368,4 +368,13 @@ bash evaluation/run_files/evaluate.sh --config evaluation/experiments/standing_h
 
 Each run writes a full-speed video, measured trajectory and segment scores to a fresh trial directory. To translate the visitor, supply `visitor.position_keyframes_m` as increasing `[time_s, world_x_m, world_y_m]` rows starting at time zero and `position_xy_m`. The runner interpolates linearly and holds the last point. See the [test settings, scoring definitions and videos](experiments/standing_visitor_mask_v3/README.md).
 
+To measure rotation on switching from a side-facing gesture into a standing skill, run the same checkpoint against the left and right schedules from the provisioned workspace root on the Linux host.
+
+```bash
+bash evaluation/run_files/evaluate.sh --config evaluation/experiments/standing_heading_hold/left.yaml
+bash evaluation/run_files/evaluate.sh --config evaluation/experiments/standing_heading_hold/right.yaml
+```
+
+Each standing segment in `handshake_scores.json` reports measured torso drift relative to the beginning of the uninterrupted standing sequence. Compare the peak with the last half-second mean to distinguish a transient from a sustained rotation. [Measured comparisons](experiments/standing_heading_hold/README.md).
+
 From the provisioned workspace root on the host, run `bash evaluation/run_files/evaluate.sh --config evaluation/experiments/mixed_startup_v1/stand.yaml` or use `sequence.yaml` in the same directory. With `record_footfalls: true`, the launcher saves each live physics step and scores forward landings within each accepted approach segment in `wrist_scores.json`. See the [two-trial comparison](experiments/mixed_startup_v1/README.md).

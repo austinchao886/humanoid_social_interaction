@@ -4,7 +4,7 @@ import numpy as np
 import torch
 from torch import nn
 
-from motion_models.scripts.masked_flow import pelvis_angles
+from motion_models.scripts.masked_flow import pelvis_angles, wrap
 from motion_models.scripts.masked_inference import MaskedReferencePolicy, Reference
 
 HAND_SKILLS = ("offer_handshake", "retract_hand", "wait_neutral")
@@ -74,7 +74,7 @@ class StandingHandPolicy:
 
     yaw_trace = None
 
-    def __init__(self, gesture, spec):
+    def __init__(self, gesture, spec, joint_names):
         self.gesture = gesture
         self.warmup_ticks = gesture.warmup_ticks
         self.active_skill = None
@@ -84,6 +84,7 @@ class StandingHandPolicy:
         self.tick = -1
         self.onset = 0
         self.mask_visitor_xy = spec["mask_visitor_xy"] if spec.get("version", 1) == 2 else False
+        self.waist_yaw = list(joint_names).index("waist_yaw_joint") if self.mask_visitor_xy else None
         self.mean = spec["mean"].numpy()
         self.scale = spec["scale"].numpy()
         self.output_mean = spec["output_mean"].numpy()
@@ -104,6 +105,12 @@ class StandingHandPolicy:
         self.last = result.pose.copy()
         return result
 
+    def _blend_plans(self, old, new, weight):
+        plan = (1.0 - weight) * old + weight * new
+        if self.mask_visitor_xy:
+            plan[:, 31] = old[:, 31] + weight[:, 0] * wrap(new[:, 31] - old[:, 31])
+        return plan
+
     @torch.inference_mode()
     def step(self, *, skill, **state):
         self.tick += 1
@@ -113,9 +120,17 @@ class StandingHandPolicy:
         dq = np.asarray(state["joint_velocities"])
         if skill != self.active_skill:
             self.from_wave = self.active_skill == "wave_greet"
+            target = self.last.copy()
+            if self.mask_visitor_xy and skill in HAND_SKILLS:
+                if self.active_skill not in HAND_SKILLS:
+                    self.held_heading = pelvis_angles(state["root_pose"][3:7])[2]
+                    self.held_waist = q[self.waist_yaw]
+                # Standing demonstrations were captured facing forward. Present the previous
+                # reference in the entry heading frame, including at later hand-to-hand switches.
+                target[31] = wrap(target[31] - self.held_heading)
             self.active_skill = skill
             self.onset = self.tick
-            self.anchor = (q.copy(), dq.copy(), self.last.copy())
+            self.anchor = (q.copy(), dq.copy(), target)
             self.gesture_entry = (
                 (self.first, self.plan) if skill not in HAND_SKILLS and self.plan is not None else None
             )
@@ -137,6 +152,9 @@ class StandingHandPolicy:
                     self.net(torch.from_numpy((x - self.mean) / self.scale)).numpy() * self.output_scale
                     + self.output_mean
                 )
+                if self.mask_visitor_xy:
+                    plan[:, 31] = self.held_heading
+                    plan[:, self.waist_yaw] = self.held_waist
             else:
                 index = frames + self.warmup_ticks - wave.start_frame
                 plan = wave.future_pose[index].copy()
@@ -145,13 +163,13 @@ class StandingHandPolicy:
                     old = old_plan[np.clip(frames - old_first, 0, len(old_plan) - 1)]
                     u = np.clip((frames - self.onset) / 50.0, 0.0, 1.0)[:, None]
                     blend = u**3 * (10.0 - 15.0 * u + 6.0 * u**2)
-                    plan = (1.0 - blend) * old + blend * plan
+                    plan = self._blend_plans(old, plan, blend)
             if self.plan is not None:
                 ix = np.clip(frames - self.first, 0, len(self.plan) - 1)
                 # Short publication overlap; the learned decoder generates the entire handoff motion.
                 u = np.clip((frames - self.tick) / 8.0, 0.0, 1.0)[:, None]
                 u = u * u * (3.0 - 2.0 * u)
-                plan = (1.0 - u) * self.plan[ix] + u * plan
+                plan = self._blend_plans(self.plan[ix], plan, u)
             plan[:, :29] = np.clip(
                 plan[:, :29], self.gesture.limits[:, 0] + 0.001, self.gesture.limits[:, 1] - 0.001
             )
@@ -173,5 +191,5 @@ def load_standing_policy(checkpoint, names, limits):
     if state["standing_hands"]["version"] not in (1, 2) or tuple(state["standing_hands"]["skills"]) != HAND_SKILLS:
         raise ValueError("Unsupported standing skill decoder")
     return StandingHandPolicy(
-        MaskedReferencePolicy(checkpoint, names, limits, "wave_greet"), state["standing_hands"]
+        MaskedReferencePolicy(checkpoint, names, limits, "wave_greet"), state["standing_hands"], names
     )

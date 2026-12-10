@@ -1,0 +1,706 @@
+{
+  "left": {
+    "baseline": {
+      "trial": "scripted_20261210T130132787853Z",
+      "checkpoint_sha256": "3492b87acbcc2291d3ce7747f92b0c7595ffa57547326687e2c6a7f859a96367",
+      "samples": 1700,
+      "visitor_contact_ticks": 0,
+      "samples_lacking_two_foot_support": 12,
+      "min_pelvis_height_m": 0.775,
+      "segments": [
+        {
+          "skill": "wait_neutral",
+          "from_s": 0.0,
+          "entry_deg": 1.06,
+          "last_deg": 0.24,
+          "standing_entry_s": 0.0,
+          "peak_drift_deg": 0.81,
+          "final_drift_deg": 0.78
+        },
+        {
+          "skill": "wave_greet",
+          "from_s": 3.2,
+          "entry_deg": 0.24,
+          "last_deg": 44.91
+        },
+        {
+          "skill": "offer_handshake",
+          "from_s": 10.94,
+          "entry_deg": 44.82,
+          "last_deg": 6.17,
+          "standing_entry_s": 10.94,
+          "peak_drift_deg": 39.15,
+          "final_drift_deg": 38.59,
+          "reach_cm": 22.3,
+          "hold_spread_cm": 0.04
+        },
+        {
+          "skill": "retract_hand",
+          "from_s": 14.78,
+          "entry_deg": 6.15,
+          "last_deg": 0.29,
+          "standing_entry_s": 10.94,
+          "peak_drift_deg": 44.63,
+          "final_drift_deg": 44.55,
+          "retraction_cm": 23.18
+        },
+        {
+          "skill": "wait_neutral",
+          "from_s": 16.84,
+          "entry_deg": 0.29,
+          "last_deg": 3.73,
+          "standing_entry_s": 10.94,
+          "peak_drift_deg": 44.53,
+          "final_drift_deg": 41.0,
+          "wrists_settled_3cm_s": 0.68,
+          "right_wrist_error_cm": 0.75,
+          "left_wrist_error_cm": 0.35
+        },
+        {
+          "skill": "beckon",
+          "from_s": 21.46,
+          "entry_deg": 3.72,
+          "last_deg": -34.13
+        },
+        {
+          "skill": "wait_neutral",
+          "from_s": 29.82,
+          "entry_deg": -34.0,
+          "last_deg": -1.23,
+          "standing_entry_s": 29.82,
+          "peak_drift_deg": 33.1,
+          "final_drift_deg": 32.91,
+          "wrists_settled_3cm_s": null,
+          "right_wrist_error_cm": 3.09,
+          "left_wrist_error_cm": 0.66
+        }
+      ]
+    },
+    "fixed": {
+      "trial": "scripted_20261210T130455288143Z",
+      "checkpoint_sha256": "3492b87acbcc2291d3ce7747f92b0c7595ffa57547326687e2c6a7f859a96367",
+      "samples": 1700,
+      "visitor_contact_ticks": 0,
+      "samples_lacking_two_foot_support": 12,
+      "min_pelvis_height_m": 0.77,
+      "segments": [
+        {
+          "skill": "wait_neutral",
+          "from_s": 0.0,
+          "entry_deg": 2.55,
+          "last_deg": 3.12,
+          "standing_entry_s": 0.0,
+          "peak_drift_deg": 0.9,
+          "final_drift_deg": 0.68
+        },
+        {
+          "skill": "wave_greet",
+          "from_s": 3.2,
+          "entry_deg": 3.13,
+          "last_deg": 43.66
+        },
+        {
+          "skill": "offer_handshake",
+          "from_s": 10.94,
+          "entry_deg": 43.58,
+          "last_deg": 42.82,
+          "standing_entry_s": 10.94,
+          "peak_drift_deg": 7.37,
+          "final_drift_deg": 0.75,
+          "reach_cm": 20.4,
+          "hold_spread_cm": 0.05
+        },
+        {
+          "skill": "retract_hand",
+          "from_s": 14.78,
+          "entry_deg": 42.82,
+          "last_deg": 42.12,
+          "standing_entry_s": 10.94,
+          "peak_drift_deg": 3.13,
+          "final_drift_deg": 1.48,
+          "retraction_cm": 22.63
+        },
+        {
+          "skill": "wait_neutral",
+          "from_s": 16.84,
+          "entry_deg": 42.1,
+          "last_deg": 44.43,
+          "standing_entry_s": 10.94,
+          "peak_drift_deg": 1.85,
+          "final_drift_deg": 0.81,
+          "wrists_settled_3cm_s": 0.56,
+          "right_wrist_error_cm": 1.42,
+          "left_wrist_error_cm": 0.7
+        },
+        {
+          "skill": "beckon",
+          "from_s": 21.46,
+          "entry_deg": 44.41,
+          "last_deg": -37.29
+        },
+        {
+          "skill": "wait_neutral",
+          "from_s": 29.82,
+          "entry_deg": -37.23,
+          "last_deg": -34.12,
+          "standing_entry_s": 29.82,
+          "peak_drift_deg": 3.47,
+          "final_drift_deg": 2.93,
+          "wrists_settled_3cm_s": null,
+          "right_wrist_error_cm": 2.98,
+          "left_wrist_error_cm": 0.75
+        }
+      ]
+    }
+  },
+  "right": {
+    "baseline": {
+      "trial": "scripted_20261210T130312880173Z",
+      "checkpoint_sha256": "3492b87acbcc2291d3ce7747f92b0c7595ffa57547326687e2c6a7f859a96367",
+      "samples": 1700,
+      "visitor_contact_ticks": 0,
+      "samples_lacking_two_foot_support": 0,
+      "min_pelvis_height_m": 0.772,
+      "segments": [
+        {
+          "skill": "wait_neutral",
+          "from_s": 0.0,
+          "entry_deg": 1.95,
+          "last_deg": 0.95,
+          "standing_entry_s": 0.0,
+          "peak_drift_deg": 1.01,
+          "final_drift_deg": 0.95
+        },
+        {
+          "skill": "beckon",
+          "from_s": 3.2,
+          "entry_deg": 0.94,
+          "last_deg": -34.22
+        },
+        {
+          "skill": "offer_handshake",
+          "from_s": 10.94,
+          "entry_deg": -34.17,
+          "last_deg": -2.36,
+          "standing_entry_s": 10.94,
+          "peak_drift_deg": 31.81,
+          "final_drift_deg": 31.59,
+          "reach_cm": 21.19,
+          "hold_spread_cm": 0.11
+        },
+        {
+          "skill": "retract_hand",
+          "from_s": 14.78,
+          "entry_deg": -2.34,
+          "last_deg": -2.75,
+          "standing_entry_s": 10.94,
+          "peak_drift_deg": 31.89,
+          "final_drift_deg": 31.26,
+          "retraction_cm": 23.88
+        },
+        {
+          "skill": "wait_neutral",
+          "from_s": 16.84,
+          "entry_deg": -2.76,
+          "last_deg": -0.62,
+          "standing_entry_s": 10.94,
+          "peak_drift_deg": 34.27,
+          "final_drift_deg": 33.54,
+          "wrists_settled_3cm_s": 0.62,
+          "right_wrist_error_cm": 0.47,
+          "left_wrist_error_cm": 0.53
+        },
+        {
+          "skill": "wave_greet",
+          "from_s": 21.46,
+          "entry_deg": -0.62,
+          "last_deg": 29.33
+        },
+        {
+          "skill": "wait_neutral",
+          "from_s": 29.82,
+          "entry_deg": 28.31,
+          "last_deg": 2.73,
+          "standing_entry_s": 29.82,
+          "peak_drift_deg": 25.71,
+          "final_drift_deg": 25.51,
+          "wrists_settled_3cm_s": null,
+          "right_wrist_error_cm": 16.21,
+          "left_wrist_error_cm": 0.4
+        }
+      ]
+    },
+    "fixed": {
+      "trial": "scripted_20261210T130635935531Z",
+      "checkpoint_sha256": "3492b87acbcc2291d3ce7747f92b0c7595ffa57547326687e2c6a7f859a96367",
+      "samples": 1700,
+      "visitor_contact_ticks": 0,
+      "samples_lacking_two_foot_support": 10,
+      "min_pelvis_height_m": 0.771,
+      "segments": [
+        {
+          "skill": "wait_neutral",
+          "from_s": 0.0,
+          "entry_deg": 1.59,
+          "last_deg": 1.32,
+          "standing_entry_s": 0.0,
+          "peak_drift_deg": 0.62,
+          "final_drift_deg": 0.4
+        },
+        {
+          "skill": "beckon",
+          "from_s": 3.2,
+          "entry_deg": 1.36,
+          "last_deg": -34.68
+        },
+        {
+          "skill": "offer_handshake",
+          "from_s": 10.94,
+          "entry_deg": -34.71,
+          "last_deg": -34.71,
+          "standing_entry_s": 10.94,
+          "peak_drift_deg": 3.0,
+          "final_drift_deg": 0.19,
+          "reach_cm": 20.71,
+          "hold_spread_cm": 0.11
+        },
+        {
+          "skill": "retract_hand",
+          "from_s": 14.78,
+          "entry_deg": -34.68,
+          "last_deg": -36.62,
+          "standing_entry_s": 10.94,
+          "peak_drift_deg": 3.44,
+          "final_drift_deg": 1.93,
+          "retraction_cm": 23.03
+        },
+        {
+          "skill": "wait_neutral",
+          "from_s": 16.84,
+          "entry_deg": -36.62,
+          "last_deg": -34.78,
+          "standing_entry_s": 10.94,
+          "peak_drift_deg": 2.04,
+          "final_drift_deg": 0.06,
+          "wrists_settled_3cm_s": 0.6,
+          "right_wrist_error_cm": 1.03,
+          "left_wrist_error_cm": 0.61
+        },
+        {
+          "skill": "wave_greet",
+          "from_s": 21.46,
+          "entry_deg": -34.78,
+          "last_deg": 30.1
+        },
+        {
+          "skill": "wait_neutral",
+          "from_s": 29.82,
+          "entry_deg": 29.09,
+          "last_deg": 30.39,
+          "standing_entry_s": 29.82,
+          "peak_drift_deg": 3.42,
+          "final_drift_deg": 1.3,
+          "wrists_settled_3cm_s": null,
+          "right_wrist_error_cm": 8.27,
+          "left_wrist_error_cm": 1.52
+        }
+      ]
+    }
+  },
+  "neutral_moving": {
+    "baseline": {
+      "trial": "scripted_20261209T233053304142Z",
+      "checkpoint_sha256": "3492b87acbcc2291d3ce7747f92b0c7595ffa57547326687e2c6a7f859a96367",
+      "samples": 1350,
+      "visitor_contact_ticks": 0,
+      "samples_lacking_two_foot_support": 82,
+      "min_pelvis_height_m": 0.742,
+      "segments": [
+        {
+          "skill": "wait_neutral",
+          "from_s": 0.0,
+          "entry_deg": 2.11,
+          "last_deg": 0.98,
+          "standing_entry_s": 0.0,
+          "peak_drift_deg": 1.13,
+          "final_drift_deg": 1.05
+        },
+        {
+          "skill": "offer_handshake",
+          "from_s": 3.24,
+          "entry_deg": 0.97,
+          "last_deg": 0.44,
+          "standing_entry_s": 0.0,
+          "peak_drift_deg": 1.86,
+          "final_drift_deg": 1.46,
+          "reach_cm": 3.78,
+          "hold_spread_cm": 6.72
+        },
+        {
+          "skill": "wait_neutral",
+          "from_s": 4.16,
+          "entry_deg": 0.3,
+          "last_deg": 0.77,
+          "standing_entry_s": 0.0,
+          "peak_drift_deg": 3.08,
+          "final_drift_deg": 1.29,
+          "wrists_settled_3cm_s": 0.76,
+          "right_wrist_error_cm": 0.27,
+          "left_wrist_error_cm": 0.19
+        },
+        {
+          "skill": "wave_greet",
+          "from_s": 8.24,
+          "entry_deg": 0.76,
+          "last_deg": 33.31
+        },
+        {
+          "skill": "wait_neutral",
+          "from_s": 12.92,
+          "entry_deg": 32.71,
+          "last_deg": 2.88,
+          "standing_entry_s": 12.92,
+          "peak_drift_deg": 29.83,
+          "final_drift_deg": 29.62,
+          "wrists_settled_3cm_s": null,
+          "right_wrist_error_cm": 14.76,
+          "left_wrist_error_cm": 0.62
+        },
+        {
+          "skill": "beckon",
+          "from_s": 18.2,
+          "entry_deg": 2.91,
+          "last_deg": 170.79
+        },
+        {
+          "skill": "wait_neutral",
+          "from_s": 22.46,
+          "entry_deg": 171.01,
+          "last_deg": 10.03,
+          "standing_entry_s": 22.46,
+          "peak_drift_deg": 179.9,
+          "final_drift_deg": 160.99,
+          "wrists_settled_3cm_s": null,
+          "right_wrist_error_cm": 38.53,
+          "left_wrist_error_cm": 1.28
+        }
+      ]
+    },
+    "fixed": {
+      "trial": "scripted_20261210T130817928284Z",
+      "checkpoint_sha256": "3492b87acbcc2291d3ce7747f92b0c7595ffa57547326687e2c6a7f859a96367",
+      "samples": 1350,
+      "visitor_contact_ticks": 0,
+      "samples_lacking_two_foot_support": 22,
+      "min_pelvis_height_m": 0.771,
+      "segments": [
+        {
+          "skill": "wait_neutral",
+          "from_s": 0.0,
+          "entry_deg": 2.45,
+          "last_deg": 3.09,
+          "standing_entry_s": 0.0,
+          "peak_drift_deg": 0.98,
+          "final_drift_deg": 0.7
+        },
+        {
+          "skill": "offer_handshake",
+          "from_s": 3.24,
+          "entry_deg": 3.11,
+          "last_deg": 3.0,
+          "standing_entry_s": 0.0,
+          "peak_drift_deg": 1.03,
+          "final_drift_deg": 0.55,
+          "reach_cm": 2.81,
+          "hold_spread_cm": 6.2
+        },
+        {
+          "skill": "wait_neutral",
+          "from_s": 4.16,
+          "entry_deg": 2.77,
+          "last_deg": 3.52,
+          "standing_entry_s": 0.0,
+          "peak_drift_deg": 1.38,
+          "final_drift_deg": 1.1,
+          "wrists_settled_3cm_s": 0.86,
+          "right_wrist_error_cm": 0.4,
+          "left_wrist_error_cm": 0.14
+        },
+        {
+          "skill": "wave_greet",
+          "from_s": 8.24,
+          "entry_deg": 3.52,
+          "last_deg": 32.38
+        },
+        {
+          "skill": "wait_neutral",
+          "from_s": 12.92,
+          "entry_deg": 31.79,
+          "last_deg": 29.86,
+          "standing_entry_s": 12.92,
+          "peak_drift_deg": 6.12,
+          "final_drift_deg": 2.07,
+          "wrists_settled_3cm_s": 0.9400000000000001,
+          "right_wrist_error_cm": 0.78,
+          "left_wrist_error_cm": 0.88
+        },
+        {
+          "skill": "beckon",
+          "from_s": 18.2,
+          "entry_deg": 29.84,
+          "last_deg": 167.83
+        },
+        {
+          "skill": "wait_neutral",
+          "from_s": 22.46,
+          "entry_deg": 167.99,
+          "last_deg": 168.07,
+          "standing_entry_s": 22.46,
+          "peak_drift_deg": 3.71,
+          "final_drift_deg": 0.04,
+          "wrists_settled_3cm_s": null,
+          "right_wrist_error_cm": 11.76,
+          "left_wrist_error_cm": 1.01
+        }
+      ]
+    }
+  },
+  "handshake_120cm": {
+    "baseline": {
+      "trial": "scripted_20261209T232748993027Z",
+      "checkpoint_sha256": "3492b87acbcc2291d3ce7747f92b0c7595ffa57547326687e2c6a7f859a96367",
+      "samples": 1650,
+      "visitor_contact_ticks": 0,
+      "samples_lacking_two_foot_support": 0,
+      "min_pelvis_height_m": 0.786,
+      "segments": [
+        {
+          "skill": "wait_neutral",
+          "from_s": 0.0,
+          "entry_deg": 2.31,
+          "last_deg": 0.99,
+          "standing_entry_s": 0.0,
+          "peak_drift_deg": 1.32,
+          "final_drift_deg": 1.24
+        },
+        {
+          "skill": "offer_handshake",
+          "from_s": 3.4,
+          "entry_deg": 0.98,
+          "last_deg": 0.1,
+          "standing_entry_s": 0.0,
+          "peak_drift_deg": 3.35,
+          "final_drift_deg": 2.31,
+          "reach_cm": 21.06,
+          "hold_spread_cm": 0.02
+        },
+        {
+          "skill": "retract_hand",
+          "from_s": 7.4,
+          "entry_deg": 0.11,
+          "last_deg": -1.64,
+          "standing_entry_s": 0.0,
+          "peak_drift_deg": 5.55,
+          "final_drift_deg": 3.91,
+          "retraction_cm": 22.39
+        },
+        {
+          "skill": "wait_neutral",
+          "from_s": 9.9,
+          "entry_deg": -1.67,
+          "last_deg": 1.68,
+          "standing_entry_s": 0.0,
+          "peak_drift_deg": 4.07,
+          "final_drift_deg": 0.68,
+          "wrists_settled_3cm_s": 0.66,
+          "right_wrist_error_cm": 0.57,
+          "left_wrist_error_cm": 0.3
+        },
+        {
+          "skill": "offer_handshake",
+          "from_s": 13.4,
+          "entry_deg": 1.69,
+          "last_deg": -0.12,
+          "standing_entry_s": 0.0,
+          "peak_drift_deg": 3.79,
+          "final_drift_deg": 2.49,
+          "reach_cm": 21.12,
+          "hold_spread_cm": 0.04
+        },
+        {
+          "skill": "retract_hand",
+          "from_s": 17.4,
+          "entry_deg": -0.15,
+          "last_deg": -1.51,
+          "standing_entry_s": 0.0,
+          "peak_drift_deg": 5.75,
+          "final_drift_deg": 3.71,
+          "retraction_cm": 22.37
+        },
+        {
+          "skill": "wait_neutral",
+          "from_s": 19.9,
+          "entry_deg": -1.53,
+          "last_deg": 1.69,
+          "standing_entry_s": 0.0,
+          "peak_drift_deg": 3.95,
+          "final_drift_deg": 0.67,
+          "wrists_settled_3cm_s": 0.66,
+          "right_wrist_error_cm": 0.56,
+          "left_wrist_error_cm": 0.29
+        },
+        {
+          "skill": "offer_handshake",
+          "from_s": 23.4,
+          "entry_deg": 1.69,
+          "last_deg": -0.19,
+          "standing_entry_s": 0.0,
+          "peak_drift_deg": 3.56,
+          "final_drift_deg": 2.51,
+          "reach_cm": 21.12,
+          "hold_spread_cm": 0.05
+        },
+        {
+          "skill": "retract_hand",
+          "from_s": 27.4,
+          "entry_deg": -0.14,
+          "last_deg": -1.64,
+          "standing_entry_s": 0.0,
+          "peak_drift_deg": 5.66,
+          "final_drift_deg": 3.53,
+          "retraction_cm": 22.19
+        },
+        {
+          "skill": "wait_neutral",
+          "from_s": 29.9,
+          "entry_deg": -1.69,
+          "last_deg": 1.44,
+          "standing_entry_s": 0.0,
+          "peak_drift_deg": 4.17,
+          "final_drift_deg": 1.04,
+          "wrists_settled_3cm_s": 0.64,
+          "right_wrist_error_cm": 0.51,
+          "left_wrist_error_cm": 0.22
+        }
+      ]
+    },
+    "fixed": {
+      "trial": "scripted_20261210T130948056420Z",
+      "checkpoint_sha256": "3492b87acbcc2291d3ce7747f92b0c7595ffa57547326687e2c6a7f859a96367",
+      "samples": 1650,
+      "visitor_contact_ticks": 0,
+      "samples_lacking_two_foot_support": 0,
+      "min_pelvis_height_m": 0.786,
+      "segments": [
+        {
+          "skill": "wait_neutral",
+          "from_s": 0.0,
+          "entry_deg": 2.35,
+          "last_deg": 1.7,
+          "standing_entry_s": 0.0,
+          "peak_drift_deg": 0.67,
+          "final_drift_deg": 0.47
+        },
+        {
+          "skill": "offer_handshake",
+          "from_s": 3.4,
+          "entry_deg": 1.65,
+          "last_deg": 1.85,
+          "standing_entry_s": 0.0,
+          "peak_drift_deg": 2.19,
+          "final_drift_deg": 0.53,
+          "reach_cm": 20.71,
+          "hold_spread_cm": 0.05
+        },
+        {
+          "skill": "retract_hand",
+          "from_s": 7.4,
+          "entry_deg": 1.85,
+          "last_deg": -0.53,
+          "standing_entry_s": 0.0,
+          "peak_drift_deg": 4.58,
+          "final_drift_deg": 2.89,
+          "retraction_cm": 23.61
+        },
+        {
+          "skill": "wait_neutral",
+          "from_s": 9.9,
+          "entry_deg": -0.51,
+          "last_deg": 1.33,
+          "standing_entry_s": 0.0,
+          "peak_drift_deg": 2.87,
+          "final_drift_deg": 1.02,
+          "wrists_settled_3cm_s": 0.58,
+          "right_wrist_error_cm": 0.42,
+          "left_wrist_error_cm": 0.14
+        },
+        {
+          "skill": "offer_handshake",
+          "from_s": 13.4,
+          "entry_deg": 1.33,
+          "last_deg": 1.8,
+          "standing_entry_s": 0.0,
+          "peak_drift_deg": 1.95,
+          "final_drift_deg": 0.58,
+          "reach_cm": 20.69,
+          "hold_spread_cm": 0.06
+        },
+        {
+          "skill": "retract_hand",
+          "from_s": 17.4,
+          "entry_deg": 1.78,
+          "last_deg": -0.2,
+          "standing_entry_s": 0.0,
+          "peak_drift_deg": 4.72,
+          "final_drift_deg": 2.59,
+          "retraction_cm": 23.73
+        },
+        {
+          "skill": "wait_neutral",
+          "from_s": 19.9,
+          "entry_deg": -0.2,
+          "last_deg": 1.36,
+          "standing_entry_s": 0.0,
+          "peak_drift_deg": 2.58,
+          "final_drift_deg": 0.99,
+          "wrists_settled_3cm_s": 0.58,
+          "right_wrist_error_cm": 0.33,
+          "left_wrist_error_cm": 0.16
+        },
+        {
+          "skill": "offer_handshake",
+          "from_s": 23.4,
+          "entry_deg": 1.37,
+          "last_deg": 1.65,
+          "standing_entry_s": 0.0,
+          "peak_drift_deg": 1.93,
+          "final_drift_deg": 0.65,
+          "reach_cm": 20.62,
+          "hold_spread_cm": 0.08
+        },
+        {
+          "skill": "retract_hand",
+          "from_s": 27.4,
+          "entry_deg": 1.74,
+          "last_deg": 0.47,
+          "standing_entry_s": 0.0,
+          "peak_drift_deg": 4.42,
+          "final_drift_deg": 2.01,
+          "retraction_cm": 20.95
+        },
+        {
+          "skill": "wait_neutral",
+          "from_s": 29.9,
+          "entry_deg": 0.45,
+          "last_deg": 1.44,
+          "standing_entry_s": 0.0,
+          "peak_drift_deg": 2.2,
+          "final_drift_deg": 0.83,
+          "wrists_settled_3cm_s": 0.52,
+          "right_wrist_error_cm": 0.1,
+          "left_wrist_error_cm": 0.33
+        }
+      ]
+    }
+  }
+}
