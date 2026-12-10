@@ -80,3 +80,17 @@ Earlier experiment patches were moved into the source; the original files remain
 - Preserve data and provenance. Formatting/refactoring does not authorize data
   migration, controller startup, container restart, simulation or physical motion.
 - Keep third-party sources and unrelated user changes outside routine refactors.
+- Read and write JSON with `read_json` and `write_json` from
+  `common.scripts.json_files`, not `json.loads(path.read_text())` or a local writer.
+  Line-oriented formats such as `.jsonl` may still use `json.dumps` per record.
+- Keep `run_files/*.sh` to argument handling, environment setup and calls to
+  `python3 -m <module>.scripts.<name>`. Logic beyond a one-line expression, such as
+  checking whether a trial is complete, belongs in the owning module's `scripts/`
+  with tests, not in an inline `python3 - <<EOF` heredoc or `python3 -c` block.
+- Add tests for every new `scripts/*.py` file in the same PR. Cover the public
+  functions, the output format and the rejection of invalid input, using small
+  synthetic inputs that run offline in the SONIC container without recorded data.
+- Keep generic settings and switches generic. A setting such as
+  `demonstration_reference` must not accept only one skill. Write the generic checks
+  once and dispatch skill-specific requirements by skill name, so another skill can
+  reuse the switch without editing the generic path.
