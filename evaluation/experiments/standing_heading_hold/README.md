@@ -31,6 +31,10 @@ Neither lateral trial nor the rear-visitor trial recorded visitor contact. The c
 
 With the visitor on the forward axis at 1.2 m and three visitor orientations, the three updated offers reached 20.6–20.7 cm. Retractions were 21.0–23.7 cm. Both wrists settled within 3 cm in 0.52–0.58 s after retraction. All 1,650 samples had simultaneous two-foot support and no visitor contact.
 
+## Manual Web console
+
+Browser trial `manual_4584cc83995b4ec4` ran the corrected standing policy with the five-skill console from PR #37. With the visitor at (1.2, 0.96) m, beckon → neutral latched a 31.24° measured torso heading. After the visitor moved to (1.2, −0.96) m, the operator selected offer, retract and neutral, then wave. The final half-second of the standing sequence averaged 0.36° from the latched heading. The largest transient during that sequence was 4.52°. All five skills were accepted, and the browser successfully reopened the saved video, scores and trajectory links.
+
 ## Reproduction
 
 The baseline lateral runs used `d62c092`. The changed inference and lateral commands are in `1fa039d`. All trials use v3 checkpoint SHA-256 `3492b87acbcc2291d3ce7747f92b0c7595ffa57547326687e2c6a7f859a96367` and the provisioned G1 visitor scene, standing clip and pinned SONIC runtime. Results from the earlier v3 study provide the baseline for the two additional scenarios. [Original v3 results](../standing_visitor_mask_v3/README.md).
