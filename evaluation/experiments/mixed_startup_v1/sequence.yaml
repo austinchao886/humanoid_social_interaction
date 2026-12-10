@@ -1,0 +1,20 @@
+checkpoint: motion_models/outputs/mixed_startup_v1/final.pt
+scene: execution_backend/sim/scenes/g1_visitor.xml
+duration_s: 38
+skills:
+- time_s: 0
+  skill: wave_greet
+- time_s: 9
+  skill: approach_visitor
+- time_s: 29
+  skill: beckon
+visitor:
+  position_xy_m:
+  - 2.0
+  - 0.0
+  yaw_keyframes_deg:
+  - - 0
+    - 180
+model_heading_skills:
+- approach_visitor
+record_footfalls: true

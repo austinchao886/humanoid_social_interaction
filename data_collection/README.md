@@ -335,3 +335,5 @@ For the gesture-switch supplement, prepare the base and raised-entry recordings 
 ```bash
 bash data_collection/run_files/standing_hands_data.sh package standing_gesture_switches_v2 --gesture-switches
 ```
+
+The [mixed_startup_v1 manifest](data/datasets/mixed_startup_v1/dataset.json) reuses the three-skill pilot split and adds ten existing expert-takeover recordings to training. From the workspace root, validate the published selection with `python3 -m data_collection.scripts.validation.validate_selection data_collection/data/datasets/mixed_startup_v1 --for-training`. When a new recording needs model inference, run `bash evaluation/run_files/collect_with_model.sh ROUTE CHECKPOINT` from the host workspace root.

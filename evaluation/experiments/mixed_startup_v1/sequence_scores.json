@@ -1,0 +1,99 @@
+{
+  "segments": [
+    {
+      "skill": "wave_greet",
+      "window_s": [
+        5.0,
+        9
+      ],
+      "sweep_cm": 23.549663360182045,
+      "complete_cycles": 3,
+      "median_cycle_cm": 23.506041109530408,
+      "period_s": 0.8600000000000003,
+      "peak_times_s": [
+        5.76,
+        6.62,
+        7.48,
+        8.34
+      ],
+      "raised_fraction": 1.0
+    },
+    {
+      "skill": "approach_visitor",
+      "window_s": [
+        9,
+        29
+      ],
+      "terminal_window_s": [
+        27.0,
+        29
+      ],
+      "samples": 100,
+      "distance_and_facing_passed": false,
+      "final_distance_m": 1.9101264519592498,
+      "terminal_distance_range_m": [
+        1.886683363713984,
+        1.9101264519592498
+      ],
+      "status": "scored",
+      "final_facing_error_deg": 12.792589953840844,
+      "terminal_max_facing_error_deg": 13.0701896967243,
+      "distance_in_band": false,
+      "facing_in_band": true,
+      "footfalls": {
+        "longest_alternating_steps": 1,
+        "forward_touchdowns": 1,
+        "events": [
+          {
+            "time_s": 2.8000000000060368,
+            "side": "left",
+            "forward_m": 0.17065949320477347,
+            "airborne_s": 0.22000000000011255,
+            "streak": 1
+          }
+        ],
+        "first_forward_landing": {
+          "time_s": 2.8000000000060368,
+          "side": "left",
+          "forward_m": 0.17065949320477347,
+          "airborne_s": 0.22000000000011255,
+          "streak": 1
+        },
+        "contact_samples": 0,
+        "status": "scored"
+      }
+    },
+    {
+      "skill": "beckon",
+      "window_s": [
+        30.04,
+        38
+      ],
+      "left_sweep_cm": 10.483722890986314,
+      "right_sweep_cm": 10.272491766592884,
+      "correlation": 0.9901901971793782,
+      "complete_cycles": 4,
+      "period_s": 1.5
+    }
+  ],
+  "switches": [
+    {
+      "at_s": 9,
+      "posture_latency_s": null,
+      "status": "not_applicable"
+    },
+    {
+      "at_s": 29,
+      "posture_latency_s": null,
+      "status": "not_applicable"
+    }
+  ],
+  "posture_validation_accuracy": null,
+  "max_xy_drift_m": 0.0,
+  "sim_duration_s": 38,
+  "measured_samples": 1900,
+  "root_height_range_m": [
+    0.7628746432238099,
+    0.7879561688615649
+  ]
+}

@@ -353,3 +353,5 @@ bash evaluation/run_files/evaluate.sh --config evaluation/experiments/standing_g
 ```
 
 The [experiment report](experiments/standing_gesture_switches_v2/README.md) includes the four evaluation schedules, checkpoint comparison and videos.
+
+From the provisioned workspace root on the host, run `bash evaluation/run_files/evaluate.sh --config evaluation/experiments/mixed_startup_v1/stand.yaml` or use `sequence.yaml` in the same directory. With `record_footfalls: true`, the launcher saves each live physics step and scores forward landings within each accepted approach segment in `wrist_scores.json`. See the [two-trial comparison](experiments/mixed_startup_v1/README.md).
