@@ -12,30 +12,11 @@ The CPU trainer used seed 26 and the existing skill-balanced `approach_pilot` pr
 
 ## Reproduce on the provisioned simulation host
 
-From a checkout containing this experiment, materialize the pinned three-skill runtime and the measured-segment scorer in a fresh worktree. The small experiment patch selects the existing direct model pelvis yaw for the approach segment. Both gestures use the pilot's original heading behavior. The pilot replans and publishes every 0.2 s. The visitor stands at world XY (2.0, 0.0) m throughout.
+Run from the provisioned workspace root. The training launcher reads the configured initialization checkpoint from `motion_models/config/config.yaml`. Evaluation uses the standing clip in `evaluation/assets/standing/greet26-v1-front`. The scenario selects model-predicted pelvis yaw during approach. Both gestures retain their original heading behavior.
 
 ```bash
-set -euo pipefail
-source_root="$(git rev-parse --show-toplevel)"
-recipe="$source_root/evaluation/experiments/mixed_warm_v1"
-runtime="$(dirname "$source_root")/.worktrees/humanoid-mixed-warm-repro"
-git -C "$source_root" worktree add --detach "$runtime" 3f27fd44c9af455445f5b1670ccc07dea6907eeb
-cd "$runtime"
-git diff fa20e716^ fa20e716 -- evaluation/scripts evaluation/tests | git apply --3way
-git apply --unidiff-zero "$recipe/model-heading.patch"
+bash motion_models/run_files/train_masked_flow.sh mixed_warm_v1 --prior-profile mixed_warm_v1 --profile approach_pilot --device cpu
+bash evaluation/run_files/evaluate.sh --config evaluation/experiments/mixed_warm_v1/scenario.yaml
 ```
 
-Set `assets` to the workspace that contains the original processed episodes, gesture checkpoint and built vendor checkout. Set `standing` to its provisioned `greet26-v1-front` standing clip. From the new runtime directory on the host, run the same training entry point and evaluation launcher. The trainer requires a fresh output directory for each run.
-
-```bash
-: "${assets:?set assets to the provisioned workspace}"
-: "${standing:?set standing to the standing clip directory}"
-cp -al "$assets/data_collection/data/processed" data_collection/data/processed
-mkdir -p motion_models/outputs
-MOTION_PRIOR="$assets/motion_models/outputs/masked_wave_beckon_v1/checkpoint.pt" \
-  bash motion_models/run_files/train_masked_flow.sh mixed_warm_v1 --profile approach_pilot --device cpu
-APPROACH_VENDOR="$assets/third_party/GR00T-WholeBodyControl" EVALUATION_STAND_CLIP="$standing" \
-  bash evaluation/run_files/evaluate.sh --config "$recipe/scenario.yaml"
-```
-
-The launcher writes the trial and measured scores under `evaluation/outputs/`. The recorded replay has 950 frames at 25 fps. Scoring used all 1,900 samples at 50 Hz. The terminal hold ends just before the beckon command at 29 s.
+Training requires a fresh output directory. On a host with the baseline already provisioned, run the Evaluation command directly. The launcher writes the trial and measured scores under `evaluation/outputs/`. The recorded replay has 950 frames at 25 fps. Scoring used all 1,900 samples at 50 Hz. The terminal hold ends just before the beckon command at 29 s.

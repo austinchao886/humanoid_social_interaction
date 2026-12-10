@@ -10,6 +10,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy.signal import find_peaks
 
+from common.scripts.json_files import read_json, write_json
 from evaluation.scripts.approach_scores import approach_scores
 from evaluation.scripts.posture_metrics import posture_examples, switch_latencies
 
@@ -32,7 +33,7 @@ def wave_scores(times, side, height):
 
 
 def inspect(folder, posture_reference=None):
-    report = json.loads((folder / "trial.json").read_text())
+    report = read_json(folder / "trial.json")
     schedule = report["settings"]["skills"]
     with np.load(folder / "executed_trajectory.npz", allow_pickle=False) as data:
         t = data["time_s"]
@@ -45,7 +46,8 @@ def inspect(folder, posture_reference=None):
         for i, entry in enumerate(schedule):
             if entry["skill"] == "approach_visitor":
                 start, end = edges[i:i + 2]
-                result = approach_scores(folder, data, start, end, report.get("nominal_hz", 50))
+                result = approach_scores(folder, data, start, end, report.get("nominal_hz", 50),
+                                         scene=report["settings"].get("scene"))
                 scores.append(dict(skill=entry["skill"], window_s=[start, end], **result))
                 continue
             if entry["skill"] not in {"wave_greet", "beckon"}:
@@ -113,7 +115,7 @@ def inspect(folder, posture_reference=None):
                       max_xy_drift_m=float(np.linalg.norm(visitor[:, :2]-visitor[0, :2], axis=1).max()),
                       sim_duration_s=report["settings"]["duration_s"], measured_samples=len(t),
                       root_height_range_m=[float(data["qpos"][:, 2].min()), float(data["qpos"][:, 2].max())])
-        (folder / "wrist_scores.json").write_text(json.dumps(result, indent=2) + "\n")
+        write_json(folder / "wrist_scores.json", result, indent=2)
         with (folder / "wrist_tracks.csv").open("w", newline="") as handle:
             writer = csv.writer(handle)
             writer.writerow(["time_s", "skill", "visitor_x_m", "visitor_y_m", "visitor_yaw_deg",

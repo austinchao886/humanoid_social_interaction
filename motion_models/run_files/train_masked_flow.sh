@@ -8,8 +8,13 @@ if [[ ! "$output_name" =~ ^[A-Za-z0-9_-]+$ ]]; then
     exit 2
 fi
 # The prior comes from motion_models/config/config.yaml; MOTION_PRIOR overrides it.
-prior="$(cd "$workspace" && python3 -m motion_models.scripts.training_prior)"
 if (( $# )); then shift; fi
+prior_args=()
+if [[ "${1:-}" == --prior-profile ]]; then
+    prior_args=(--experiment "${2:?Missing prior profile}")
+    shift 2
+fi
+prior="$(cd "$workspace" && python3 -m motion_models.scripts.training_prior "${prior_args[@]}")"
 docker run --rm --network none --cpus 4 --gpus device=1 --user "$(id -u):$(id -g)" \
     -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONPATH=/new \
     --mount "type=bind,src=$workspace,dst=/new,readonly" \

@@ -1,0 +1,9 @@
+{
+  "dataset_id": "mixed_startup_v1",
+  "status": "passed",
+  "episodes": 231,
+  "collections": 46,
+  "errors": [],
+  "training_blockers": [],
+  "model_requirements": "not checked; this validates files, contracts and split grouping only"
+}
