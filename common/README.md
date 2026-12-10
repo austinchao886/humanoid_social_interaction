@@ -16,6 +16,7 @@ Small helpers that every workspace module may import. `common` imports no worksp
 - Add a helper here only when two or more modules need the same behavior and it carries no module knowledge. Reading a file format qualifies. Joint orders, dataset layouts, DDS settings and SONIC protocols do not: they belong to the module that owns them and are reached through its public interface in [ARCHITECTURE.md](../ARCHITECTURE.md).
 - Import only the standard library and packages present in both the SONIC image and the training image (currently `yaml`). Never import `data_collection`, `motion_models`, `teleoperation`, `robot_control`, `execution_backend` or `evaluation`. `common/tests/test_common.py` fails if you do.
 - Before writing a new file, path or YAML helper in a module, check this table and reuse the helper here.
+- Callers read and write JSON through `read_json` and `write_json` rather than `json.loads(path.read_text())`; see the workspace conventions in [AGENTS.md](../AGENTS.md#workspace-development-conventions).
 - Changing a helper's behavior changes every caller. Search for its imports and run every module's tests.
 - Data Collection has its own internal `data_collection/scripts/common/` package. It is unrelated to this workspace-level `common`.
 
