@@ -1,13 +1,13 @@
 """Prepare exhibit-centered invitation cases for the scripted evaluator."""
 import argparse
-import json
+import math
 import os
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
-import numpy as np
 import yaml
 
+from common.scripts.json_files import read_json
 from common.scripts.workspace import WORKSPACE_ROOT as ROOT
 from data_collection.scripts.common.paths import DATA_COLLECTION_ROOT
 from data_collection.scripts.validation.validate_dataset import sha256_file
@@ -17,13 +17,20 @@ EXPERIMENT = ROOT / "evaluation/experiments/invite_semicircle_v1"
 TEMPLATE = ROOT / "evaluation/experiments/invite_rear_90_v1/rear.xml"
 
 
+def target_turn_deg(angle, side, radius):
+    if not 0 <= angle <= 90 or side not in ("left", "right") or not math.isfinite(radius) or radius <= 0:
+        raise ValueError("Invalid semicircle geometry")
+    return 90 - angle / 2
+
+
 def geometry(angle, side, radius):
     """Translate from the local simulation origin to a fixed exhibit-centered world."""
-    if not 0 <= angle <= 90 or side not in ("left", "right") or radius <= 0:
-        raise ValueError("Invalid semicircle geometry")
+    import numpy as np
+
+    target = target_turn_deg(angle, side, radius)
     theta = np.deg2rad(angle if side == "right" else -angle)
     start = radius * np.array([np.cos(theta), np.sin(theta)])
-    return start, 90 - angle / 2
+    return start, target
 
 
 def write_invite_scene(scene, nominal_start):
@@ -58,7 +65,7 @@ def prepare(output, collection, recipe):
                 yaw_trim_deg=item.get("yaw_trim_deg", 0), shoulder_trim_deg=item.get("shoulder_trim_deg", (0, 0)),
                 shoulder_seed_deg=item.get("shoulder_seed_deg"))
         source = collection / "episodes" / (source_id + ".npz")
-        metadata = json.loads(source.with_suffix(".json").read_text())
+        metadata = read_json(source.with_suffix(".json"))
         settings = dict(
             demonstration_reference=str(reference.relative_to(ROOT)), turn_side=side,
             record_footfalls=True, scene=str(scene.relative_to(ROOT)), duration_s=7,
@@ -77,4 +84,4 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, default=ROOT / "evaluation/outputs/invite_semicircle_v1")
     parser.add_argument("--recipe", type=Path, default=EXPERIMENT / "recipe.json")
     args = parser.parse_args()
-    prepare(args.output.resolve(), args.collection, json.loads(args.recipe.read_text()))
+    prepare(args.output.resolve(), args.collection, read_json(args.recipe))

@@ -11,7 +11,7 @@ import torch
 from torch.nn import functional as F
 
 from common.scripts.config import read_yaml_config
-from common.scripts.json_files import write_json
+from common.scripts.json_files import read_json, write_json
 from motion_models.scripts.masked_flow import pelvis_angles, wrap
 from motion_models.scripts.standing_hands import (
     HAND_SKILLS, INVITE, HandDecoder, decoder_input, exhibit_direction, features,
@@ -28,7 +28,9 @@ def invitation_rows(collection, state):
         metadata = collection / record["metadata_path"]
         if digest(trajectory) != record["trajectory_sha256"] or digest(metadata) != record["metadata_sha256"]:
             raise ValueError("Invitation episode hash mismatch")
-        meta = json.loads(metadata.read_text())
+        meta = read_json(metadata)
+        if meta["episode_id"] != record["episode_id"]:
+            raise ValueError("Invitation metadata and manifest episode IDs differ")
         case = meta["provenance"]["parameters"]
         if ([command["skill_id"] for command in meta["skill_schedule"]] != [INVITE]
                 or not meta["group_id"] or meta["group_id"] != case["source_group"]):
@@ -89,8 +91,9 @@ def train(cfg, dest):
         base[k].numpy() for k in ("mean", "scale", "output_mean", "output_scale")
     ]
     episodes = invitation_rows(collection, state)
-    if len(episodes) != 28 or len({row[1] for row in episodes}) != 28:
-        raise ValueError("Expected the 28 admitted invitation episodes")
+    expected = cfg.get("expected_episodes", 28)
+    if len(episodes) != expected or len({row[1] for row in episodes}) != expected:
+        raise ValueError(f"Expected {expected} distinct admitted invitation episodes")
 
     def invitation_split(rows):
         raw_x = np.concatenate([row[2] for row in rows])

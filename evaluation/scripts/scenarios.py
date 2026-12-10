@@ -107,8 +107,12 @@ def prepare_trial(path, scenario, checkpoint, pilot_route=None, yield_route=None
             raise ValueError("A learned standing trial must use the checkpoint alone")
         allowed = {"wave_greet","beckon","offer_handshake","retract_hand","wait_neutral"}
         if settings.get("invite_evaluation"):
-            if settings.get("turn_side") not in ("left", "right") or not settings.get("record_footfalls"):
-                raise ValueError("Invitation trials require a turn side and measured footfalls")
+            from evaluation.scripts.invite_semicircle import target_turn_deg
+
+            case = settings["invite_evaluation"]
+            expected = target_turn_deg(case["station_deg"], settings.get("turn_side"), case["radius_m"])
+            if not math.isclose(case["target_turn_deg"], expected) or not settings.get("record_footfalls"):
+                raise ValueError("Invitation trials require the station's target turn and measured footfalls")
             allowed.add("invite_to_exhibit")
         if any(s["skill"] not in allowed for s in skills):
             raise ValueError("Unsupported standing skill")
