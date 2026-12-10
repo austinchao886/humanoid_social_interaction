@@ -380,3 +380,5 @@ bash evaluation/run_files/evaluate.sh --config evaluation/experiments/invite_exh
 ```
 
 The trial streams a named demonstration reference into SONIC at the simulation clock. Open the reported `invite_to_exhibit.mp4` for measured full-body and foot views. Each directory also contains the actual physics trajectory and `invite_metrics.json` with foot contact, rear placement and arm direction. [Demonstration sources and results](experiments/invite_exhibit_demo_v1/README.md).
+
+To preview the quarter turn with the exhibit directly behind G1, run `bash evaluation/run_files/evaluate.sh --config evaluation/experiments/invite_rear_90_v1/right.yaml` from the same host workspace root. Use `left.yaml` for the opposite turn. Both scenarios use the same scene. The video displays the measured torso angle from entry. [Rear exhibit videos and measurements](experiments/invite_rear_90_v1/README.md).
