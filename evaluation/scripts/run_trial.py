@@ -58,6 +58,7 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
     trace = defaultdict(list)
     geometry = None
     footprint = None
+    record_footfalls = settings.get("record_footfalls", False)
     pilot = settings.get("pilot")
     probe = None
     if settings.get("paired_probe"):
@@ -88,18 +89,20 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
         raise ValueError("Cache comparison requires direct model yaw and a boolean publication mode")
     advance = physics.step if pair is None else pair.advance
 
-    def send_and_advance(window):
+    def send_and_advance(window, live=False):
         if window is not None:
             tracker.send_reference(window)
             starts.append(window["first_frame"])
-        if geometry is None:
+        if not live or (geometry is None and not record_footfalls):
             for _ in range(physics.substeps):
                 advance()
             return
-        for substep in range(physics.substeps):
+        for _ in range(physics.substeps):
             state = physics.read_state()
             if footprint is not None:
                 trace["corridor_margin_m"].append(footprint.margin(physics.data))
+            if record_footfalls:
+                trace["accepted_skill"].append(policy.active_skill)
             trace["time_s"].append(state.physics_time_s - origin_time)
             trace["qpos"].append(state.qpos)
             trace["torso_yaw"].append(state.torso_yaw)
@@ -109,6 +112,10 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
             try:
                 advance()
             except RuntimeError as exc:
+                if record_footfalls:
+                    np.savez_compressed(out / "footfall_trace.npz", **trace)
+                if not pilot:
+                    raise
                 np.savez_compressed(out / "pilot_trajectory.npz", **trace)
                 write_json(out / "pilot_metrics.json", {"behavior_passed": False, "reason": str(exc),
                            "last_time_s": trace["time_s"][-1], "contact_samples": int(np.sum(trace["contact"]))})
@@ -121,13 +128,14 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
         state = physics.read_state()
         send_and_advance(policy.warmup(tick, state.root_pose, state.joints).trajectory_window(physics.names))
 
+    if pilot or record_footfalls:
+        initial = physics.read_state()
+        origin_time = initial.physics_time_s
+        visitor_geom = physics.model.geom("evaluation_visitor_proxy").id
     if pilot:
         from data_collection.scripts.approach_route import RouteGeometry
 
-        initial = physics.read_state()
-        origin_time = initial.physics_time_s
         geometry = RouteGeometry(initial.root_pose[:2], initial.torso_yaw, pilot)
-        visitor_geom = physics.model.geom("evaluation_visitor_proxy").id
         if "yield_response" in pilot:
             from data_collection.scripts.yield_response import CorridorFootprint
 
@@ -183,7 +191,7 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
         if capture is not None:
             capture.command(tick, policy.active_skill, getattr(policy, "observation", None), tick + policy.warmup_ticks,
                             state, window, policy.wave_observation)
-        send_and_advance(window)
+        send_and_advance(window, live=True)
         if policy.yaw_trace is not None:
             policy.yaw_trace.publication(tick, policy.warmup_ticks, window)
         state = physics.read_state()
@@ -224,6 +232,8 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
             policy.yaw_trace.save(out, measured, physics.positions)
         if signals:
             signals.save(out, measured, physics.positions, physics.names)
+    if record_footfalls:
+        np.savez_compressed(out / "footfall_trace.npz", **trace)
     count = len(rows["time_s"])
     if manual:
         settings["skills"] = manual.schedule
@@ -254,7 +264,8 @@ def run(out, settings_path):
             from motion_models.scripts.standing_hands import load_standing_policy
             policy = load_standing_policy(checkpoint, physics.names, physics.limits)
         else:
-            policy = MaskedReferencePolicy(checkpoint, physics.names, physics.limits, first_skill)
+            policy = MaskedReferencePolicy(checkpoint, physics.names, physics.limits, first_skill,
+                                           model_heading_skills=settings.get("model_heading_skills", ()))
         if "handshake_demo" in settings:
             from evaluation.scripts.handshake_sequence import HandshakeSequence
             policy = HandshakeSequence(policy, physics.names, settings["handshake_demo"])

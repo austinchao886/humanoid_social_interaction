@@ -179,3 +179,5 @@ bash motion_models/run_files/train_standing_hands.sh standing_visitor_mask_v3 --
 ```
 
 This candidate uses the v2 selection, split, gesture prior and optimizer settings. For offer, retract and neutral, slots 156 and 157 (zero-based) are zero before normalization in fitting, validation, testing and rollout. The fitted checkpoint records the mask and selects it at load time. Older standing checkpoints retain their original XY inputs. Wave and beckon keep their 86-input gesture policy. See the [closed-loop evaluation](../evaluation/experiments/standing_visitor_mask_v3/README.md).
+
+From the provisioned workspace root on the host, run `bash motion_models/run_files/train_masked_flow.sh mixed_startup_v1 --prior-profile mixed_startup_v1 --config motion_models/config/mixed_startup_v1.yaml --device cpu --save-final` with a fresh output directory. The launcher verifies the mixed_warm_v1 prior listed in `motion_models/config/config.yaml`. The resulting training log includes the observed pool sizes and the seven per-batch quotas. Evaluation uses the independent step-1800 `final.pt`.

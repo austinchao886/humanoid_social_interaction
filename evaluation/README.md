@@ -367,3 +367,5 @@ bash evaluation/run_files/evaluate.sh --config evaluation/experiments/standing_h
 ```
 
 Each run writes a full-speed video, measured trajectory and segment scores to a fresh trial directory. To translate the visitor, supply `visitor.position_keyframes_m` as increasing `[time_s, world_x_m, world_y_m]` rows starting at time zero and `position_xy_m`. The runner interpolates linearly and holds the last point. See the [test settings, scoring definitions and videos](experiments/standing_visitor_mask_v3/README.md).
+
+From the provisioned workspace root on the host, run `bash evaluation/run_files/evaluate.sh --config evaluation/experiments/mixed_startup_v1/stand.yaml` or use `sequence.yaml` in the same directory. With `record_footfalls: true`, the launcher saves each live physics step and scores forward landings within each accepted approach segment in `wrist_scores.json`. See the [two-trial comparison](experiments/mixed_startup_v1/README.md).

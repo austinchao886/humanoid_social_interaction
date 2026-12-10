@@ -10,7 +10,7 @@ from common.scripts.workspace import WORKSPACE_ROOT as WORKSPACE
 DEFAULT_CONFIG = WORKSPACE / "motion_models/config/config.yaml"
 
 
-def resolve_prior(config_path=DEFAULT_CONFIG, override=None, workspace=WORKSPACE):
+def resolve_prior(config_path=DEFAULT_CONFIG, override=None, workspace=WORKSPACE, experiment=None):
     """Return the absolute prior path: the override if given, else the config's `prior`.
 
     A relative path is resolved from the workspace root. When the config also gives
@@ -21,6 +21,11 @@ def resolve_prior(config_path=DEFAULT_CONFIG, override=None, workspace=WORKSPACE
         candidate = Path(override)
     else:
         config = read_yaml_config(config_path)
+        if experiment:
+            profiles = config.get("experiment_priors", {})
+            if experiment not in profiles:
+                raise ValueError(f"Unknown initialization profile: {experiment}")
+            config = profiles[experiment]
         if not config.get("prior"):
             raise ValueError(f"{config_path}: set 'prior' to the training initialization weights")
         candidate = Path(config["prior"])
@@ -42,9 +47,13 @@ def resolve_prior(config_path=DEFAULT_CONFIG, override=None, workspace=WORKSPACE
 def main():
     parser = argparse.ArgumentParser(description="Print the training prior path. MOTION_PRIOR overrides the config.")
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
+    parser.add_argument("--experiment", help="Use this experiment's initialization weights from the config")
     args = parser.parse_args()
     try:
-        prior = resolve_prior(args.config, os.environ.get("MOTION_PRIOR"))
+        override = os.environ.get("MOTION_PRIOR")
+        if args.experiment and override:
+            raise ValueError("Choose either a configured experiment or MOTION_PRIOR")
+        prior = resolve_prior(args.config, override, experiment=args.experiment)
     except (OSError, ValueError) as error:
         parser.exit(1, f"{error}\n")
     print(prior)
