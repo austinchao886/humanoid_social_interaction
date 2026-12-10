@@ -349,3 +349,14 @@ python -m data_collection.scripts.invite_reference right evaluation/experiments/
 The [review package](../evaluation/experiments/invite_exhibit_demo_v1/README.md) contains both generated references and the host commands to preview them.
 
 For a quarter turn toward a rear exhibit, run `python -m data_collection.scripts.invite_reference right evaluation/experiments/invite_rear_90_v1/rear.xml /tmp/invite_rear_right.npz --turn-deg 90` in the same environment. Use `left` to mirror the turn with the same exhibit position. [Rear exhibit results](../evaluation/experiments/invite_rear_90_v1/README.md).
+
+### Store exhibit-centered invitation captures
+
+The semicircle collection stores paired SONIC reference targets and measured pre-step G1 state. Each episode retains its original turn group, the turn-side choice, and the exhibit position and height. Robot and visitor positions share a world frame centered at the exhibit. From the workspace root in the provisioned Python environment, package the Evaluation report into a fresh collection and validate it.
+
+```bash
+python -m data_collection.scripts.package_invite_semicircle evaluation/outputs/invite_semicircle_review.json evaluation/outputs data_collection/data/processed/invite_to_exhibit/invite_semicircle_v1
+python -m data_collection.scripts.validation.validate_dataset --registry data_collection/data/skills.json validate data_collection/data/processed/invite_to_exhibit/invite_semicircle_v1
+```
+
+See the [semicircle experiment](../evaluation/experiments/invite_semicircle_v1/README.md) for geometry, capture commands and admission criteria.

@@ -51,7 +51,7 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
     count = round(settings["duration_s"] * CONTROL_HZ)
 
     capture = None
-    if "handshake_demo" in settings or settings.get("standing_hand_policy"):
+    if "handshake_demo" in settings or settings.get("standing_hand_policy") or settings.get("invite_case"):
         from evaluation.scripts.handshake_capture import HandshakeCapture
         capture = HandshakeCapture()
         visitor_id = physics.model.geom("evaluation_visitor_proxy").id
@@ -190,7 +190,7 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
             signals.tick(tick, current, window, policy.warmup_ticks)
         if capture is not None:
             capture.command(tick, policy.active_skill, getattr(policy, "observation", None), tick + policy.warmup_ticks,
-                            state, window, policy.wave_observation)
+                            state, window, getattr(policy, "wave_observation", None))
         send_and_advance(window, live=True)
         if policy.yaw_trace is not None:
             policy.yaw_trace.publication(tick, policy.warmup_ticks, window)

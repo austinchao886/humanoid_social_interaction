@@ -12,6 +12,7 @@ import numpy as np
 from common.scripts.json_files import write_json
 from common.scripts.workspace import WORKSPACE_ROOT
 from data_collection.scripts.common.paths import DATA_COLLECTION_ROOT, DATASET_CONTRACT_PATH
+from data_collection.scripts.synchronized_fields import paired_fields
 from data_collection.scripts.validation.validate_dataset import sha256_file, validate
 from data_collection.scripts.validation.validate_selection import validate as validate_selection
 
@@ -45,21 +46,7 @@ def episode(source_dir, collection, robot, contract):
             dict(start_s=float(bounds[i]), end_s=float(bounds[i + 1]), skill_id=str(skills[idx]))
             for i, idx in enumerate(starts)
         ]
-        xy = data["visitor_xy_yaw"][:, :2]
-        fields = dict(
-            measured_joint_pos_rad=data["measured32"][:, :29],
-            measured_joint_vel_rad_s=data["measured_joint_vel_rad_s"],
-            measured_root_position_m=data["root_pose"][:, :3],
-            measured_root_quat_wxyz=data["root_pose"][:, 3:7],
-            measured_root_lin_vel_m_s=data["root_velocity"][:, :3],
-            measured_root_ang_vel_rad_s=data["root_velocity"][:, 3:],
-            reference_joint_pos_rad=data["target32"][:, :29],
-            reference_joint_vel_rad_s=data["target_joint_vel_rad_s"],
-            reference_root_quat_wxyz=data["target_root_quat_wxyz"],
-            visitor_position_xy_m=xy[:, None, :],
-            visitor_yaw_rad=data["visitor_xy_yaw"][:, 2:3],
-            visitor_velocity_xy_m_s=(np.diff(xy, axis=0, prepend=xy[:1]) / 0.02)[:, None, :],
-        )
+        fields = paired_fields(data)
         file = collection / "episodes" / (episode_id + ".npz")
         np.savez_compressed(
             file,

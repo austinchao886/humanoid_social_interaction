@@ -23,7 +23,7 @@ def smooth_step(t, start, stop):
     return u**3 * (10 - 15 * u + 6 * u**2)
 
 
-def arm_target(model, data, names, side, exhibit_side, exhibit, turn_deg=45):
+def arm_target(model, data, names, side, exhibit_side, exhibit, turn_deg=45, shoulder_trim_deg=(0, 0), shoulder_seed_deg=None):
     active = side == exhibit_side
     indices = [i for i, name in enumerate(names) if name.startswith(side + "_") and
                any(part in name for part in ("shoulder", "elbow", "wrist"))]
@@ -59,7 +59,11 @@ def arm_target(model, data, names, side, exhibit_side, exhibit, turn_deg=45):
                      .015 * (angles - neutral)]
 
     low, high = model.jnt_range[ids].T
-    solution = least_squares(residual, np.clip(neutral, low, high), bounds=(low, high))
+    seed = neutral.copy()
+    if active and shoulder_seed_deg is not None:
+        yaw_index = indices.index(names.index(f"{side}_shoulder_yaw_joint"))
+        seed[yaw_index] = np.deg2rad(shoulder_seed_deg) * (1 if side == "right" else -1)
+    solution = least_squares(residual, np.clip(seed, low, high), bounds=(low, high))
     target = solution.x.copy()
     if active:
         # Measured SONIC tracking at the held pose leaves shoulder and elbow flexion.
@@ -67,10 +71,9 @@ def arm_target(model, data, names, side, exhibit_side, exhibit, turn_deg=45):
         sign = 1 if side == "right" else -1
         offsets = {"shoulder_pitch": -.17, "shoulder_roll": sign * .13,
                    "shoulder_yaw": sign * .24, "elbow": .32, "wrist_roll": sign * .17}
-        if turn_deg == 90:
-            # The measured rear hold needs more shoulder elevation and less forward reach.
-            offsets["shoulder_pitch"] += np.deg2rad(13)
-            offsets["shoulder_roll"] -= sign * np.deg2rad(16)
+        rear_fraction = (turn_deg - 45) / 45
+        offsets["shoulder_pitch"] += np.deg2rad(13 * rear_fraction + shoulder_trim_deg[0])
+        offsets["shoulder_roll"] -= sign * np.deg2rad(16 * rear_fraction + shoulder_trim_deg[1])
         for joint, offset in offsets.items():
             index = indices.index(names.index(f"{side}_{joint}_joint"))
             target[index] += offset
@@ -116,15 +119,21 @@ def mirrored_channels(values, names):
     return values[..., [names.index(name) for name in opposite]] * signs
 
 
-def compose(collection, scene, side, output, turn_deg=45):
-    with np.load(collection / "episodes" / (SOURCE + ".npz"), allow_pickle=False) as sample:
+def compose(collection, scene, side, output, turn_deg=45, *, source_episode=SOURCE, first_frame=FIRST,
+            yaw_trim_deg=0, shoulder_trim_deg=(0, 0), shoulder_seed_deg=None):
+    if not 45 <= turn_deg <= 90 or side not in ("left", "right") or first_frame < 0:
+        raise ValueError("Expected a left or right turn of 45–90 degrees and a nonnegative source frame")
+    window = slice(first_frame, first_frame + LAST - FIRST + 1)
+    with np.load(collection / "episodes" / (source_episode + ".npz"), allow_pickle=False) as sample:
         names = sample["joint_names"].tolist()
         source = sample["measured_joint_pos_rad"]
+        if window.stop > len(source):
+            raise ValueError("The turn window exceeds the measured source")
         neutral = source[0].copy()
-        positions = gaussian_filter1d(source[FIRST:LAST + 1], 1.4, axis=0, mode="nearest")
-        quats = sample["measured_root_quat_wxyz"][FIRST:LAST + 1]
+        positions = gaussian_filter1d(source[window], 1.4, axis=0, mode="nearest")
+        quats = sample["measured_root_quat_wxyz"][window]
         angles = Rotation.from_quat(np.roll(quats, -1, axis=1)).as_euler("xyz")
-        init_root = sample["measured_root_position_m"][FIRST]
+        init_root = sample["measured_root_position_m"][first_frame]
     angles = gaussian_filter1d(np.unwrap(angles, axis=0), 1.4, axis=0, mode="nearest")
     # Begin facing the visitor, end with the chest halfway toward the exhibit.
     angles[:, 2] -= angles[0, 2]
@@ -158,15 +167,14 @@ def compose(collection, scene, side, output, turn_deg=45):
     mujoco.mj_kinematics(model, data)
     exhibit = data.body("invite_exhibit").xpos.copy() + [0, 0, .89]
     for arm in ("left", "right"):
-        ix, target = arm_target(model, data, names, arm, side, exhibit, turn_deg)
+        ix, target = arm_target(model, data, names, arm, side, exhibit, turn_deg, shoulder_trim_deg, shoulder_seed_deg)
         q[:, ix] += reach[:, None] * (target - neutral[ix])
 
     # Keep the hand IK target in exhibit coordinates. Compensate the measured
     # torso tracking error in the timed pelvis and waist reference.
-    pelvis_bias, waist_bias = 6, 6
-    if turn_deg == 90:
-        pelvis_bias = -15 if side == "right" else -10
-        waist_bias = -3
+    rear_bias = -15 if side == "right" else -10
+    pelvis_bias = np.interp(turn_deg, [45, 90], [6, rear_bias]) + yaw_trim_deg
+    waist_bias = np.interp(turn_deg, [45, 90], [6, -3])
     rpy[:, 2] += sign * np.deg2rad(pelvis_bias) * reach
     q[:, waist] += sign * np.deg2rad(waist_bias) * reach
     rotations = np.roll(Rotation.from_euler("xyz", rpy).as_quat(), 1, axis=1)
@@ -180,7 +188,7 @@ if __name__ == "__main__":
     parser.add_argument("side", choices=("left", "right"))
     parser.add_argument("scene", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--turn-deg", type=int, choices=(45, 90), default=45)
+    parser.add_argument("--turn-deg", type=float, default=45)
     parser.add_argument("--collection", type=Path, default=DATA_COLLECTION_ROOT / "data/processed/multi_skill/turn_steps_teacher_v1")
     args = parser.parse_args()
     compose(args.collection, WORKSPACE_ROOT / args.scene, args.side, args.output, args.turn_deg)
