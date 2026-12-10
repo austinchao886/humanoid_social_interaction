@@ -91,11 +91,12 @@ def prepare_trial(path, scenario, checkpoint, pilot_route=None, yield_route=None
                 or not (ROOT / demo).is_file()
                 or any(settings.get(k) for k in ("standing_hand_policy", "handshake_demo", "paired_probe", "pilot"))):
             raise ValueError("Choose a single-skill demonstration file without a learned policy")
+        turn_side = settings.get("turn_side", settings.get("exhibit_side"))
         if not settings.get("capture_only") and (
-            skills[0]["skill"] != "invite_to_exhibit" or settings.get("exhibit_side") not in ("left", "right")
+            skills[0]["skill"] != "invite_to_exhibit" or turn_side not in ("left", "right")
             or not settings.get("record_footfalls")
         ):
-            raise ValueError("Invitation review requires an exhibit side and a footfall recording")
+            raise ValueError("Invitation review requires a turn side and a footfall recording")
     elif settings.get("standing_hand_policy"):
         if "handshake_demo" in settings or "paired_probe" in settings:
             raise ValueError("A learned standing trial must use the checkpoint alone")

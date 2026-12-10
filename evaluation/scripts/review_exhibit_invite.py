@@ -53,6 +53,9 @@ def measure(folder, side, scene):
     sole_yaw = np.unwrap(sole_yaw[:, pivot])
     visitor_side = sides[pivot]
     exhibit = data.body("invite_exhibit").xpos.copy() + [0, 0, .89]
+    delta_xy = exhibit[:2] - poses[entry, :2].mean(axis=0)
+    bearing = np.arctan2(delta_xy[1], delta_xy[0]) - yaw[entry].mean()
+    initial_bearing_deg = float(np.degrees(np.arctan2(np.sin(bearing), np.cos(bearing))))
     arms = {}
     for arm in (side, visitor_side):
         shoulder = data.body(arm + "_shoulder_pitch_link").xpos
@@ -63,6 +66,8 @@ def measure(folder, side, scene):
                          shoulder_wrist_to_exhibit_deg=float(angle(wrist - shoulder, exhibit - shoulder)),
                          forearm_to_exhibit_deg=float(angle(wrist - elbow, exhibit - elbow)))
     metrics = dict(pivot=sides[pivot], rear_foot=side, physics_samples=len(t),
+                   initial_exhibit_bearing_deg=initial_bearing_deg,
+                   entry_torso_yaw_deg=float(np.degrees(yaw[entry].mean())),
                    turn_deg=float(np.degrees(yaw[tail].mean() - yaw[entry].mean())),
                    pivot_max_travel_cm=float(100 * np.linalg.norm(delta[:, pivot, :2], axis=1).max()),
                    pivot_support_fraction=float(contacts[:, pivot].mean()),
@@ -78,10 +83,17 @@ def measure(folder, side, scene):
     return metrics
 
 
-def render(folder, side, path):
+def render(folder, side, path, metrics):
     rec = load_recording(folder)
     sign = 1 if side == "left" else -1
     main = CameraView([.12, sign * .24, .78], -sign * 151., -13., 2.62)
+    title = f"Exhibit on G1's {side}"
+    turn_trace = None
+    if abs(metrics["initial_exhibit_bearing_deg"]) > 150:
+        with np.load(folder / "executed_trajectory.npz") as measured:
+            turn_trace = np.degrees(np.unwrap(measured["torso_yaw"])) - metrics["entry_torso_yaw_deg"]
+        main = CameraView([-.10, 0., .80], -sign * 77., -16., 3.05)
+        title = f"Rear exhibit   |   {side.title()} turn"
     feet = CameraView([-.02, 0., .20], 0., -47., 1.02)
     with rec.scene.open_renderer(width=640, height=448) as renderer:
         writer = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"mp4v"), VIDEO_FPS, (1280, 528))
@@ -95,9 +107,13 @@ def render(folder, side, path):
                     left = col * 640
                     frame[42:490, left:left + 640] = cv2.cvtColor(renderer.render(view), cv2.COLOR_RGB2BGR)
                 pivot = "left" if side == "right" else "right"
-                labels = [(f"Exhibit on G1's {side}   |   measured MuJoCo motion", (16, 28)),
+                clock = f"invite_to_exhibit     {rec.times[i]:.2f} s"
+                if turn_trace is not None:
+                    direction = "left" if turn_trace[i] >= 0 else "right"
+                    clock += f"     Torso: {abs(turn_trace[i]):.1f} deg {direction}"
+                labels = [(f"{title}   |   measured MuJoCo motion", (16, 28)),
                           ("Feet   |   elevated rear view", (656, 28)),
-                          (f"invite_to_exhibit     {rec.times[i]:.2f} s", (16, 515)),
+                          (clock, (16, 515)),
                           (f"{pivot.title()} pivot    /    {side.title()} foot steps back", (656, 515))]
                 for label, xy in labels:
                     cv2.putText(frame, label, xy, cv2.FONT_HERSHEY_SIMPLEX, .62, (225, 233, 240), 1, cv2.LINE_AA)
@@ -113,7 +129,8 @@ if __name__ == "__main__":
     parser.add_argument("--video", type=Path)
     args = parser.parse_args()
     settings = json.loads((args.trial / "trial.json").read_text())["settings"]
-    side = args.side or settings["exhibit_side"]
-    print(measure(args.trial, side, settings["scene"]))
+    side = args.side or settings.get("turn_side") or settings["exhibit_side"]
+    metrics = measure(args.trial, side, settings["scene"])
+    print(metrics)
     if args.video:
-        render(args.trial, side, args.video)
+        render(args.trial, side, args.video, metrics)

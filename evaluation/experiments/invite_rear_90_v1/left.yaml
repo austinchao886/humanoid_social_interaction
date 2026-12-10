@@ -1,0 +1,10 @@
+demonstration_reference: evaluation/experiments/invite_rear_90_v1/left.npz
+turn_side: left
+record_footfalls: true
+scene: evaluation/experiments/invite_rear_90_v1/rear.xml
+duration_s: 7
+skills:
+  - {time_s: 0, skill: invite_to_exhibit}
+visitor:
+  position_xy_m: [0.9, 0]
+  yaw_keyframes_deg: [[0, 180]]

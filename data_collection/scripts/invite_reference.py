@@ -23,7 +23,7 @@ def smooth_step(t, start, stop):
     return u**3 * (10 - 15 * u + 6 * u**2)
 
 
-def arm_target(model, data, names, side, exhibit_side, exhibit):
+def arm_target(model, data, names, side, exhibit_side, exhibit, turn_deg=45):
     active = side == exhibit_side
     indices = [i for i, name in enumerate(names) if name.startswith(side + "_") and
                any(part in name for part in ("shoulder", "elbow", "wrist"))]
@@ -67,6 +67,10 @@ def arm_target(model, data, names, side, exhibit_side, exhibit):
         sign = 1 if side == "right" else -1
         offsets = {"shoulder_pitch": -.17, "shoulder_roll": sign * .13,
                    "shoulder_yaw": sign * .24, "elbow": .32, "wrist_roll": sign * .17}
+        if turn_deg == 90:
+            # The measured rear hold needs more shoulder elevation and less forward reach.
+            offsets["shoulder_pitch"] += np.deg2rad(13)
+            offsets["shoulder_roll"] -= sign * np.deg2rad(16)
         for joint, offset in offsets.items():
             index = indices.index(names.index(f"{side}_{joint}_joint"))
             target[index] += offset
@@ -112,7 +116,7 @@ def mirrored_channels(values, names):
     return values[..., [names.index(name) for name in opposite]] * signs
 
 
-def compose(collection, scene, side, output):
+def compose(collection, scene, side, output, turn_deg=45):
     with np.load(collection / "episodes" / (SOURCE + ".npz"), allow_pickle=False) as sample:
         names = sample["joint_names"].tolist()
         source = sample["measured_joint_pos_rad"]
@@ -140,9 +144,12 @@ def compose(collection, scene, side, output):
     q[:, lower] += prep * (positions[frames][:, lower] - neutral[lower])
     rpy = angles[frames].copy()
     sign = -1 if side == "right" else 1
+    # Turn the pelvis through the extra arc while the exhibit-side foot is free.
+    extra_yaw = np.deg2rad(turn_deg - 45)
+    rpy[:, 2] += sign * extra_yaw * smooth_step(times, 2.52, 3.60)
     waist = names.index("waist_yaw_joint")
     reach = smooth_step(times, 1.8, 3.85)
-    q[:, waist] += reach * (sign * np.deg2rad(46) - rpy[-1, 2] - q[-1, waist])
+    q[:, waist] += reach * (sign * np.deg2rad(turn_deg + 1) - rpy[-1, 2] - q[-1, waist])
 
     addr = [model.joint(n).qposadr[0] for n in names]
     data.qpos[:3] = [0, 0, init_root[2]]
@@ -151,13 +158,17 @@ def compose(collection, scene, side, output):
     mujoco.mj_kinematics(model, data)
     exhibit = data.body("invite_exhibit").xpos.copy() + [0, 0, .89]
     for arm in ("left", "right"):
-        ix, target = arm_target(model, data, names, arm, side, exhibit)
+        ix, target = arm_target(model, data, names, arm, side, exhibit, turn_deg)
         q[:, ix] += reach[:, None] * (target - neutral[ix])
 
     # Keep the hand IK target in exhibit coordinates. Compensate the measured
-    # torso tracking shortfall in the timed pelvis and waist reference.
-    rpy[:, 2] += sign * np.deg2rad(6) * reach
-    q[:, waist] += sign * np.deg2rad(6) * reach
+    # torso tracking error in the timed pelvis and waist reference.
+    pelvis_bias, waist_bias = 6, 6
+    if turn_deg == 90:
+        pelvis_bias = -15 if side == "right" else -10
+        waist_bias = -3
+    rpy[:, 2] += sign * np.deg2rad(pelvis_bias) * reach
+    q[:, waist] += sign * np.deg2rad(waist_bias) * reach
     rotations = np.roll(Rotation.from_euler("xyz", rpy).as_quat(), 1, axis=1)
     np.savez_compressed(output, skill_id="invite_to_exhibit", time_s=times, joint_names=names,
                         reference_joint_pos_rad=q, reference_root_quat_wxyz=rotations,
@@ -169,6 +180,7 @@ if __name__ == "__main__":
     parser.add_argument("side", choices=("left", "right"))
     parser.add_argument("scene", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--turn-deg", type=int, choices=(45, 90), default=45)
     parser.add_argument("--collection", type=Path, default=DATA_COLLECTION_ROOT / "data/processed/multi_skill/turn_steps_teacher_v1")
     args = parser.parse_args()
-    compose(args.collection, WORKSPACE_ROOT / args.scene, args.side, args.output)
+    compose(args.collection, WORKSPACE_ROOT / args.scene, args.side, args.output, args.turn_deg)

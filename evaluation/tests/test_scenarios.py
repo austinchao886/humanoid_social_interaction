@@ -1,11 +1,12 @@
 """Exercise named scenarios, older inline settings, and exact legacy turn timing."""
+import os
 from pathlib import Path
 import tempfile
 import unittest
 
 import yaml
 
-from evaluation.scripts.scenarios import load_settings, visitor_position_keyframes
+from evaluation.scripts.scenarios import ROOT, load_settings, prepare_trial, visitor_position_keyframes
 
 
 class ScenarioTests(unittest.TestCase):
@@ -52,6 +53,25 @@ class ScenarioTests(unittest.TestCase):
         for invalid in ([], [[0, 0, 0]], [[0, 1, 2], [6, 0, 2]], [[0, 1, float("nan")]]):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 visitor_position_keyframes({**visitor, "position_keyframes_m": invalid}, 5)
+
+    def test_invitation_accepts_turn_side_for_a_shared_rear_scene(self):
+        configs = ROOT / "evaluation/experiments/invite_rear_90_v1"
+        with tempfile.TemporaryDirectory() as folder:
+            previous = os.getcwd()
+            try:
+                os.chdir(folder)
+                for side in ("right", "left"):
+                    trial = prepare_trial(configs / f"{side}.yaml", None, None)
+                    settings = load_settings(trial / "scenario.yaml")
+                    self.assertEqual(settings["turn_side"], side)
+                    self.assertEqual(settings["scene"], "evaluation/experiments/invite_rear_90_v1/rear.xml")
+                settings["turn_side"] = "rear"
+                invalid = Path("invalid.yaml")
+                invalid.write_text(yaml.safe_dump(settings))
+                with self.assertRaisesRegex(ValueError, "turn side"):
+                    prepare_trial(invalid, None, None)
+            finally:
+                os.chdir(previous)
 
     def test_unknown_scenario_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "Unknown scenario"):

@@ -347,3 +347,5 @@ python -m data_collection.scripts.invite_reference right evaluation/experiments/
 ```
 
 The [review package](../evaluation/experiments/invite_exhibit_demo_v1/README.md) contains both generated references and the host commands to preview them.
+
+For a quarter turn toward a rear exhibit, run `python -m data_collection.scripts.invite_reference right evaluation/experiments/invite_rear_90_v1/rear.xml /tmp/invite_rear_right.npz --turn-deg 90` in the same environment. Use `left` to mirror the turn with the same exhibit position. [Rear exhibit results](../evaluation/experiments/invite_rear_90_v1/README.md).
