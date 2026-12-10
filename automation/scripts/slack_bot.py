@@ -1,0 +1,136 @@
+"""Slack Socket Mode bot: the owner posts tasks, Codex develops, Claude reviews.
+
+Run from the workspace root on the host:
+    python3 -m automation.scripts.slack_bot
+"""
+
+import logging
+import queue
+import subprocess
+import threading
+
+from automation.scripts import commands
+from automation.scripts.pipeline import TaskPipeline
+from automation.scripts.settings import load_secrets, load_settings
+from automation.scripts.task_store import TaskStore
+from common.scripts.workspace import WORKSPACE_ROOT
+
+LOG = logging.getLogger("humanoid-agents")
+DISCUSS_TIMEOUT_S = 300
+
+
+def discuss(settings, text):
+    """Answer a planning question with a read-only Codex turn."""
+    docs = "\n".join((WORKSPACE_ROOT / name).read_text() for name in ("AGENTS.md", "ARCHITECTURE.md"))
+    prompt = ("只討論計畫，不要修改檔案或宣稱已實作。用繁體中文簡短回覆，講清楚建議和驗收條件。\n"
+              "專案規範：\n" + docs + "\n\n問題：" + text)
+    completed = subprocess.run(
+        [str(settings.codex_bin), "exec", "--ephemeral", "-c", 'sandbox_mode="read-only"', "-"],
+        cwd=settings.repository, input=prompt, text=True, capture_output=True, timeout=DISCUSS_TIMEOUT_S)
+    if completed.returncode != 0:
+        raise RuntimeError(completed.stderr.strip()[-400:])
+    return completed.stdout.strip()[:3500]
+
+
+class SlackBot:
+    def __init__(self, settings, secrets):
+        from slack_sdk import WebClient
+        from slack_sdk.socket_mode import SocketModeClient
+
+        self.settings = settings
+        self.owner_id = secrets["owner_id"]
+        self.channel_id = secrets["channel_id"]
+        self.web = WebClient(token=secrets["bot_token"], timeout=30)
+        self.bot_user_id = self.web.auth_test()["user_id"]
+        self.socket = SocketModeClient(app_token=secrets["app_token"], web_client=self.web)
+        settings.state_file.parent.mkdir(parents=True, exist_ok=True)
+        self.store = TaskStore(settings.state_file)
+        self.pipeline = TaskPipeline(settings, self.store, self.post_to_task, self.owner_id)
+        self.work = queue.Queue()
+
+    def post(self, channel, thread_ts, text):
+        self.web.chat_postMessage(channel=channel, thread_ts=thread_ts, text=text[:3900])
+
+    def post_to_task(self, task, text):
+        self.post(task.channel, task.thread_ts, f"[任務 {task.id}] {text}")
+
+    def receive(self, client, request):
+        from slack_sdk.socket_mode.response import SocketModeResponse
+
+        client.send_socket_mode_response(SocketModeResponse(envelope_id=request.envelope_id))
+        if request.type != "events_api":
+            return
+        event = request.payload.get("event", {})
+        if event.get("type") != "app_mention" or event.get("bot_id"):
+            return
+        if event.get("user") != self.owner_id or event.get("channel") != self.channel_id:
+            return
+        if not self.store.first_time_seen(request.payload["event_id"]):
+            return
+        self.dispatch(event)
+
+    def dispatch(self, event):
+        channel = event["channel"]
+        thread_ts = event.get("thread_ts") or event["ts"]
+        task = self.store.find_by_thread(channel, thread_ts) if event.get("thread_ts") else None
+        text = commands.strip_mention(event.get("text", ""), self.bot_user_id)
+        command = commands.parse(text, in_task_thread=task is not None)
+        if command.kind == "ignore":
+            return
+        if command.kind == "cancel":
+            self.store.update(task.id, status="cancelled")
+            self.pipeline.cancel_running()
+            self.post_to_task(task, "已停止。branch 和 PR 保留，回覆其他指示可以接著做。")
+            return
+        if command.kind == "new_task":
+            task = self.store.create(channel, thread_ts, command.text)
+            self.post_to_task(task, "收到，排入佇列。")
+        self.work.put((command, channel, thread_ts, task))
+
+    def handle(self, command, channel, thread_ts, task):
+        if command.kind == "discuss":
+            self.post(channel, thread_ts, discuss(self.settings, command.text))
+        elif command.kind == "new_task":
+            if self.store.get(task.id).status != "cancelled":
+                self.pipeline.start(task)
+        elif command.kind == "merge":
+            self.pipeline.merge(task)
+        elif command.kind == "resume":
+            self.pipeline.resume(self.store.get(task.id))
+        elif command.kind == "follow_up":
+            self.pipeline.follow_up(self.store.get(task.id), command.text)
+
+    def worker(self):
+        while True:
+            command, channel, thread_ts, task = self.work.get()
+            try:
+                self.handle(command, channel, thread_ts, task)
+            except Exception as error:  # Report every failure in the thread and keep serving.
+                LOG.exception("Task step failed")
+                if task is not None and self.store.get(task.id).status == "cancelled":
+                    continue
+                if task is not None:
+                    self.store.update(task.id, status="failed")
+                self.post(channel, thread_ts, f"<@{self.owner_id}> 這一步失敗了：{str(error)[:800]}")
+
+    def announce_interrupted(self):
+        for task in self.store.mark_interrupted():
+            self.post_to_task(task, "服務重新啟動，這個任務中斷了。回覆「繼續」接著做。")
+
+    def serve(self):
+        self.announce_interrupted()
+        threading.Thread(target=self.worker, daemon=True).start()
+        self.socket.socket_mode_request_listeners.append(self.receive)
+        self.socket.connect()
+        LOG.info("Connected as %s", self.bot_user_id)
+        threading.Event().wait()
+
+
+def main():
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    settings = load_settings()
+    SlackBot(settings, load_secrets(settings.secrets_file)).serve()
+
+
+if __name__ == "__main__":
+    main()

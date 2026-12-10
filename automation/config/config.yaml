@@ -1,0 +1,34 @@
+# Slack task automation defaults. Tokens and Slack IDs stay outside the repository in
+# secrets_file (JSON with bot_token, app_token, owner_id and channel_id).
+secrets_file: ~/.config/cmu-slack-codex/settings.json
+state_file: ~/.local/state/humanoid-agents/tasks.sqlite
+
+# Main checkout used for fetching and adding task worktrees.
+repository: ~/Documents/humanoid_motion_ws
+worktree_root: ~/Documents/.worktrees/agent-tasks
+branch_prefix: codex/agent-
+
+# Developer agent (Codex CLI). An empty path picks the newest VS Code extension binary.
+codex_bin: ""
+codex_sandbox: workspace-write
+codex_timeout_s: 10800
+
+# Reviewer agent (Claude Code CLI).
+claude_bin: ~/.local/bin/claude
+review_timeout_s: 1800
+
+# Rounds before the bot stops and asks the owner.
+max_review_rounds: 3
+max_run_rounds: 4
+max_test_fix_rounds: 2
+
+# Commands the developer agent may ask the bot to run outside its sandbox.
+# Each request must match one pattern exactly; the YAML file must exist in the task
+# worktree and must not select manual (browser-driven) mode.
+run_request_patterns:
+  - '^bash evaluation/run_files/evaluate\.sh --config (?P<config>[A-Za-z0-9_./-]+\.yaml)$'
+run_timeout_s: 3600
+
+# Container test command, run from the task worktree after every change.
+test_command: bash automation/run_files/run_tests.sh
+test_timeout_s: 1800

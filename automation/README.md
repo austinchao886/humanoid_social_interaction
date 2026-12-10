@@ -1,0 +1,108 @@
+# Slack task automation
+
+The owner posts a task in Slack. A Codex developer agent implements it in its own worktree.
+The bot commits the change, runs the container tests, pushes the branch and opens a pull
+request. A Claude Code reviewer then checks the change against [AGENTS.md](../AGENTS.md).
+Requested changes go back to the developer, up to three review rounds. The owner decides
+when to merge.
+
+This directory is development tooling, not a robot module. It imports only `common`, and it
+calls workspace commands as subprocesses.
+
+## What happens to a task
+
+1. **Post the task.** The owner mentions the bot in the configured channel, for example
+   `@bot Add a 30° rear-exhibit scenario to the invitation evaluation`. The bot creates the
+   branch `codex/agent-<id>-<slug>` from `origin/main` in `~/Documents/.worktrees/agent-tasks/`.
+2. **Develop.** Codex works in a `workspace-write` sandbox with no network and no Docker. It
+   cannot commit, push or reach the robot. To run a simulation it asks for
+   `bash evaluation/run_files/evaluate.sh --config <yaml>`. The bot runs only commands that match
+   `run_request_patterns` in [config/config.yaml](config/config.yaml), and refuses manual
+   (browser-driven) trials. `evaluate.sh` runs its containers with `--network=none`.
+3. **Test.** The bot runs [run_files/run_tests.sh](run_files/run_tests.sh). This runs every
+   module's tests and imports every `scripts/*.py`, read-only and offline in the SONIC image.
+   Failures go back to Codex twice. After that, the bot asks the owner. A committed `.patch` or
+   `.diff` file counts as a failure.
+4. **Publish and review.** The bot pushes the branch and opens or updates the pull request.
+   Claude Code reviews `origin/main...HEAD` with read-only tools and posts its verdict in the
+   thread, in Traditional Chinese.
+5. **Merge on request.** When the owner replies `可以合併`, the bot merges `origin/main` into the
+   branch. Codex resolves any conflicts. The bot reruns the tests, merges the pull request and
+   removes the worktree and remote branch.
+
+Commands in a task thread, always mentioning the bot:
+
+| Message | Effect |
+|---|---|
+| any other text | Continue the task with this instruction. Starts a new review cycle. |
+| `可以合併` | Sync `main`, test and merge the pull request. |
+| `停止` | Stop the running agent. The branch and pull request are kept. |
+| `繼續` | Resume a task interrupted by a restart. |
+| `討論 …` | Read-only planning answer from Codex. Works anywhere. |
+
+Only the owner's messages in the configured channel are accepted. Only one task runs at a
+time, because simulations share one GPU.
+
+## Install on the server
+
+Run these on the host as the user that owns the Codex and Claude Code logins, from the
+workspace root.
+
+1. **Add the channel to the secrets file.** The file is `~/.config/cmu-slack-codex/settings.json`
+   and must contain `bot_token`, `app_token`, `owner_id` and `channel_id`. The Slack app needs
+   Socket Mode and the `app_mentions:read` and `chat:write` scopes. Invite the bot to the
+   channel.
+2. **Check the host.**
+
+   ```bash
+   python3 -m automation.scripts.check_install
+   ```
+
+   Success prints `Host is ready for the Slack agent service.`. Otherwise it lists each missing
+   item, such as a secret, a CLI, or a missing `gh` login.
+3. **Prepare the service.**
+
+   ```bash
+   bash automation/run_files/install_services.sh
+   ```
+
+   This creates a virtual environment in `~/.local/share/humanoid-agents/venv`. It checks out
+   `origin/main` in the runtime worktree `~/Documents/.worktrees/agent-runtime` and installs the
+   unit files from [systemd/](systemd/). It does not stop or start anything.
+4. **Switch over.** This needs the owner's approval.
+
+   ```bash
+   bash automation/run_files/install_services.sh --enable
+   sudo loginctl enable-linger "$USER"
+   ```
+
+   `--enable` stops and disables the earlier `cmu-slack-codex.service` and starts
+   `humanoid-agents.service`. Linger keeps user services running after logout and starts them
+   after a reboot. Add `--with-remote-control` to also start `claude remote-control` in the tmux
+   session `claude-rc` after a reboot.
+
+Follow the service with `journalctl --user -u humanoid-agents -f`. After merging changes to
+this directory, run step 3 again and then `systemctl --user restart humanoid-agents`.
+Task state lives in `~/.local/state/humanoid-agents/tasks.sqlite`. After a restart, the bot
+posts in each interrupted thread.
+
+## Tests
+
+From the workspace root on the host:
+
+```bash
+python3 -m unittest discover -s automation/tests -q
+```
+
+Success prints `OK`. The tests use fake agents, a temporary SQLite file and a local bare Git
+origin, so they need no Slack tokens or network access. `run_tests.sh` also runs them in the
+container.
+
+## Limits
+
+- Codex and Claude Code use the logins of the account that runs the service, and their usage
+  counts against those plans.
+- The bot does not restart containers, move data, replace default checkpoints or start
+  `sonic_tracker`. Tasks that need any of these stop and ask the owner.
+- The bot runs its own code from the runtime worktree. Merged changes to `automation/` take
+  effect only after step 3 and a restart.
