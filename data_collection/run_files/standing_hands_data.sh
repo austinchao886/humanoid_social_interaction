@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Prepare or admit the standing handshake captures using the provisioned image.
 set -euo pipefail
-if [[ $# != 2 || ! $1 =~ ^(extract|package)$ ]]; then
-    echo "Usage: bash data_collection/run_files/standing_hands_data.sh extract ARCHIVE | package COLLECTION_ID" >&2
+if [[ $# -lt 2 || $# -gt 3 || ! $1 =~ ^(extract|package)$ || ($# -eq 3 && ($1 != package || $3 != --gesture-switches)) ]]; then
+    echo "Usage: bash data_collection/run_files/standing_hands_data.sh extract ARCHIVE | package COLLECTION_ID [--gesture-switches]" >&2
     exit 2
 fi
 if [[ $1 == extract ]]; then archive="$(realpath -e -- "$2")"; fi
@@ -25,4 +25,4 @@ processed=data_collection/data/processed/multi_skill
 selections=data_collection/data/datasets
 mkdir -p "$processed" "$selections"
 exec "${run[@]}" -v "$PWD/$processed:/ws/$processed" -v "$PWD/$selections:/ws/$selections" "${profile[0]}" \
-    -m data_collection.scripts.package_standing_hands "$raw" "$2"
+    -m data_collection.scripts.package_standing_hands "$raw" "${@:2}"

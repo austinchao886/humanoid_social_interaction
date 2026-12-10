@@ -336,4 +336,22 @@ bash evaluation/run_files/evaluate.sh --config evaluation/experiments/standing_h
 
 The trial directory includes a full-speed video, the actual published reference windows and measured G1/visitor tracks. Additional switch schedules and measurement definitions are in [the experiment](experiments/standing_hand_skills_v1/README.md).
 
+### Wave, beckon and handshake transitions
+
+After preparing the standing hand sources, collect the additional timed handoffs on the simulation host, from the workspace root:
+
+```bash
+while read -r group; do
+    python3 -m evaluation.scripts.standing_hand_collection "data_collection/data/raw/standing_hands/$group" --gesture-switches || exit 1
+done < evaluation/experiments/standing_hand_skills_v1/raised_groups.txt
+```
+
+Each session includes two beckon-to-offer transitions. Offers can lead directly to either gesture. The last offer leads to retraction and neutral. After packaging and fitting, use the standard evaluator:
+
+```bash
+bash evaluation/run_files/evaluate.sh --config evaluation/experiments/standing_gesture_switches_v2/beckon_first.yaml
+```
+
+The [experiment report](experiments/standing_gesture_switches_v2/README.md) includes the four evaluation schedules, checkpoint comparison and videos.
+
 From the provisioned workspace root on the host, run `bash evaluation/run_files/evaluate.sh --config evaluation/experiments/mixed_startup_v1/stand.yaml` or use `sequence.yaml` in the same directory. With `record_footfalls: true`, the launcher saves each live physics step and scores forward landings within each accepted approach segment in `wrist_scores.json`. See the [two-trial comparison](experiments/mixed_startup_v1/README.md).

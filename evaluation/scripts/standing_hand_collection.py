@@ -12,7 +12,7 @@ from common.scripts.json_files import write_json
 from common.scripts.workspace import WORKSPACE_ROOT
 
 
-def schedule(number, raised=False):
+def standing_phases(number, raised):
     # Vary each switch independently, in native 0.2 s publication intervals.
     rng = random.Random(12630 + number)
     phases = [
@@ -37,6 +37,26 @@ def schedule(number, raised=False):
     else:
         phases += [("offer_handshake", 16), ("retract_hand", rng.randrange(2, 5))]
     phases.append(("wait_neutral", 12))
+    return phases
+
+
+def gesture_switch_phases(number):
+    rng = random.Random(15001 + number)
+    gestures = ["beckon", "wave_greet", "beckon"]
+    if (number // 6) % 2:
+        gestures = ["wave_greet", "beckon", "beckon"]
+    phases = [("wait_neutral", rng.randrange(13, 19))]
+    for i, gesture in enumerate(gestures):
+        phases.append((gesture, rng.randrange(15, 31)))
+        # Occasionally interrupt an offer while the arm is still extending.
+        short = i == 0 and number % 3 == 0
+        phases.append(("offer_handshake", rng.randrange(3, 7) if short else rng.randrange(10, 23)))
+    phases.extend([("retract_hand", rng.randrange(6, 11)), ("wait_neutral", 13)])
+    return phases
+
+
+def schedule(number, raised=False, gesture_switches=False):
+    phases = gesture_switch_phases(number) if gesture_switches else standing_phases(number, raised)
     ticks = 0
     entries = []
     for skill, blocks in phases:
@@ -45,15 +65,16 @@ def schedule(number, raised=False):
     return entries, ticks / 5
 
 
-def capture(path, raised=False):
+def capture(path, raised=False, gesture_switches=False):
     path = path.resolve().relative_to(WORKSPACE_ROOT)
     source = json.loads((path / "source.json").read_text())
     trajectory = path / "right_arm.csv"
-    if raised:
-        path = path / "raised"
+    if raised or gesture_switches:
+        variant = "gesture_switches" if gesture_switches else "raised"
+        path = path / variant
         path.mkdir(exist_ok=True)
-        source["episode_id"] = source["group"] + "_raised"
-        source["teacher_entry"] = "raised_after_wave"
+        source["episode_id"] = source["group"] + "_" + variant
+        source["teacher_entry"] = "raised_after_gesture" if gesture_switches else "raised_after_wave"
         start, end = source["offer_source_s"]
         # Enter the measured reach with the arm elevated; retain its approach to hold.
         source["offer_source_s"] = [start + 0.68 * (end - start), end]
@@ -64,7 +85,7 @@ def capture(path, raised=False):
         if (WORKSPACE_ROOT / previous / "synchronized.npz").is_file():
             return
     number = int(source["group"].split("_")[1]) // 2
-    times, duration = schedule(number + (334 if raised else 0), raised)
+    times, duration = schedule(number + (334 if raised else 0), raised, gesture_switches)
     demo = {k: source[k] for k in ("offer_source_s", "retract_source_s", "sha256")}
     demo.update(trajectory=str(trajectory), blend_s=1.0, continuous_teacher=True)
     settings = dict(
@@ -100,6 +121,8 @@ def capture(path, raised=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("source_dir", type=Path)
-    parser.add_argument("--raised", action="store_true")
+    variants = parser.add_mutually_exclusive_group()
+    variants.add_argument("--raised", action="store_true")
+    variants.add_argument("--gesture-switches", action="store_true")
     args = parser.parse_args()
-    capture(args.source_dir, args.raised)
+    capture(args.source_dir, args.raised, args.gesture_switches)

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "skill_registry": "1.0.0",
+  "dataset_id": "standing_gesture_switches_v2",
+  "episode_count": 72,
+  "collection_contracts": {
+    "data/processed/multi_skill/standing_gesture_switches_v2": {
+      "id": "humanoid_motion_dataset",
+      "version": "1.0.0",
+      "sha256": "edfdfbcd1d6a4e820a6561929c3cbe129d9c0c69469bdd410a9ab2dc2c432efc"
+    }
+  }
+}

@@ -164,4 +164,12 @@ bash motion_models/run_files/train_standing_hands.sh standing_hands_v1
 
 The trainer runs on CPU inside the configured SONIC image. The output contains one checkpoint holding the frozen gesture network and fitted whole-body decoder, plus training, validation and held-out test metrics. The base captures contribute the held offer and the measured retract/neutral targets. During the first two seconds of a wave-to-offer, training and offline scoring use the raised-entry teacher captures. The held-out groups are scored after validation chooses a checkpoint. [Training settings](config/standing_hands_v1.yaml) give the dataset, gesture prior and optimization budget. At inference the decoder uses the selected skill, whether the previous skill was wave, elapsed time, pelvis-relative visitor position, current and switch-time measured joints/velocities and the last reference at the switch. It publishes the existing timed, named trajectory interface.
 
+From the workspace root on the simulation host, train the same 86/158-dimensional standing policy with the gesture-switch supplement:
+
+```bash
+bash motion_models/run_files/train_standing_hands.sh standing_gesture_switches_v2 --config motion_models/config/standing_gesture_switches_v2.yaml
+```
+
+The fit uses the frozen `masked_wave_beckon_v1` gesture prior and the grouped `standing_gesture_switches_v2` selection. See [the experiment](../evaluation/experiments/standing_gesture_switches_v2/README.md) for the transition tests.
+
 From the provisioned workspace root on the host, run `bash motion_models/run_files/train_masked_flow.sh mixed_startup_v1 --prior-profile mixed_startup_v1 --config motion_models/config/mixed_startup_v1.yaml --device cpu --save-final` with a fresh output directory. The launcher verifies the mixed_warm_v1 prior listed in `motion_models/config/config.yaml`. The resulting training log includes the observed pool sizes and the seven per-batch quotas. Evaluation uses the independent step-1800 `final.pt`.

@@ -330,4 +330,10 @@ bash data_collection/run_files/standing_hands_data.sh package standing_hands_v1
 
 The collection lives under `data/processed/multi_skill/` and the selection under `data/datasets/`. Admission checks reference/state alignment, visitor contact, file hashes, 60 captures across 48 source groups, their original 36/6/6 group split and schema validation. Use a fresh selection name when collecting a new realization.
 
+For the gesture-switch supplement, prepare the base and raised-entry recordings above, then acquire the additional sessions through Evaluation. To admit both the original captures and the 12 supplemental captures with their original group assignments, run from the workspace root on the simulation host:
+
+```bash
+bash data_collection/run_files/standing_hands_data.sh package standing_gesture_switches_v2 --gesture-switches
+```
+
 The [mixed_startup_v1 manifest](data/datasets/mixed_startup_v1/dataset.json) reuses the three-skill pilot split and adds ten existing expert-takeover recordings to training. From the workspace root, validate the published selection with `python3 -m data_collection.scripts.validation.validate_selection data_collection/data/datasets/mixed_startup_v1 --for-training`. When a new recording needs model inference, run `bash evaluation/run_files/collect_with_model.sh ROUTE CHECKPOINT` from the host workspace root.
