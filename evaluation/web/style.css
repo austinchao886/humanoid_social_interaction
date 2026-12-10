@@ -461,6 +461,10 @@ h1 {
   min-height: 64px
 }
 
+.intent-buttons button[hidden] {
+  display: none
+}
+
 .intent-buttons button:hover:enabled {
   background: #f0f6ed;
   border-color: #8db59c

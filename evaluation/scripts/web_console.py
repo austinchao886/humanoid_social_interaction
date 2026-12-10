@@ -5,6 +5,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import math
 import mimetypes
+import os
 from pathlib import Path
 import re
 import secrets
@@ -25,8 +26,10 @@ from common.scripts.workspace import WORKSPACE_ROOT as ROOT
 
 OUTPUTS = ROOT / "evaluation/outputs"
 STATIC = ROOT / "evaluation/web"
-SKILLS = {"wave_greet", "beckon"}
-FILES = {"wave_beckon.mp4", "wrist_tracks.csv", "wrist_tracks.png", "wrist_scores.json", "executed_trajectory.npz"}
+GESTURES = ("wave_greet", "beckon")
+STANDING_SKILLS = (*GESTURES, "offer_handshake", "retract_hand", "wait_neutral")
+FILES = {"wave_beckon.mp4", "wrist_tracks.csv", "wrist_tracks.png", "wrist_scores.json", "executed_trajectory.npz",
+         "handshake_sequence.mp4", "handshake_scores.json"}
 RUN_ID = re.compile(r"manual_[0-9a-f]{16}")
 
 
@@ -58,21 +61,26 @@ class Console:
         self.instance.close()
 
     def checkpoints(self):
-        skills = sorted(SKILLS)
         scene = self.defaults["scene"]
-        stamp = (tuple(skills), scene, checkpoint_revision(ROOT))
+        stamp = (scene, checkpoint_revision(ROOT))
         with self.lock:
             if stamp != self.checkpoint_stamp:
                 runtime = load_sonic_profile(ROOT)
                 cwd = runtime["workdir"]
+                vendor_dir = "third_party/GR00T-WholeBodyControl"
+                vendor = Path(os.environ.get("APPROACH_VENDOR", ROOT / vendor_dir)).resolve()
                 command = ["docker", "run", "--rm", "--pull=never", "--network=none",
                            "-e", "PYTHONDONTWRITEBYTECODE=1", "-e", "HOME=/tmp",
-                           "-e", "PYTHONPATH=" + cwd + "/third_party/GR00T-WholeBodyControl",
-                           "-v", f"{ROOT}:{cwd}:ro", "-w", cwd, "--entrypoint",
-                           runtime["virtual_env"] + "/bin/python", runtime["image_id"],
-                           "-m", "motion_models.scripts.checkpoints", "--scene", scene, *skills]
-                result = subprocess.run(command, capture_output=True, text=True, timeout=90, check=True)
-                self.choices = [{"path": path, "compatible": True} for path in json.loads(result.stdout)]
+                           "-e", f"PYTHONPATH={cwd}/{vendor_dir}:{cwd}/{vendor_dir}/external_dependencies/unitree_sdk2_python",
+                           "-v", f"{ROOT}:{cwd}:ro", "-v", f"{vendor}:{cwd}/{vendor_dir}:ro",
+                           "-w", cwd, "--entrypoint", runtime["virtual_env"] + "/bin/python", runtime["image_id"],
+                           "-m", "motion_models.scripts.checkpoints", "--scene", scene]
+                choices = {}
+                for skills in (GESTURES, STANDING_SKILLS):
+                    result = subprocess.run([*command, *skills], capture_output=True, text=True, timeout=90, check=True)
+                    for path in json.loads(result.stdout):
+                        choices[path] = {"path": path, "compatible": True, "skills": skills}
+                self.choices = [choices[path] for path in sorted(choices)]
                 self.checkpoint_stamp = stamp
             return self.choices
 
@@ -85,7 +93,8 @@ class Console:
         return path
 
     def start(self, checkpoint):
-        if not any(c["path"] == checkpoint and c["compatible"] for c in self.checkpoints()):
+        choice = next((c for c in self.checkpoints() if c["path"] == checkpoint and c["compatible"]), None)
+        if choice is None:
             raise ValueError("Select a compatible masked checkpoint from the list")
         with self.lock:
             if self.process and self.process.poll() is None:
@@ -93,11 +102,13 @@ class Console:
             name = "manual_" + secrets.token_hex(8)
             folder = OUTPUTS / name
             folder.mkdir()
-            settings = dict(self.defaults, mode="manual", checkpoint=checkpoint,
-                            skills=[dict(time_s=0, skill="wave_greet")])
+            standing = "wait_neutral" in choice["skills"]
+            initial = "wait_neutral" if standing else "wave_greet"
+            settings = dict(self.defaults, mode="manual", checkpoint=checkpoint, standing_hand_policy=standing,
+                            skills=[dict(time_s=0, skill=initial)])
             settings.pop("scenario", None)
             (folder / "settings.yaml").write_text(yaml.safe_dump(settings, sort_keys=False))
-            command = dict(skill="wave_greet", pose_revision=0, keys=[], keys_until=0)
+            command = dict(skill=initial, pose_revision=0, keys=[], keys_until=0)
             write_json(folder / "control.json", command, atomic=True)
             with (folder / "console.log").open("w") as log:
                 self.process = subprocess.Popen(["bash", "evaluation/run_files/evaluate.sh", "--manual-run", name],
@@ -134,8 +145,10 @@ class Console:
         phase = result.get("phase", phase)
         if name != self.current and not result and phase != "cancelled":
             phase = "interrupted"
+        settings = read_yaml_config(folder / "settings.yaml")
         return {"id": name, "phase": phase, "detail": result.get("detail"),
-                "checkpoint": read_yaml_config(folder / "settings.yaml")["checkpoint"],
+                "checkpoint": settings["checkpoint"],
+                "skills": STANDING_SKILLS if settings.get("standing_hand_policy") else GESTURES,
                 "live": {k: v for k, v in live.items() if k != "qpos"},
                 "frame": (folder / "frame.jpg").exists(),
                 "files": sorted(p for p in FILES if (folder / p).is_file() and phase == "completed")}
@@ -148,10 +161,13 @@ class Console:
             if action == "stop":
                 (folder / "stop.request").touch()
                 return {}
-            if self.state(name)["phase"] != "running":
+            session = self.state(name)
+            if session["phase"] != "running":
                 raise ValueError("等待模擬進入可操作狀態")
             command = read(folder / "control.json")
-            if action == "skill" and body.get("skill") in SKILLS:
+            if action == "skill":
+                if body.get("skill") not in session["skills"]:
+                    raise ValueError("這個 checkpoint 不支援所選的技能")
                 command["skill"] = body["skill"]
             elif action == "keys" and isinstance(body.get("keys"), list) and all(k in list("wasdqe") for k in body["keys"]):
                 command.update(keys=body["keys"], keys_until=time.monotonic() + .35)
