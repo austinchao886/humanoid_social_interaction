@@ -38,6 +38,8 @@ def score(folder):
         facing_error = np.arctan2(visitor_delta[:, 1], visitor_delta[:, 0]) - b["torso_yaw"]
         facing_error = np.rad2deg(np.abs(np.arctan2(np.sin(facing_error), np.cos(facing_error))))
         per_segment = []
+        torso_yaw = b["torso_yaw"]
+        standing_entry = None
         for i, j in zip(start, end):
             tail = wrists[max(i, j - 25) : j]
             center = tail.mean(axis=0)
@@ -52,6 +54,19 @@ def score(folder):
                 left_neutral_error_m=float(np.linalg.norm(center[1] - neutral[1])),
                 right_hold_spread_m=float(np.max(np.linalg.norm(tail[:, 0] - center[0], axis=1))),
             )
+            if skill[i] in ("wait_neutral", "offer_handshake", "retract_hand"):
+                if standing_entry is None:
+                    standing_entry = i
+                delta = torso_yaw[i:j] - torso_yaw[standing_entry]
+                drift = np.abs(np.degrees(np.arctan2(np.sin(delta), np.cos(delta))))
+                segment.update(
+                    standing_entry_s=float(t[standing_entry]),
+                    torso_yaw_at_standing_entry_deg=float(np.degrees(torso_yaw[standing_entry])),
+                    peak_torso_drift_deg=float(drift.max()),
+                    final_half_second_mean_torso_drift_deg=float(drift[-25:].mean()),
+                )
+            else:
+                standing_entry = None
             if i:
                 window = slice(max(0, i - 6), min(len(v), i + 10))
                 # Include the delayed response during the first 1.3 s after the request.

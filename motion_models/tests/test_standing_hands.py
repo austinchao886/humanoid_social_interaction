@@ -15,12 +15,14 @@ from motion_models.scripts.standing_hands import (
 
 class Gesture:
     masks = {"wave_greet": ["robot_state"]}
+    names = ["waist_yaw_joint"] + [f"joint_{i}" for i in range(28)]
     limits = np.tile([-2.0, 2.0], (29, 1))
     warmup_ticks = 175
     latest_observation = np.zeros(86)
 
     def __init__(self):
         self.tick = -1
+        self.yaw = 0.2
 
     def warmup(self, tick, root, joints):
         return Reference(np.zeros(32), np.zeros(29), 0, None, None)
@@ -29,6 +31,8 @@ class Gesture:
         self.tick += 1
         first = max(0, self.tick - 2)
         plan = np.full((self.tick + 61 - first, 32), 0.2) if self.tick % 10 == 0 else None
+        if plan is not None:
+            plan[:, 31] = self.yaw
         return Reference(np.full(32, 0.2), np.zeros(29), self.warmup_ticks + first, plan, None)
 
 
@@ -46,12 +50,54 @@ class StandingHandsTests(unittest.TestCase):
         for skill in HAND_SKILLS:
             plans = []
             for xy in ([0.8, 0.], [-1.6, 2.]):
-                policy = StandingHandPolicy(Gesture(), spec)
+                policy = StandingHandPolicy(Gesture(), spec, Gesture.names)
                 self.assertNotIn("visitor_relative_xy", policy.masks[skill])
                 policy.warmup(0, root, q)
                 plans.append(policy.step(skill=skill, joints=q, joint_velocities=q,
                                          root_pose=root, visitor_xy=xy).future_pose)
             np.testing.assert_array_equal(plans[0], plans[1])
+
+    def test_standing_chain_keeps_measured_heading_across_wrap_and_releases_on_gesture(self):
+        gesture = Gesture()
+        gesture.yaw = np.deg2rad(179)
+        q = np.zeros(29)
+        root = np.array([0., 0., 0.8, 1., 0., 0., 0.])
+        # Make decoder channels identifiable independently of the reference overrides.
+        spec = dict(version=2, mask_visitor_xy=True, mean=torch.zeros(158), scale=torch.ones(158),
+                    output_mean=torch.full((32,), 0.4), output_scale=torch.zeros(32),
+                    weights=HandDecoder(158).state_dict())
+        policy = StandingHandPolicy(gesture, spec, gesture.names)
+        policy.warmup(0, root, q)
+        skills = {0: "wave_greet", 13: "offer_handshake", 31: "retract_hand",
+                  46: "wait_neutral", 65: "wave_greet", 135: "wait_neutral"}
+        for tick in range(151):
+            if tick in skills:
+                skill = skills[tick]
+            # Simulate measured drift after the first standing command.
+            yaw_deg = -179 if tick == 13 else 132
+            yaw = np.deg2rad(yaw_deg)
+            root[[3, 6]] = [np.cos(yaw / 2), np.sin(yaw / 2)]
+            q[0] = -0.17 if tick == 13 else 0.08
+            if tick == 65:
+                gesture.yaw = np.deg2rad(128)
+            ref = policy.step(skill=skill, joints=q, joint_velocities=np.zeros(29),
+                              root_pose=root, visitor_xy=[1., np.sin(tick)])
+
+            if tick == 13:
+                self.assertAlmostEqual(np.rad2deg(policy.anchor[2][31]), -2)
+                self.assertIsNone(ref.future_pose)
+            if 20 <= tick <= 60 and ref.future_pose is not None:
+                yaw_error = np.angle(np.exp(1j * (ref.future_pose[:, 31] - np.pi)))
+                self.assertLess(np.abs(np.rad2deg(yaw_error)).max(), 1.01)
+                last = ref.future_pose[-1]
+                np.testing.assert_allclose(last[1:31], 0.4)
+                self.assertAlmostEqual(last[0], -0.17)
+                self.assertAlmostEqual(np.rad2deg(yaw_error[-1]), 1., places=4)
+            if tick == 130:
+                self.assertAlmostEqual(np.rad2deg(ref.pose[31]), 128., places=4)
+            if tick == 150:
+                self.assertAlmostEqual(np.rad2deg(ref.future_pose[-1, 31]), 132., places=4)
+                self.assertAlmostEqual(ref.future_pose[-1, 0], 0.08)
 
     def test_mid_window_switch_latches_state_and_keeps_previous_packet_continuous(self):
         q = np.zeros(29)
@@ -64,7 +110,7 @@ class StandingHandsTests(unittest.TestCase):
             output_scale=torch.ones(32),
             weights=HandDecoder(n).state_dict(),
         )
-        policy = StandingHandPolicy(Gesture(), spec)
+        policy = StandingHandPolicy(Gesture(), spec, Gesture.names)
         self.assertIn("visitor_relative_xy", policy.masks["wait_neutral"])
         policy.warmup(0, root, q)
         previous = None
