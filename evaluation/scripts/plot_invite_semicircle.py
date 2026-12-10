@@ -1,7 +1,6 @@
 """Plot sampled G1 positions and measured invite headings in exhibit coordinates."""
 import argparse
 from collections import defaultdict
-import json
 from pathlib import Path
 
 import matplotlib
@@ -9,6 +8,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 import numpy as np
+
+from common.scripts.json_files import read_json
 
 
 def draw(report, path):
@@ -75,4 +76,4 @@ if __name__ == "__main__":
     parser.add_argument("report", type=Path)
     parser.add_argument("figure", type=Path)
     args = parser.parse_args()
-    draw(json.loads(args.report.read_text()), args.figure)
+    draw(read_json(args.report), args.figure)

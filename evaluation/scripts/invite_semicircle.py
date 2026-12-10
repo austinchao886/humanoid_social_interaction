@@ -1,6 +1,5 @@
 """Prepare exhibit-centered invitation cases for the scripted evaluator."""
 import argparse
-import json
 import os
 from pathlib import Path
 import xml.etree.ElementTree as ET
@@ -8,6 +7,7 @@ import xml.etree.ElementTree as ET
 import numpy as np
 import yaml
 
+from common.scripts.json_files import read_json
 from common.scripts.workspace import WORKSPACE_ROOT as ROOT
 from data_collection.scripts.common.paths import DATA_COLLECTION_ROOT
 from data_collection.scripts.invite_reference import compose
@@ -53,7 +53,7 @@ def prepare(output, collection, recipe):
                 yaw_trim_deg=item.get("yaw_trim_deg", 0), shoulder_trim_deg=item.get("shoulder_trim_deg", (0, 0)),
                 shoulder_seed_deg=item.get("shoulder_seed_deg"))
         source = collection / "episodes" / (source_id + ".npz")
-        metadata = json.loads(source.with_suffix(".json").read_text())
+        metadata = read_json(source.with_suffix(".json"))
         settings = dict(
             demonstration_reference=str(reference.relative_to(ROOT)), turn_side=side,
             record_footfalls=True, scene=str(scene.relative_to(ROOT)), duration_s=7,
@@ -72,4 +72,4 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, default=ROOT / "evaluation/outputs/invite_semicircle_v1")
     parser.add_argument("--recipe", type=Path, default=EXPERIMENT / "recipe.json")
     args = parser.parse_args()
-    prepare(args.output.resolve(), args.collection, json.loads(args.recipe.read_text()))
+    prepare(args.output.resolve(), args.collection, read_json(args.recipe))

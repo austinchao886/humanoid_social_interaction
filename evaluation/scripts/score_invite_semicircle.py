@@ -1,11 +1,10 @@
 """Review every semicircle capture and keep failed attempts visible."""
 import argparse
-import json
 import math
 from pathlib import Path
 
 from common.scripts.workspace import WORKSPACE_ROOT as ROOT
-from common.scripts.json_files import write_json
+from common.scripts.json_files import read_json, write_json
 
 
 def failures(case, metrics):
@@ -34,7 +33,7 @@ def audit(outputs, recipe):
         raise ValueError("Duplicate case IDs")
     rows = []
     for path in sorted(outputs.glob("scripted_*/invite_metrics.json")):
-        trial = json.loads((path.parent / "trial.json").read_text())
+        trial = read_json(path.parent / "trial.json")
         case = trial["settings"].get("invite_case")
         if not case or case["id"] not in expected:
             continue
@@ -47,7 +46,7 @@ def audit(outputs, recipe):
                 or case["radius_m"] != radius or case["target_turn_deg"] != target
                 or case["exhibit_xy_m"] != [0., 0.] or math.dist(case["nominal_g1_xy_m"], start) > 1e-7):
             raise ValueError(f"Case geometry or source mismatch in {path.parent.name}")
-        metrics = json.loads(path.read_text())
+        metrics = read_json(path)
         reasons = failures(case, metrics)
         rows.append(dict(trial=path.parent.name, case=case, reference_sha256=trial["demonstration_sha256"],
                          metrics=metrics, failures=reasons))
@@ -60,7 +59,7 @@ if __name__ == "__main__":
     parser.add_argument("--recipe", type=Path, default=ROOT / "evaluation/experiments/invite_semicircle_v1/recipe.json")
     parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()
-    result = audit(args.outputs, json.loads(args.recipe.read_text()))
+    result = audit(args.outputs, read_json(args.recipe))
     write_json(args.report, result, indent=2)
     for row in result["trials"]:
         m = row["metrics"]

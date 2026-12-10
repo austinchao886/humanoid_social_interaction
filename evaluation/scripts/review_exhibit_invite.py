@@ -1,14 +1,13 @@
 """Measure exhibit invitation steps and render measured full-body and foot views."""
 
 import argparse
-import json
 from pathlib import Path
 
 import cv2
 import mujoco
 import numpy as np
 
-from common.scripts.json_files import write_json
+from common.scripts.json_files import read_json, write_json
 from common.scripts.workspace import WORKSPACE_ROOT
 from evaluation.scripts.video_recording import VIDEO_FPS, load_recording, video_indices
 from execution_backend.sim.scripts.scene_renderer import CameraView
@@ -128,7 +127,7 @@ if __name__ == "__main__":
     parser.add_argument("--side", choices=("left", "right"))
     parser.add_argument("--video", type=Path)
     args = parser.parse_args()
-    settings = json.loads((args.trial / "trial.json").read_text())["settings"]
+    settings = read_json(args.trial / "trial.json")["settings"]
     side = args.side or settings.get("turn_side") or settings["exhibit_side"]
     metrics = measure(args.trial, side, settings["scene"])
     print(metrics)
