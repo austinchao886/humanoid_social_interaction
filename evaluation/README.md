@@ -313,4 +313,6 @@ to Data Collection's `collect()`. The capture directory and the follow-up
 `finish_approach.sh` step are unchanged. `python -m evaluation.scripts.verify_forward_intervention`
 checks a packaged takeover collection against the learner checkpoint.
 
+From the provisioned workspace root on the simulation host, use `bash evaluation/run_files/collect_with_model.sh handshake_sequence motion_models/outputs/masked_wave_beckon_v1/checkpoint.pt`. The capture runs the normal isolated MuJoCo trial with a learned wave and a measured right-arm demonstration. Its fresh output directory contains `handshake_sequence.mp4` (1×), `synchronized.npz` (50 Hz observations, reference and measured state), `published_windows.npz` and `handshake_scores.json`. [Scenario, evidence and array semantics](experiments/handshake_sequence_v1/README.md).
+
 From the provisioned workspace root on the host, run `bash evaluation/run_files/evaluate.sh --config evaluation/experiments/mixed_startup_v1/stand.yaml` or use `sequence.yaml` in the same directory. With `record_footfalls: true`, the launcher saves each live physics step and scores forward landings within each accepted approach segment in `wrist_scores.json`. See the [two-trial comparison](experiments/mixed_startup_v1/README.md).

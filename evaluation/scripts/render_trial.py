@@ -25,6 +25,8 @@ class TrialView:
         self.recording = recording
         self.renderer = stack.enter_context(recording.scene.open_renderer(width=WIDTH, height=HEIGHT))
         self.front = CameraView([0., 0., .93], 166, -7, 2.35)
+        if np.any(recording.requested == "offer_handshake"):
+            self.front = CameraView([.06, -.05, 1.00], 132, -6, 1.90)
         self.wide = CameraView([.94, 0., .75], 102, -15, 3.55)
 
     def update(self, index):

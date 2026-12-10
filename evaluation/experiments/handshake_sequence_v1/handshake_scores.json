@@ -1,0 +1,84 @@
+{
+  "wave_rise_latency_s": 0.6199999999999997,
+  "reach_dip_below_hold_m": 0.0014677610586089213,
+  "samples": 800,
+  "duration_s": 16.0,
+  "contact_ticks": 0,
+  "switches": [
+    {
+      "to": "wave_greet",
+      "time_s": 3.4,
+      "right_wrist_speed_before_m_s": 0.0006202478024313482,
+      "right_wrist_speed_after_m_s": 0.0010014791336384469,
+      "peak_right_wrist_speed_within_100ms_m_s": 0.03463186427932919,
+      "max_command_joint_change_rad": 0.0
+    },
+    {
+      "to": "offer_handshake",
+      "time_s": 8,
+      "right_wrist_speed_before_m_s": 0.38553514198782307,
+      "right_wrist_speed_after_m_s": 0.42059894490678906,
+      "peak_right_wrist_speed_within_100ms_m_s": 0.6904697708219598,
+      "max_command_joint_change_rad": 0.07000000000000006
+    },
+    {
+      "to": "retract_hand",
+      "time_s": 12,
+      "right_wrist_speed_before_m_s": 0.003419053645439281,
+      "right_wrist_speed_after_m_s": 0.0014403142273962124,
+      "peak_right_wrist_speed_within_100ms_m_s": 0.007786970451939396,
+      "max_command_joint_change_rad": 0.0
+    },
+    {
+      "to": "wait_neutral",
+      "time_s": 14,
+      "right_wrist_speed_before_m_s": 0.002967709799939572,
+      "right_wrist_speed_after_m_s": 0.014238827305559087,
+      "peak_right_wrist_speed_within_100ms_m_s": 0.03475873467744979,
+      "max_command_joint_change_rad": 0.0017984019999999212
+    }
+  ],
+  "wave": {
+    "sweep_cm": 25.092251775458813,
+    "complete_cycles": 3,
+    "median_cycle_cm": 23.703832289942078,
+    "period_s": 0.8599999999999994,
+    "peak_times_s": [
+      4.9,
+      5.76,
+      6.6,
+      7.48
+    ],
+    "raised_fraction": 0.8173913043478261
+  },
+  "offer_forward_from_neutral_m": 0.21083037685423744,
+  "retract_backward_m": 0.2281823942545127,
+  "final_wrist_offset_from_initial_neutral_m": 0.0035341874022372503,
+  "per_segment_final_half_second_right_wrist_torso_xyz_m": [
+    [
+      0.09586392418765184,
+      -0.27996146061947963,
+      -0.08368528898474921
+    ],
+    [
+      0.28954405313284437,
+      -0.18501774168805846,
+      0.2873565368987591
+    ],
+    [
+      0.3066943010418893,
+      -0.1801974886044413,
+      0.051078707186269626
+    ],
+    [
+      0.07851190678737657,
+      -0.21272529460990136,
+      -0.11441397875566148
+    ],
+    [
+      0.09910769323670086,
+      -0.27855982147091873,
+      -0.0836232353967339
+    ]
+  ]
+}

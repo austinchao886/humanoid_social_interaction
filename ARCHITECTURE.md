@@ -80,3 +80,5 @@ Evaluation's current callers are operators and its own Web console. See the [Eva
 ## Current integration details
 
 The boundaries above describe ownership. Some current launch paths still know about another component's setup. The trial runner supplies PyTorch seed/thread settings and a bootstrap directory. The Web console invokes checkpoint discovery in a Docker process. The training launcher reads MLP100 initialization weights from `motion_models/priors/`, and scripted evaluation reads a standing clip from `evaluation/assets/standing/`. Both are provisioned outside Git. These are dependencies to account for when reproducing the Foundation on another machine.
+
+In the scripted [handshake sequence](evaluation/experiments/handshake_sequence_v1/README.md), Evaluation schedules a Motion Models wave and a measured right-arm reference on one timeline. Both sources use Robot Control's existing named trajectory window and Execution Backend's measured G1 state. Evaluation records the masked observation, the target indexed from the latest publication, and consecutive measured poses for handoff inspection.
