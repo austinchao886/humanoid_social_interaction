@@ -49,6 +49,17 @@ class TrainingPriorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "does not match prior_sha256"):
             resolve_prior(self.config, workspace=self.workspace)
 
+    def test_experiment_selects_and_verifies_its_own_prior(self):
+        digest = hashlib.sha256(b"weights").hexdigest()
+        self.config.write_text(f"prior: missing.pt\nexperiment_priors:\n  startup:\n"
+                               f"    prior: ../weights/initial-pose.pt\n    prior_sha256: {digest}\n")
+        self.assertEqual(resolve_prior(self.config, workspace=self.workspace, experiment="startup"), self.prior)
+        with self.assertRaisesRegex(ValueError, "Unknown initialization profile"):
+            resolve_prior(self.config, workspace=self.workspace, experiment="typo")
+        self.prior.write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "sha256"):
+            resolve_prior(self.config, workspace=self.workspace, experiment="startup")
+
     def test_unset_prior_names_the_config(self):
         self.config.write_text("dataset: example\n")
 

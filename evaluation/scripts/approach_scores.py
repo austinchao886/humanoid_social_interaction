@@ -51,11 +51,33 @@ def measure_hold(trace, start, end, sample_hz):
             "distance_and_facing_passed": bool(distance_ok and facing_ok)}
 
 
-def approach_scores(folder: Path, trajectory, start, end, sample_hz):
+def segment_footfalls(trace, start, end, scene):
+    from evaluation.scripts.forward_landings import forward_landings
+
+    times = trace["time_s"]
+    inside = (times >= start - 1e-8) & (times < end - 1e-8)
+    indices = np.flatnonzero(inside & (trace["accepted_skill"] == "approach_visitor"))
+    if not len(indices):
+        return {"status": "skill_not_active"}
+    segment = {k: trace[k][indices] for k in ("time_s", "qpos", "visitor_xy_yaw", "contact")}
+    if not np.allclose(np.diff(segment["time_s"]), 0.005, rtol=0, atol=1e-7):
+        raise ValueError("Expected contiguous 200 Hz approach measurements")
+    segment["time_s"] = segment["time_s"] - start
+    result = forward_landings(segment, scene)
+    first = next((e for e in result["events"] if e["forward_m"] >= 0.03), None)
+    return {**result, "first_forward_landing": first, "contact_samples": int(segment["contact"].sum()),
+            "status": "scored"}
+
+
+def approach_scores(folder: Path, trajectory, start, end, sample_hz, scene=None):
     # Older pilot trials saved torso heading only in the 200 Hz physics recording.
     result = measure_hold(trajectory, start, end, sample_hz)
     physics = folder / "pilot_trajectory.npz"
     if result["status"] == "missing_torso_yaw" and physics.is_file():
         with np.load(physics, allow_pickle=False) as trace:
-            return measure_hold(trace, start, end, 200)
+            result = measure_hold(trace, start, end, 200)
+    footfalls = folder / "footfall_trace.npz"
+    if scene is not None and footfalls.is_file():
+        with np.load(footfalls, allow_pickle=False) as trace:
+            result["footfalls"] = segment_footfalls(trace, start, end, scene)
     return result

@@ -335,3 +335,5 @@ bash evaluation/run_files/evaluate.sh --config evaluation/experiments/standing_h
 ```
 
 The trial directory includes a full-speed video, the actual published reference windows and measured G1/visitor tracks. Additional switch schedules and measurement definitions are in [the experiment](experiments/standing_hand_skills_v1/README.md).
+
+From the provisioned workspace root on the host, run `bash evaluation/run_files/evaluate.sh --config evaluation/experiments/mixed_startup_v1/stand.yaml` or use `sequence.yaml` in the same directory. With `record_footfalls: true`, the launcher saves each live physics step and scores forward landings within each accepted approach segment in `wrist_scores.json`. See the [two-trial comparison](experiments/mixed_startup_v1/README.md).

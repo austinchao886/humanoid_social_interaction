@@ -87,8 +87,19 @@ class ObservationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "fixture.pt"
             torch.save(checkpoint, path)
-            policy = MaskedReferencePolicy(path, names, np.tile([-3, 3], (29, 1)))
+            limits = np.tile([-3, 3], (29, 1))
+            with self.assertRaisesRegex(ValueError, "Model heading"):
+                MaskedReferencePolicy(path, names, limits, model_heading_skills=["typo"])
+            policy = MaskedReferencePolicy(path, names, limits, model_heading_skills=["approach_visitor"])
 
+        sample = policy.flow.sample
+
+        def fixed_yaw(context):
+            knots = sample(context)
+            knots[..., 31] = 0.25
+            return knots
+
+        policy.flow.sample = fixed_yaw
         count = 131
         ticks = np.arange(count)
         times = ticks / 50
@@ -116,6 +127,11 @@ class ObservationTests(unittest.TestCase):
                         root_pose=root[i], root_velocity=rates[i], visitor_xy=visitor[i],
                         torso_yaw=np.pi / 2, observation_time_s=times[i])
             if i % 10 == 0:
+                # The visitor is on world +X, while measured pelvis yaw is +90 degrees.
+                if policy.active_skill == "approach_visitor":
+                    self.assertAlmostEqual(policy.plan[-1, 31], np.pi / 2 + 0.25, places=5)
+                else:
+                    self.assertLess(policy.plan[-1, 31], np.pi / 2)
                 rows = np.maximum(i + HISTORY, starts[i])
                 np.testing.assert_allclose(observed[-1], (features[rows] - self.mean) / std,
                                            rtol=0, atol=1e-6)
