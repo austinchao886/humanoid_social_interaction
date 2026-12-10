@@ -369,3 +369,14 @@ bash evaluation/run_files/evaluate.sh --config evaluation/experiments/standing_h
 Each run writes a full-speed video, measured trajectory and segment scores to a fresh trial directory. To translate the visitor, supply `visitor.position_keyframes_m` as increasing `[time_s, world_x_m, world_y_m]` rows starting at time zero and `position_xy_m`. The runner interpolates linearly and holds the last point. See the [test settings, scoring definitions and videos](experiments/standing_visitor_mask_v3/README.md).
 
 From the provisioned workspace root on the host, run `bash evaluation/run_files/evaluate.sh --config evaluation/experiments/mixed_startup_v1/stand.yaml` or use `sequence.yaml` in the same directory. With `record_footfalls: true`, the launcher saves each live physics step and scores forward landings within each accepted approach segment in `wrist_scores.json`. See the [two-trial comparison](experiments/mixed_startup_v1/README.md).
+
+### Preview the exhibit invitation demonstrations
+
+From the provisioned workspace root on the Linux simulation host, run one direction at a time.
+
+```bash
+bash evaluation/run_files/evaluate.sh --config evaluation/experiments/invite_exhibit_demo_v1/right.yaml
+bash evaluation/run_files/evaluate.sh --config evaluation/experiments/invite_exhibit_demo_v1/left.yaml
+```
+
+The trial streams a named demonstration reference into SONIC at the simulation clock. Open the reported `invite_to_exhibit.mp4` for measured full-body and foot views. Each directory also contains the actual physics trajectory and `invite_metrics.json` with foot contact, rear placement and arm direction. [Demonstration sources and results](experiments/invite_exhibit_demo_v1/README.md).

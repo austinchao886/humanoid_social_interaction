@@ -337,3 +337,13 @@ bash data_collection/run_files/standing_hands_data.sh package standing_gesture_s
 ```
 
 The [mixed_startup_v1 manifest](data/datasets/mixed_startup_v1/dataset.json) reuses the three-skill pilot split and adds ten existing expert-takeover recordings to training. From the workspace root, validate the published selection with `python3 -m data_collection.scripts.validation.validate_selection data_collection/data/datasets/mixed_startup_v1 --for-training`. When a new recording needs model inference, run `bash evaluation/run_files/collect_with_model.sh ROUTE CHECKPOINT` from the host workspace root.
+
+### Compose an exhibit invitation reference
+
+The exhibit invitation preview uses a short measured turn from `turn_steps_teacher_v1` and a two-arm gesture aimed at a fixed exhibit. Data Collection authors the named reference clip. Evaluation tracks it through SONIC and records the free MuJoCo response. From the workspace root inside the pinned SONIC image with the original collection provisioned, this command writes a new reference file.
+
+```bash
+python -m data_collection.scripts.invite_reference right evaluation/experiments/invite_exhibit_demo_v1/right.xml /tmp/invite_right.npz
+```
+
+The [review package](../evaluation/experiments/invite_exhibit_demo_v1/README.md) contains both generated references and the host commands to preview them.

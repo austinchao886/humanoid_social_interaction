@@ -248,7 +248,8 @@ def run(out, settings_path):
     manual = ManualControls(out, settings) if settings.get("mode") == "manual" else None
     if manual:
         manual.check_startup()
-    checkpoint = ROOT / settings["checkpoint"]
+    demo = settings.get("demonstration_reference")
+    source = ROOT / (demo or settings["checkpoint"])
     config = load_configuration(ROOT, backend_path=backend_path,
                                 bootstrap_override=str((out / "bootstrap").relative_to(ROOT)))
     if config["errors"]:
@@ -260,11 +261,15 @@ def run(out, settings_path):
         torch.manual_seed(26)
         torch.set_num_threads(1)
         first_skill = "wave_greet" if "handshake_demo" in settings else settings["skills"][0]["skill"]
-        if settings.get("standing_hand_policy"):
+        if demo:
+            from evaluation.scripts.demonstration_reference import DemonstrationReference
+
+            policy = DemonstrationReference(source, physics.names, first_skill, settings["duration_s"])
+        elif settings.get("standing_hand_policy"):
             from motion_models.scripts.standing_hands import load_standing_policy
-            policy = load_standing_policy(checkpoint, physics.names, physics.limits)
+            policy = load_standing_policy(source, physics.names, physics.limits)
         else:
-            policy = MaskedReferencePolicy(checkpoint, physics.names, physics.limits, first_skill,
+            policy = MaskedReferencePolicy(source, physics.names, physics.limits, first_skill,
                                            model_heading_skills=settings.get("model_heading_skills", ()))
         if "handshake_demo" in settings:
             from evaluation.scripts.handshake_sequence import HandshakeSequence
@@ -311,7 +316,8 @@ def run(out, settings_path):
         summary = run_policy(physics, policy, settings, tracker, out, manual, signals)
         if manual:
             write_json(out / "phase.json", {"phase": "saving"}, atomic=True)
-    summary.update(settings=settings, checkpoint_sha256=hashlib.sha256(checkpoint.read_bytes()).hexdigest())
+    summary["settings"] = settings
+    summary["demonstration_sha256" if demo else "checkpoint_sha256"] = hashlib.sha256(source.read_bytes()).hexdigest()
     write_json(out / "trial.json", summary, indent=2)
     print(summary, flush=True)
 

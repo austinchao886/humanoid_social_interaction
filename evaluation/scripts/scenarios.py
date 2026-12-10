@@ -85,7 +85,18 @@ def prepare_trial(path, scenario, checkpoint, pilot_route=None, yield_route=None
         raise ValueError("duration_s must be positive")
     skills = settings["skills"]
     validate_timeline([entry["time_s"] for entry in skills], duration, "skills")
-    if settings.get("standing_hand_policy"):
+    demo = settings.get("demonstration_reference")
+    if demo:
+        if (len(skills) != 1 or checkpoint is not None or "checkpoint" in settings
+                or not (ROOT / demo).is_file()
+                or any(settings.get(k) for k in ("standing_hand_policy", "handshake_demo", "paired_probe", "pilot"))):
+            raise ValueError("Choose a single-skill demonstration file without a learned policy")
+        if not settings.get("capture_only") and (
+            skills[0]["skill"] != "invite_to_exhibit" or settings.get("exhibit_side") not in ("left", "right")
+            or not settings.get("record_footfalls")
+        ):
+            raise ValueError("Invitation review requires an exhibit side and a footfall recording")
+    elif settings.get("standing_hand_policy"):
         if "handshake_demo" in settings or "paired_probe" in settings:
             raise ValueError("A learned standing trial must use the checkpoint alone")
         if any(s["skill"] not in {"wave_greet","beckon","offer_handshake","retract_hand","wait_neutral"} for s in skills):
@@ -114,7 +125,7 @@ def prepare_trial(path, scenario, checkpoint, pilot_route=None, yield_route=None
     if checkpoint is not None:
         resolved = (ROOT / checkpoint).resolve(strict=True)
         settings["checkpoint"] = str(resolved.relative_to(ROOT))
-    for key in ("checkpoint", "scene"):
+    for key in (("scene",) if demo else ("checkpoint", "scene")):
         if not (ROOT / settings[key]).is_file():
             raise ValueError(f"Missing {key}: {settings[key]}")
 
