@@ -1,0 +1,29 @@
+{
+  "prior_sha256": "464603a08d577192abad5eb07c6d57a527b2641e0dd263b42a79496d83f2ff6a",
+  "candidate_sha256": "15ebcff211984fdc995c7c7d69d963b498dc64f60f26b90bdbfafea4622c6358",
+  "manifest_sha256": "654fa2b3c94a7ee5f3cfd309a0df3245f016cf81763368410e5caa469783d82f",
+  "windows": {
+    "wave_greet": 16798,
+    "beckon": 16798,
+    "approach_visitor": 5985,
+    "slow_start": 854,
+    "forward": 1055,
+    "midrange": 1033,
+    "terminal": 316
+  },
+  "batch_slots": {
+    "wave_greet": 16,
+    "beckon": 16,
+    "approach_visitor": 20,
+    "slow_start": 16,
+    "forward": 16,
+    "midrange": 8,
+    "terminal": 4
+  },
+  "validation_windows": 11329,
+  "validation_tensors_identical": true,
+  "teacher_target_arrays_verified": true,
+  "steps": 1800,
+  "seed": 26,
+  "selection": "fixed_training_horizon"
+}

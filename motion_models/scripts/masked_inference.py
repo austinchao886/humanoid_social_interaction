@@ -41,7 +41,7 @@ class Reference:
 class MaskedReferencePolicy:
     warmup_ticks = 175
 
-    def __init__(self, checkpoint, joint_names, joint_limits, first_skill="wave_greet"):
+    def __init__(self, checkpoint, joint_names, joint_limits, first_skill="wave_greet", *, model_heading_skills=()):
         state = torch.load(checkpoint, map_location="cpu", weights_only=True)
         spec = state.get("masked_policy", {})
         if list(joint_names) != state.get("joint_names"):
@@ -59,6 +59,9 @@ class MaskedReferencePolicy:
             raise ValueError("Provide 29 joint limits in checkpoint order")
         limits = state["reference_processing"]
         self.step_limit = np.r_[np.full(15, limits["body_step_rad"]), np.full(14, limits["arm_step_rad"])]
+        self.model_heading_skills = frozenset(model_heading_skills)
+        if not self.model_heading_skills.issubset(self.masks):
+            raise ValueError("Model heading requires skills supported by the checkpoint")
         self.direct_model_yaw = False
         self.yaw_trace = None
         self.reset(first_skill)
@@ -142,7 +145,7 @@ class MaskedReferencePolicy:
         for index in range(1, len(plan)):
             last = plan[index-1, :29]
             plan[index, :29] = last + np.clip(plan[index, :29] - last, -self.step_limit, self.step_limit)
-        if not self.direct_model_yaw:
+        if not self.direct_model_yaw and self.active_skill not in self.model_heading_skills:
             offset = visitor_xy - root[:2]
             bearing = np.arctan2(offset[1], offset[0])
             goal_yaw = pelvis_angles(root[3:7])[2] + wrap(bearing - torso_yaw)

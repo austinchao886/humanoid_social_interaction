@@ -1,0 +1,111 @@
+dataset: mixed_startup_v1
+skills:
+- wave_greet
+- beckon
+- approach_visitor
+target: sonic_reference
+observation_version: 2
+observation_masks:
+  wave_greet:
+  - robot_state
+  - visitor_bearing
+  - current_skill
+  - gesture_timing
+  beckon:
+  - robot_state
+  - visitor_bearing
+  - current_skill
+  - gesture_timing
+  approach_visitor:
+  - robot_state
+  - visitor_relative_xy
+  - visitor_velocity_xy
+  - current_skill
+training:
+  seed: 26
+  steps: 1800
+  batch_size: 96
+  flow_learning_rate: 5.0e-05
+  arm_learning_rate: 0.001
+  transition_oversampling: 3
+  sample_stride: 4
+  slow_start_histories:
+    approach_visitor_v1:
+      interval_s:
+      - 0.36
+      - 2.8
+      motion_scales:
+      - 0.15
+      - 0.3
+      - 0.45
+      - 0.6
+      - 0.75
+      - 0.88
+  label_intervals_s:
+    forward_stall_02:
+    - 0
+    - 7.54
+    forward_stall_05:
+    - 0
+    - 6.91
+    forward_stall_06:
+    - 0
+    - 7.09
+    forward_stall_07:
+    - 0
+    - 6.5
+    midrange_stall_20:
+    - 0
+    - 6.7500001000034535
+    midrange_stall_26:
+    - 0
+    - 6.370000100003259
+    midrange_stall_28:
+    - 0
+    - 7.855000100004019
+    midrange_stall_29:
+    - 0
+    - 6.6600001000034075
+    terminal_stall_03:
+    - 0
+    - 4.385000100002244
+    terminal_stall_04:
+    - 0
+    - 5.445000100002786
+  dense_train_collections:
+  - approach_visitor_v1
+  - forward_stall_02
+  - forward_stall_05
+  - forward_stall_06
+  - forward_stall_07
+  - midrange_stall_20
+  - midrange_stall_26
+  - midrange_stall_28
+  - midrange_stall_29
+  - terminal_stall_03
+  - terminal_stall_04
+  batch_slots:
+    wave_greet: 16
+    beckon: 16
+    approach_visitor: 20
+    slow_start: 16
+    forward: 16
+    midrange: 8
+    terminal: 4
+  takeover_groups:
+    forward:
+    - forward_stall_02
+    - forward_stall_05
+    - forward_stall_06
+    - forward_stall_07
+    midrange:
+    - midrange_stall_20
+    - midrange_stall_26
+    - midrange_stall_28
+    - midrange_stall_29
+    terminal:
+    - terminal_stall_03
+    - terminal_stall_04
+runtime:
+  heading_rate_deg_s: 32.0
+balance_skill_samples: true
