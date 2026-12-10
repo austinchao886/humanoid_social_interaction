@@ -6,8 +6,10 @@ import torch
 from motion_models.scripts.masked_inference import Reference
 from motion_models.scripts.standing_hands import (
     HAND_SKILLS,
+    INVITE,
     HandDecoder,
     StandingHandPolicy,
+    exhibit_direction,
     features,
     visitor_local_xy,
 )
@@ -98,6 +100,36 @@ class StandingHandsTests(unittest.TestCase):
             if tick == 150:
                 self.assertAlmostEqual(np.rad2deg(ref.future_pose[-1, 31]), 132., places=4)
                 self.assertAlmostEqual(ref.future_pose[-1, 0], 0.08)
+
+    def test_invitation_latches_only_the_local_direction_and_learns_the_turn(self):
+        q = np.zeros(29)
+        root = np.array([3., 4., .78, np.sqrt(.5), 0., 0., np.sqrt(.5)])
+        spec = dict(version=3, skills=[*HAND_SKILLS, INVITE], mask_visitor_xy=True,
+                    mean=torch.zeros(158), scale=torch.ones(158), output_mean=torch.full((32,), .4),
+                    output_scale=torch.zeros(32), weights=HandDecoder(158).state_dict())
+        with self.assertRaises(ValueError):
+            exhibit_direction(root, root[:2])
+        for offset, side in (([-1., -1.], "left"), ([1., -1.], "right"), ([0., -1.], "right")):
+            inputs = []
+            for radius, visitor in ((.85, [0., 0.]), (1.60, [10., -4.])):
+                policy = StandingHandPolicy(Gesture(), spec, Gesture.names)
+                captured = []
+                policy.net.register_forward_pre_hook(lambda module, args: captured.append(args[0].clone()))
+                policy.warmup(0, root, q)
+                for tick in range(11):
+                    exhibit = root[:2] + (np.asarray(offset) * radius if tick == 0 else np.array([4., 0.]))
+                    ref = policy.step(skill=INVITE, exhibit_xy=exhibit, root_pose=root,
+                                      joints=q, joint_velocities=q, visitor_xy=visitor)
+                self.assertEqual(policy.invite_side, side)
+                self.assertEqual(captured[0].shape[-1], 158)
+                np.testing.assert_array_equal(captured[0][:, 156:], 0.)
+                np.testing.assert_allclose(captured[0][0, 1:3], exhibit_direction(root, root[:2] + offset))
+                np.testing.assert_array_equal(captured[0][0, :4], captured[-1][0, :4])
+                self.assertAlmostEqual(ref.future_pose[-1, 31], np.pi / 2 + .4, places=5)
+                self.assertAlmostEqual(ref.future_pose[-1, 0], .4, places=5)
+                inputs.append(captured)
+            for near, far in zip(*inputs):
+                torch.testing.assert_close(near, far, rtol=0, atol=1e-6)
 
     def test_mid_window_switch_latches_state_and_keeps_previous_packet_continuous(self):
         q = np.zeros(29)

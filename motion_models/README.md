@@ -181,3 +181,15 @@ bash motion_models/run_files/train_standing_hands.sh standing_visitor_mask_v3 --
 This candidate uses the v2 selection, split, gesture prior and optimizer settings. For offer, retract and neutral, slots 156 and 157 (zero-based) are zero before normalization in fitting, validation, testing and rollout. The fitted checkpoint records the mask and selects it at load time. Older standing checkpoints retain their original XY inputs. Wave and beckon keep their 86-input gesture policy. When entering any of the three XY-masked standing skills, inference latches the measured pelvis world yaw and waist yaw. Consecutive standing commands share that heading. The previous reference yaw is expressed relative to the latched pelvis heading for the decoder. Returning to wave or beckon resumes visitor tracking through the existing handoff. [Heading-hold evaluation](../evaluation/experiments/standing_heading_hold/README.md). See the [closed-loop evaluation](../evaluation/experiments/standing_visitor_mask_v3/README.md).
 
 From the provisioned workspace root on the host, run `bash motion_models/run_files/train_masked_flow.sh mixed_startup_v1 --prior-profile mixed_startup_v1 --config motion_models/config/mixed_startup_v1.yaml --device cpu --save-final` with a fresh output directory. The launcher verifies the mixed_warm_v1 prior listed in `motion_models/config/config.yaml`. The resulting training log includes the observed pool sizes and the seven per-batch quotas. Evaluation uses the independent step-1800 `final.pt`.
+
+### Fit an exhibit-direction invitation
+
+On the provisioned Linux host, start at the workspace root with the v3 checkpoint, the 28 admitted semicircle episodes, and the original v2 standing rehearsal selection installed at the paths in the training configuration.
+
+```bash
+bash motion_models/run_files/train_standing_hands.sh invite_direction_v1 --invite
+```
+
+The trainer selects the update count on a held-out source group, refits the same v3 decoder on all 28 invitations with three-skill rehearsal, and writes `checkpoint.pt` and `training.json` under `motion_models/outputs/invite_direction_v1/`. It checks every saved field outside the standing decoder against v3. The 86-slot gesture branch stays frozen.
+
+The invitation reuses all 158 slots. Indices 0–2 hold the invitation tag and the normalized planar exhibit direction in the **entry pelvis frame**. At inference, index 3 encodes the turn side derived from that direction (an exact rear tie turns right). The demonstrations supply the recorded turn side during fitting, including both valid choices directly behind G1. Slots 4–7 encode time since the skill switch. Slots 8–155 carry the existing measured joints, velocities, switch state and preceding reference with bounded standardized amplitudes. Slots 156–157 stay zero. The pelvis target yaw is learned relative to entry, so the step, waist and arm trajectories come from the decoder. See the [configuration](config/invite_direction_v1.yaml) and [closed-loop results](../evaluation/experiments/invite_direction_policy_v1/README.md).
