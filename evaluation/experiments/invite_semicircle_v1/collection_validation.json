@@ -1,0 +1,176 @@
+{
+  "status": "passed",
+  "errors": [],
+  "warnings": [],
+  "episode_count": 28,
+  "episodes": [
+    {
+      "episode_id": "left_00_a",
+      "line": 1,
+      "status": "passed",
+      "errors": []
+    },
+    {
+      "episode_id": "left_00_b",
+      "line": 2,
+      "status": "passed",
+      "errors": []
+    },
+    {
+      "episode_id": "left_15_a",
+      "line": 3,
+      "status": "passed",
+      "errors": []
+    },
+    {
+      "episode_id": "left_15_b",
+      "line": 4,
+      "status": "passed",
+      "errors": []
+    },
+    {
+      "episode_id": "left_30_a",
+      "line": 5,
+      "status": "passed",
+      "errors": []
+    },
+    {
+      "episode_id": "left_30_c",
+      "line": 6,
+      "status": "passed",
+      "errors": []
+    },
+    {
+      "episode_id": "left_45_a",
+      "line": 7,
+      "status": "passed",
+      "errors": []
+    },
+    {
+      "episode_id": "left_45_c",
+      "line": 8,
+      "status": "passed",
+      "errors": []
+    },
+    {
+      "episode_id": "left_60_a",
+      "line": 9,
+      "status": "passed",
+      "errors": []
+    },
+    {
+      "episode_id": "left_60_b",
+      "line": 10,
+      "status": "passed",
+      "errors": []
+    },
+    {
+      "episode_id": "left_75_a",
+      "line": 11,
+      "status": "passed",
+      "errors": []
+    },
+    {
+      "episode_id": "left_75_b",
+      "line": 12,
+      "status": "passed",
+      "errors": []
+    },
+    {
+      "episode_id": "left_90_a",
+      "line": 13,
+      "status": "passed",
+      "errors": []
+    },
+    {
+      "episode_id": "left_90_b",
+      "line": 14,
+      "status": "passed",
+      "errors": []
+    },
+    {
+      "episode_id": "right_00_a",
+      "line": 15,
+      "status": "passed",
+      "errors": []
+    },
+    {
+      "episode_id": "right_00_b",
+      "line": 16,
+      "status": "passed",
+      "errors": []
+    },
+    {
+      "episode_id": "right_15_a",
+      "line": 17,
+      "status": "passed",
+      "errors": []
+    },
+    {
+      "episode_id": "right_15_b",
+      "line": 18,
+      "status": "passed",
+      "errors": []
+    },
+    {
+      "episode_id": "right_30_a",
+      "line": 19,
+      "status": "passed",
+      "errors": []
+    },
+    {
+      "episode_id": "right_30_b",
+      "line": 20,
+      "status": "passed",
+      "errors": []
+    },
+    {
+      "episode_id": "right_45_a",
+      "line": 21,
+      "status": "passed",
+      "errors": []
+    },
+    {
+      "episode_id": "right_45_b",
+      "line": 22,
+      "status": "passed",
+      "errors": []
+    },
+    {
+      "episode_id": "right_60_a",
+      "line": 23,
+      "status": "passed",
+      "errors": []
+    },
+    {
+      "episode_id": "right_60_b",
+      "line": 24,
+      "status": "passed",
+      "errors": []
+    },
+    {
+      "episode_id": "right_75_a",
+      "line": 25,
+      "status": "passed",
+      "errors": []
+    },
+    {
+      "episode_id": "right_75_b",
+      "line": 26,
+      "status": "passed",
+      "errors": []
+    },
+    {
+      "episode_id": "right_90_a",
+      "line": 27,
+      "status": "passed",
+      "errors": []
+    },
+    {
+      "episode_id": "right_90_c",
+      "line": 28,
+      "status": "passed",
+      "errors": []
+    }
+  ]
+}
