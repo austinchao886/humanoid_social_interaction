@@ -11,8 +11,9 @@ calls workspace commands as subprocesses.
 
 ## What happens to a task
 
-1. **Post the task.** The owner mentions the bot in the configured channel, for example
-   `@bot Add a 30° rear-exhibit scenario to the invitation evaluation`. The bot creates the
+1. **Post the task.** The owner posts a top-level message in the configured channel, for
+   example `Add a 30° rear-exhibit scenario to the invitation evaluation`. No mention is
+   needed. The bot creates the
    branch `codex/agent-<id>-<slug>` from `origin/main` in `~/Documents/.worktrees/agent-tasks/`.
 2. **Develop.** Codex works in a `workspace-write` sandbox with no network and no Docker. It
    cannot commit, push or reach the robot. To run a simulation it asks for
@@ -30,7 +31,8 @@ calls workspace commands as subprocesses.
    branch. Codex resolves any conflicts. The bot reruns the tests, merges the pull request and
    removes the worktree and remote branch.
 
-Commands in a task thread, always mentioning the bot:
+The bot reads every message the owner posts in the channel; a mention is optional. Replies in
+a task thread go to that task:
 
 | Message | Effect |
 |---|---|
@@ -40,7 +42,9 @@ Commands in a task thread, always mentioning the bot:
 | `繼續` | Resume a task interrupted by a restart. |
 | `討論 …` | Read-only planning answer from Codex. Works anywhere. |
 
-Only the owner's messages in the configured channel are accepted. Only one task runs at a
+A top-level message starting with `討論` opens a discussion thread instead of a task. Replies in
+that thread continue the discussion. Messages from other people, bots and edits are ignored,
+as is everything outside the configured channel. Only one task runs at a
 time, because simulations share one GPU.
 
 ## Install on the server
@@ -49,9 +53,15 @@ Run these on the host as the user that owns the Codex and Claude Code logins, fr
 workspace root.
 
 1. **Add the channel to the secrets file.** The file is `~/.config/cmu-slack-codex/settings.json`
-   and must contain `bot_token`, `app_token`, `owner_id` and `channel_id`. The Slack app needs
-   Socket Mode and the `app_mentions:read` and `chat:write` scopes. Invite the bot to the
-   channel.
+   and must contain `bot_token`, `app_token`, `owner_id` and `channel_id`. In the Slack app
+   settings:
+   - **Socket Mode:** enabled (the existing app token works).
+   - **OAuth & Permissions, Bot Token Scopes:** `chat:write`, plus `groups:history` for a
+     private channel or `channels:history` for a public one. Reinstall the app to the workspace
+     after adding a scope.
+   - **Event Subscriptions, Subscribe to bot events:** `message.groups` for a private channel,
+     or `message.channels` for a public one.
+   - **Channel:** invite the bot with `/invite @<bot name>`.
 2. **Check the host.**
 
    ```bash

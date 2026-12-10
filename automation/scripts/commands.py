@@ -19,8 +19,27 @@ def strip_mention(text, bot_user_id):
     return re.sub(rf"<@{re.escape(bot_user_id)}>", "", text).strip()
 
 
-def parse(text, *, in_task_thread):
-    """Classify a message that already mentioned the bot."""
+def is_owner_message(event, owner_id, channel_id):
+    """Accept only the owner's own new messages in the task channel.
+
+    The bot subscribes to message events, so no mention is needed. Edits, deletions, joins and
+    every bot or other user are ignored.
+    """
+    return (event.get("type") == "message"
+            and "subtype" not in event
+            and not event.get("bot_id")
+            and event.get("user") == owner_id
+            and event.get("channel") == channel_id)
+
+
+def parse(text, *, in_task_thread, in_thread=None):
+    """Classify an owner message.
+
+    A top-level message starts a task. A reply in a task thread continues that task. A reply in
+    any other thread continues the discussion there.
+    """
+    if in_thread is None:
+        in_thread = in_task_thread
     cleaned = text.strip()
     if not cleaned:
         return Command("ignore", "")
@@ -28,8 +47,10 @@ def parse(text, *, in_task_thread):
     for prefix in DISCUSS_PREFIXES:
         if lowered.startswith(prefix):
             return Command("discuss", cleaned[len(prefix):].lstrip(" :："))
-    if not in_task_thread:
+    if not in_thread:
         return Command("new_task", cleaned)
+    if not in_task_thread:
+        return Command("discuss", cleaned)
     if any(lowered.startswith(word) for word in MERGE_WORDS):
         return Command("merge", cleaned)
     if any(lowered.startswith(word) for word in CANCEL_WORDS):

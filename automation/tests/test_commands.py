@@ -1,7 +1,7 @@
 """Classify the owner's Slack messages and build branch names."""
 import unittest
 
-from automation.scripts.commands import branch_slug, parse, strip_mention
+from automation.scripts.commands import branch_slug, is_owner_message, parse, strip_mention
 
 
 class CommandTests(unittest.TestCase):
@@ -23,6 +23,22 @@ class CommandTests(unittest.TestCase):
 
     def test_merge_words_outside_a_task_start_a_task(self):
         self.assertEqual(parse("可以合併", in_task_thread=False).kind, "new_task")
+
+    def test_reply_in_a_non_task_thread_continues_the_discussion(self):
+        command = parse("那右邊呢", in_task_thread=False, in_thread=True)
+
+        self.assertEqual(command.kind, "discuss")
+        self.assertEqual(command.text, "那右邊呢")
+
+    def test_only_the_owners_new_messages_in_the_channel_are_accepted(self):
+        message = {"type": "message", "user": "U1", "channel": "C1", "text": "hi", "ts": "1.0"}
+
+        self.assertTrue(is_owner_message(message, "U1", "C1"))
+        for event in ({**message, "user": "U2"}, {**message, "channel": "C2"},
+                      {**message, "bot_id": "B1"}, {**message, "subtype": "message_changed"},
+                      {**message, "type": "app_mention"}):
+            with self.subTest(event=event):
+                self.assertFalse(is_owner_message(event, "U1", "C1"))
 
     def test_empty_message_is_ignored(self):
         self.assertEqual(parse("   ", in_task_thread=True).kind, "ignore")

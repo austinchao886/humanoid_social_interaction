@@ -1,5 +1,7 @@
 """Slack Socket Mode bot: the owner posts tasks, Codex develops, Claude reviews.
 
+Every message the owner posts in the task channel is handled; no mention is needed.
+
 Run from the workspace root on the host:
     python3 -m automation.scripts.slack_bot
 """
@@ -61,9 +63,7 @@ class SlackBot:
         if request.type != "events_api":
             return
         event = request.payload.get("event", {})
-        if event.get("type") != "app_mention" or event.get("bot_id"):
-            return
-        if event.get("user") != self.owner_id or event.get("channel") != self.channel_id:
+        if not commands.is_owner_message(event, self.owner_id, self.channel_id):
             return
         if not self.store.first_time_seen(request.payload["event_id"]):
             return
@@ -74,7 +74,7 @@ class SlackBot:
         thread_ts = event.get("thread_ts") or event["ts"]
         task = self.store.find_by_thread(channel, thread_ts) if event.get("thread_ts") else None
         text = commands.strip_mention(event.get("text", ""), self.bot_user_id)
-        command = commands.parse(text, in_task_thread=task is not None)
+        command = commands.parse(text, in_task_thread=task is not None, in_thread="thread_ts" in event)
         if command.kind == "ignore":
             return
         if command.kind == "cancel":
