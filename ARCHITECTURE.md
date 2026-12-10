@@ -28,6 +28,8 @@ Evaluation selects the scene, checkpoint and skill schedule, coordinates the con
 
 For the [standing greeting experiment](evaluation/experiments/standing_hand_skills_v1/README.md), Evaluation records the synchronized teacher reference and measured state. Data Collection publishes a grouped, paired Dataset Contract selection. Motion Models trains a [standing hand policy](motion_models/scripts/standing_hands.py) that implements the same warmup, step and trajectory-window interface. Evaluation supplies skill changes and measurements and scores the resulting motion.
 
+For the [exhibit invitation preview](evaluation/experiments/invite_exhibit_demo_v1/README.md), Data Collection composes a named reference from measured turn steps and an exhibit-directed arm pose. Evaluation streams that reference through Robot Control and records the free MuJoCo response using the same scripted loop.
+
 For the [near-visitor simulation probe](evaluation/experiments/torso30_teacher_v1/README.md), Evaluation restores the archived learner stance and measures the free simulation. Data Collection supplies the [native Teacher navigation command](data_collection/scripts/near_visitor_teacher.py), which Evaluation passes to the existing Robot Control planner interface.
 
 ## Six modules and their interfaces

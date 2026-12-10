@@ -1,0 +1,11 @@
+<mujoco model="G1 inviting a visitor to the right exhibit">
+  <include file="../../../execution_backend/sim/scenes/g1_visitor.xml"/>
+  <compiler meshdir="../../../third_party/GR00T-WholeBodyControl/gear_sonic/data/robot_model/model_data/g1/meshes"/>
+  <worldbody>
+    <body name="invite_exhibit" pos="0.10 -1.16 0">
+      <geom type="box" pos="0 0 0.34" size="0.20 0.20 0.34" rgba="0.39 0.32 0.23 1" contype="0" conaffinity="0"/>
+      <geom type="box" pos="0 0 0.70" size="0.23 0.23 0.025" rgba="0.76 0.70 0.57 1" contype="0" conaffinity="0"/>
+      <geom type="ellipsoid" pos="0 0 0.89" size="0.12 0.12 0.18" rgba="0.96 0.50 0.14 1" contype="0" conaffinity="0"/>
+    </body>
+  </worldbody>
+</mujoco>

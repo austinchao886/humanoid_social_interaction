@@ -68,7 +68,8 @@ def load_recording(folder):
             trial = read_json(folder / "trial.json")
             settings = trial["settings"]
             scene = ReplayScene(settings["scene"])
-            title = Path(settings["checkpoint"]).parent.name
+            title = ("demonstration replay" if settings.get("demonstration_reference")
+                     else Path(settings["checkpoint"]).parent.name)
             if "handshake_demo" in settings:
                 title = "wave model + handshake demonstration"
             elif trial.get("checkpoint_sha256"):

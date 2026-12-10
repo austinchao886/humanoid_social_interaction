@@ -378,3 +378,14 @@ bash evaluation/run_files/evaluate.sh --config evaluation/experiments/standing_h
 Each standing segment in `handshake_scores.json` reports measured torso drift relative to the beginning of the uninterrupted standing sequence. Compare the peak with the last half-second mean to distinguish a transient from a sustained rotation. [Measured comparisons](experiments/standing_heading_hold/README.md).
 
 From the provisioned workspace root on the host, run `bash evaluation/run_files/evaluate.sh --config evaluation/experiments/mixed_startup_v1/stand.yaml` or use `sequence.yaml` in the same directory. With `record_footfalls: true`, the launcher saves each live physics step and scores forward landings within each accepted approach segment in `wrist_scores.json`. See the [two-trial comparison](experiments/mixed_startup_v1/README.md).
+
+### Preview the exhibit invitation demonstrations
+
+From the provisioned workspace root on the Linux simulation host, run one direction at a time.
+
+```bash
+bash evaluation/run_files/evaluate.sh --config evaluation/experiments/invite_exhibit_demo_v1/right.yaml
+bash evaluation/run_files/evaluate.sh --config evaluation/experiments/invite_exhibit_demo_v1/left.yaml
+```
+
+The trial streams a named demonstration reference into SONIC at the simulation clock. Open the reported `invite_to_exhibit.mp4` for measured full-body and foot views. Each directory also contains the actual physics trajectory and `invite_metrics.json` with foot contact, rear placement and arm direction. [Demonstration sources and results](experiments/invite_exhibit_demo_v1/README.md).
