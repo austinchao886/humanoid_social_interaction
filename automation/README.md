@@ -52,17 +52,27 @@ time, because simulations share one GPU.
 Run these on the host as the user that owns the Codex and Claude Code logins, from the
 workspace root.
 
-1. **Add the channel to the secrets file.** The file is `~/.config/cmu-slack-codex/settings.json`
-   and must contain `bot_token`, `app_token`, `owner_id` and `channel_id`. In the Slack app
-   settings:
-   - **Socket Mode:** enabled (the existing app token works).
+1. **Create the Slack app.** In your own workspace, create an app at api.slack.com/apps
+   ("From scratch"), then:
+   - **Socket Mode:** enable it and create an App-Level Token with `connections:write`
+     (`xapp-...`).
    - **OAuth & Permissions, Bot Token Scopes:** `chat:write`, plus `groups:history` for a
-     private channel or `channels:history` for a public one. Reinstall the app to the workspace
-     after adding a scope.
+     private channel or `channels:history` for a public one. Install the app to the workspace
+     and copy the Bot User OAuth Token (`xoxb-...`). Reinstall after adding a scope.
    - **Event Subscriptions, Subscribe to bot events:** `message.groups` for a private channel,
      or `message.channels` for a public one.
-   - **Channel:** invite the bot with `/invite @<bot name>`.
-2. **Check the host.**
+   - **Channel:** create the task channel and invite the bot with `/invite @<bot name>`. The
+     channel ID is at the bottom of the channel details. Your member ID is under your profile,
+     More, Copy member ID.
+2. **Save the secrets.**
+
+   ```bash
+   python3 -m automation.scripts.save_secrets
+   ```
+
+   It asks for the two tokens and two IDs without echoing them, checks their format and writes
+   `~/.config/humanoid-agents/slack.json` with mode 600. The file never enters Git.
+3. **Check the host.**
 
    ```bash
    python3 -m automation.scripts.check_install
@@ -70,7 +80,7 @@ workspace root.
 
    Success prints `Host is ready for the Slack agent service.`. Otherwise it lists each missing
    item, such as a secret, a CLI, or a missing `gh` login.
-3. **Prepare the service.**
+4. **Prepare the service.**
 
    ```bash
    bash automation/run_files/install_services.sh
@@ -79,20 +89,22 @@ workspace root.
    This creates a virtual environment in `~/.local/share/humanoid-agents/venv`. It checks out
    `origin/main` in the runtime worktree `~/Documents/.worktrees/agent-runtime` and installs the
    unit files from [systemd/](systemd/). It does not stop or start anything.
-4. **Switch over.** This needs the owner's approval.
+5. **Start.** This needs the owner's approval.
 
    ```bash
    bash automation/run_files/install_services.sh --enable
    sudo loginctl enable-linger "$USER"
    ```
 
-   `--enable` stops and disables the earlier `cmu-slack-codex.service` and starts
-   `humanoid-agents.service`. Linger keeps user services running after logout and starts them
+   `--enable` enables and starts `humanoid-agents.service`. It leaves the earlier
+   `cmu-slack-codex.service` running; stop that one separately with
+   `systemctl --user disable --now cmu-slack-codex.service` when it is no longer needed.
+   Linger keeps user services running after logout and starts them
    after a reboot. Add `--with-remote-control` to also start `claude remote-control` in the tmux
    session `claude-rc` after a reboot.
 
 Follow the service with `journalctl --user -u humanoid-agents -f`. After merging changes to
-this directory, run step 3 again and then `systemctl --user restart humanoid-agents`.
+this directory, run step 4 again and then `systemctl --user restart humanoid-agents`.
 Task state lives in `~/.local/state/humanoid-agents/tasks.sqlite`. After a restart, the bot
 posts in each interrupted thread.
 

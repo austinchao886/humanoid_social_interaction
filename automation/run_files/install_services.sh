@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Prepare the Slack agent service for the current user. Run on the host from the workspace root.
 #   bash automation/run_files/install_services.sh            # prepare only; running services untouched
-#   bash automation/run_files/install_services.sh --enable   # also replace cmu-slack-codex and start
+#   bash automation/run_files/install_services.sh --enable   # also enable and start the bot
 #   bash automation/run_files/install_services.sh --enable --with-remote-control
 set -euo pipefail
 workspace="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -41,10 +41,9 @@ systemctl --user daemon-reload
 echo "Prepared $runtime at $(git -C "$runtime" rev-parse --short HEAD) and installed the unit files."
 
 if [[ "$enable" != true ]]; then
-    echo "Services were not started. Re-run with --enable to switch from cmu-slack-codex."
+    echo "Services were not started. Re-run with --enable to start the bot."
     exit 0
 fi
-systemctl --user disable --now cmu-slack-codex.service 2>/dev/null || true
 systemctl --user enable --now humanoid-agents.service
 if [[ "$remote_control" == true ]]; then
     systemctl --user enable --now claude-remote-control.service

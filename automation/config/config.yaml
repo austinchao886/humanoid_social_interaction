@@ -1,6 +1,7 @@
 # Slack task automation defaults. Tokens and Slack IDs stay outside the repository in
-# secrets_file (JSON with bot_token, app_token, owner_id and channel_id).
-secrets_file: ~/.config/cmu-slack-codex/settings.json
+# secrets_file (JSON with bot_token, app_token, owner_id and channel_id), written by
+# `python3 -m automation.scripts.save_secrets`.
+secrets_file: ~/.config/humanoid-agents/slack.json
 state_file: ~/.local/state/humanoid-agents/tasks.sqlite
 
 # Main checkout used for fetching and adding task worktrees.
