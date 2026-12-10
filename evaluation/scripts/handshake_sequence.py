@@ -22,6 +22,8 @@ class HandshakeSequence:
     yaw_trace = None
 
     def __init__(self, wave, names, settings):
+        self.continuous_teacher = settings.get("continuous_teacher", False)
+        self.gesture_skill = "wave_greet"
         self.wave = wave
         self.warmup_ticks = wave.warmup_ticks
         path = WORKSPACE_ROOT / settings["trajectory"]
@@ -68,13 +70,15 @@ class HandshakeSequence:
             self.onset = self.tick
             self.active_skill = skill
             self.handoff = (self.first, self.plan) if self.plan is not None else None
-        live_wave = skill == "wave_greet"
+        live_wave = skill in ("wave_greet", "beckon")
+        if live_wave:
+            self.gesture_skill = skill
         visitor = np.asarray(state["visitor_xy"])
         stamp = state["observation_time_s"]
         # Prepare the checkpoint on real standing measurements during the initial hold.
         self.wave_observation = None
-        if live_wave or (self.onset == 0 and skill == "wait_neutral"):
-            wave = self.wave.step(skill="wave_greet", **state)
+        if self.continuous_teacher or live_wave or (self.onset == 0 and skill == "wait_neutral"):
+            wave = self.wave.step(skill=self.gesture_skill, **state)
             self.wave_observation = self.wave.latest_observation
         if live_wave:
             self.observation = self.wave_observation

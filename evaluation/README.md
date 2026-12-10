@@ -315,4 +315,25 @@ checks a packaged takeover collection against the learner checkpoint.
 
 From the provisioned workspace root on the simulation host, use `bash evaluation/run_files/collect_with_model.sh handshake_sequence motion_models/outputs/masked_wave_beckon_v1/checkpoint.pt`. The capture runs the normal isolated MuJoCo trial with a learned wave and a measured right-arm demonstration. Its fresh output directory contains `handshake_sequence.mp4` (1×), `synchronized.npz` (50 Hz observations, reference and measured state), `published_windows.npz` and `handshake_scores.json`. [Scenario, evidence and array semantics](experiments/handshake_sequence_v1/README.md).
 
+### Standing handshake collection and closed-loop test
+
+Start at the workspace root on the provisioned simulation host. Prepare the source directories using the Data Collection README. The capture uses the published `masked_wave_beckon_v1` checkpoint for gestures and each group's seven recorded right-arm joints for the standing handshake teacher.
+
+```bash
+for source in data_collection/data/raw/standing_hands/near_*; do
+    python3 -m evaluation.scripts.standing_hand_collection "$source" || break
+done
+while read -r group; do
+    python3 -m evaluation.scripts.standing_hand_collection "data_collection/data/raw/standing_hands/$group" --raised || break
+done < evaluation/experiments/standing_hand_skills_v1/raised_groups.txt
+```
+
+The 12 follow-up sessions use two wave-to-offer transitions at different command times. They enter the same right-arm track 68% through the reach-to-hold interval, matching the raised wrist. Each completed group has a `run.json` pointer to the synchronized recording. Completed groups are skipped on retry. After dataset admission and training, run a checkpoint-only evaluation with the normal launcher.
+
+```bash
+bash evaluation/run_files/evaluate.sh --config evaluation/experiments/standing_hand_skills_v1/nominal.yaml
+```
+
+The trial directory includes a full-speed video, the actual published reference windows and measured G1/visitor tracks. Additional switch schedules and measurement definitions are in [the experiment](experiments/standing_hand_skills_v1/README.md).
+
 From the provisioned workspace root on the host, run `bash evaluation/run_files/evaluate.sh --config evaluation/experiments/mixed_startup_v1/stand.yaml` or use `sequence.yaml` in the same directory. With `record_footfalls: true`, the launcher saves each live physics step and scores forward landings within each accepted approach segment in `wrist_scores.json`. See the [two-trial comparison](experiments/mixed_startup_v1/README.md).

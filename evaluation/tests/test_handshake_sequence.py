@@ -10,6 +10,7 @@ from common.scripts.workspace import WORKSPACE_ROOT
 from evaluation.scripts.handshake_capture import HandshakeCapture
 from evaluation.scripts.handshake_sequence import HandshakeSequence
 from evaluation.scripts.score_handshake import rise_latency
+from evaluation.scripts.standing_hand_collection import schedule
 from motion_models.scripts.masked_inference import Reference
 
 
@@ -36,6 +37,21 @@ class WaveFixture:
 
 
 class HandshakeTests(unittest.TestCase):
+    def test_raised_entry_capture_repeats_wave_to_offer_at_varied_times(self):
+        spans = set()
+        for seed in range(12):
+            commands, duration = schedule(seed, raised=True)
+            times = [row["time_s"] for row in commands] + [duration]
+            names = [row["skill"] for row in commands]
+            offers = [i for i, name in enumerate(names) if name == "offer_handshake"]
+
+            self.assertEqual(len(offers), 2)
+            self.assertTrue(all(names[i-1] == "wave_greet" for i in offers))
+            self.assertTrue(all(a < b for a, b in zip(times, times[1:])))
+            spans.update(round(times[i+1] - times[i], 2) for i in offers)
+
+        self.assertGreater(len(spans), 5)
+
     def test_rise_latency_counts_from_command_and_requires_five_consecutive_samples(self):
         time = 3.4 + np.arange(10) / 50
         height = np.array([0, .06, .06, 0, .05, .05, .05, .05, .05, 0])

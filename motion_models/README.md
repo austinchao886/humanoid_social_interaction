@@ -154,4 +154,14 @@ From the materialized step-1200 simulation workspace on the host, run `MOTION_PR
 
 The [mixed three-skill training and rollout](../evaluation/experiments/mixed_warm_v1/README.md) warm-started from masked_wave_beckon_v1. Both gestures produced measurable cycles. Approach finished at 1.961 m in the one stationary-visitor trial.
 
+### Standing handshake candidate
+
+From the workspace root on the provisioned Linux host, fit the three standing skills to the paired `standing_hands_v1` dataset selection. Supply the gesture checkpoint at `motion_models/outputs/masked_wave_beckon_v1/checkpoint.pt`.
+
+```bash
+bash motion_models/run_files/train_standing_hands.sh standing_hands_v1
+```
+
+The trainer runs on CPU inside the configured SONIC image. The output contains one checkpoint holding the frozen gesture network and fitted whole-body decoder, plus training, validation and held-out test metrics. The base captures contribute the held offer and the measured retract/neutral targets. During the first two seconds of a wave-to-offer, training and offline scoring use the raised-entry teacher captures. The held-out groups are scored after validation chooses a checkpoint. [Training settings](config/standing_hands_v1.yaml) give the dataset, gesture prior and optimization budget. At inference the decoder uses the selected skill, whether the previous skill was wave, elapsed time, pelvis-relative visitor position, current and switch-time measured joints/velocities and the last reference at the switch. It publishes the existing timed, named trajectory interface.
+
 From the provisioned workspace root on the host, run `bash motion_models/run_files/train_masked_flow.sh mixed_startup_v1 --prior-profile mixed_startup_v1 --config motion_models/config/mixed_startup_v1.yaml --device cpu --save-final` with a fresh output directory. The launcher verifies the mixed_warm_v1 prior listed in `motion_models/config/config.yaml`. The resulting training log includes the observed pool sizes and the seven per-batch quotas. Evaluation uses the independent step-1800 `final.pt`.

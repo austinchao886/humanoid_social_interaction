@@ -1,0 +1,187 @@
+{
+  "training_episodes": 44,
+  "validation_episodes": 8,
+  "test_episodes": 8,
+  "test_mae": {
+    "offer_handshake": {
+      "all_joints_rad": 0.0030390142928808928,
+      "right_arm_rad": 0.008864996023476124
+    },
+    "retract_hand": {
+      "all_joints_rad": 0.002731652231886983,
+      "right_arm_rad": 0.009577913209795952
+    },
+    "wait_neutral": {
+      "all_joints_rad": 0.0021436770912259817,
+      "right_arm_rad": 0.005998535081744194
+    }
+  },
+  "training_examples": {
+    "wait_neutral": 23010,
+    "offer_handshake": 12303,
+    "retract_hand": 4579
+  },
+  "validation_examples": {
+    "wait_neutral": 4272,
+    "offer_handshake": 2022,
+    "retract_hand": 611
+  },
+  "selected_step": 1800,
+  "validation_mae_rad": 0.002679601156463226,
+  "validation_history": [
+    {
+      "step": 100,
+      "validation_joint_mae": {
+        "offer_handshake": 0.012258029542863369,
+        "retract_hand": 0.011180015280842781,
+        "wait_neutral": 0.00829112809151411
+      }
+    },
+    {
+      "step": 200,
+      "validation_joint_mae": {
+        "offer_handshake": 0.007415237836539745,
+        "retract_hand": 0.0053699989803135395,
+        "wait_neutral": 0.006301119923591614
+      }
+    },
+    {
+      "step": 300,
+      "validation_joint_mae": {
+        "offer_handshake": 0.005676419474184513,
+        "retract_hand": 0.003672887571156025,
+        "wait_neutral": 0.004834008868783712
+      }
+    },
+    {
+      "step": 400,
+      "validation_joint_mae": {
+        "offer_handshake": 0.005060133058577776,
+        "retract_hand": 0.003264205763116479,
+        "wait_neutral": 0.003913382068276405
+      }
+    },
+    {
+      "step": 500,
+      "validation_joint_mae": {
+        "offer_handshake": 0.004594684578478336,
+        "retract_hand": 0.0028240024112164974,
+        "wait_neutral": 0.0035441413056105375
+      }
+    },
+    {
+      "step": 600,
+      "validation_joint_mae": {
+        "offer_handshake": 0.0043060630559921265,
+        "retract_hand": 0.0027456432580947876,
+        "wait_neutral": 0.00349874678067863
+      }
+    },
+    {
+      "step": 700,
+      "validation_joint_mae": {
+        "offer_handshake": 0.003971335478127003,
+        "retract_hand": 0.002697595627978444,
+        "wait_neutral": 0.0034031036775559187
+      }
+    },
+    {
+      "step": 800,
+      "validation_joint_mae": {
+        "offer_handshake": 0.003846267005428672,
+        "retract_hand": 0.002748101018369198,
+        "wait_neutral": 0.003162780310958624
+      }
+    },
+    {
+      "step": 900,
+      "validation_joint_mae": {
+        "offer_handshake": 0.0036140086594969034,
+        "retract_hand": 0.002764096949249506,
+        "wait_neutral": 0.0029918409418314695
+      }
+    },
+    {
+      "step": 1000,
+      "validation_joint_mae": {
+        "offer_handshake": 0.003565604332834482,
+        "retract_hand": 0.0026986554730683565,
+        "wait_neutral": 0.0029328004457056522
+      }
+    },
+    {
+      "step": 1100,
+      "validation_joint_mae": {
+        "offer_handshake": 0.0036301403306424618,
+        "retract_hand": 0.0027615483850240707,
+        "wait_neutral": 0.0027112120296806097
+      }
+    },
+    {
+      "step": 1200,
+      "validation_joint_mae": {
+        "offer_handshake": 0.0033014582004398108,
+        "retract_hand": 0.0025512001011520624,
+        "wait_neutral": 0.0025453148409724236
+      }
+    },
+    {
+      "step": 1300,
+      "validation_joint_mae": {
+        "offer_handshake": 0.0031543676741421223,
+        "retract_hand": 0.0025272832717746496,
+        "wait_neutral": 0.0026205203030258417
+      }
+    },
+    {
+      "step": 1400,
+      "validation_joint_mae": {
+        "offer_handshake": 0.0032556147780269384,
+        "retract_hand": 0.0026762576308101416,
+        "wait_neutral": 0.0024866685271263123
+      }
+    },
+    {
+      "step": 1500,
+      "validation_joint_mae": {
+        "offer_handshake": 0.003347547957673669,
+        "retract_hand": 0.002835002960637212,
+        "wait_neutral": 0.0023988394532352686
+      }
+    },
+    {
+      "step": 1600,
+      "validation_joint_mae": {
+        "offer_handshake": 0.0031234966591000557,
+        "retract_hand": 0.0026157295797020197,
+        "wait_neutral": 0.0024060963187366724
+      }
+    },
+    {
+      "step": 1700,
+      "validation_joint_mae": {
+        "offer_handshake": 0.003125426359474659,
+        "retract_hand": 0.0026856011245399714,
+        "wait_neutral": 0.0023461799137294292
+      }
+    },
+    {
+      "step": 1800,
+      "validation_joint_mae": {
+        "offer_handshake": 0.0029476042836904526,
+        "retract_hand": 0.0027569325175136328,
+        "wait_neutral": 0.0023342666681855917
+      }
+    }
+  ],
+  "settings": {
+    "seed": 26,
+    "updates": 1800,
+    "samples_per_skill": 96,
+    "learning_rate": 0.001
+  },
+  "dataset": "standing_hands_v1",
+  "dataset_sha256": "d928e37084def1e9c2437960d4161ae39b2acf3b0ef430d42e6a22a0b8087cd8",
+  "checkpoint_sha256": "c0f144e581cfdaac6b4e0b566555a4565ca2f41c448a852a231f7fd191f510b4",
+  "prior_sha256": "15f345503c75213cd2cca09f8dc5446b896741e5e5edbd2413dfa2f6dcd6d1be"
+}

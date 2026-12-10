@@ -314,4 +314,20 @@ contact disqualifies the clip. Only confirmed native planner targets are labels.
 
 The [range-fit experiment](../evaluation/experiments/approach_ranges_v1/README.md) contains the selected native route configurations and eight measured recordings indexed by the [training and validation manifest](data/datasets/approach_ranges_v1/manifest.jsonl). From the materialized terminal-approach workspace on the simulation host, run `bash data_collection/run_files/collect_approach.sh ranges_0_hold` after installing the published route settings. Verify and package the result with `bash data_collection/run_files/finish_approach.sh run-ID ranges_0_hold`. The report lists the terminal conditions, packet matching checks and replay prerequisites.
 
+### Standing handshake training data
+
+From the workspace root on the provisioned Linux host, extract the 48 accepted near groups from the original visitor-welcome archive. The archive includes the original trial manifest, split assignments and measured right arm.
+
+```bash
+bash data_collection/run_files/standing_hands_data.sh extract /path/to/welcome-trajectories.tar.gz
+```
+
+After Evaluation has replayed each source and supplied its synchronized trial recording, package the measured state and corresponding pre-SONIC reference through Dataset Contract v1. This host entry point uses the configured image on CPU.
+
+```bash
+bash data_collection/run_files/standing_hands_data.sh package standing_hands_v1
+```
+
+The collection lives under `data/processed/multi_skill/` and the selection under `data/datasets/`. Admission checks reference/state alignment, visitor contact, file hashes, 60 captures across 48 source groups, their original 36/6/6 group split and schema validation. Use a fresh selection name when collecting a new realization.
+
 The [mixed_startup_v1 manifest](data/datasets/mixed_startup_v1/dataset.json) reuses the three-skill pilot split and adds ten existing expert-takeover recordings to training. From the workspace root, validate the published selection with `python3 -m data_collection.scripts.validation.validate_selection data_collection/data/datasets/mixed_startup_v1 --for-training`. When a new recording needs model inference, run `bash evaluation/run_files/collect_with_model.sh ROUTE CHECKPOINT` from the host workspace root.

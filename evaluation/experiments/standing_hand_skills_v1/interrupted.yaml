@@ -1,0 +1,16 @@
+checkpoint: motion_models/outputs/standing_hands_v1/checkpoint.pt
+scene: execution_backend/sim/scenes/g1_visitor.xml
+standing_hand_policy: true
+duration_s: 20
+skills:
+  - {time_s: 0, skill: wait_neutral}
+  - {time_s: 3.24, skill: wave_greet}
+  - {time_s: 4.68, skill: wait_neutral}
+  - {time_s: 7.22, skill: offer_handshake}
+  - {time_s: 7.92, skill: wait_neutral}
+  - {time_s: 10.68, skill: offer_handshake}
+  - {time_s: 15.36, skill: retract_hand}
+  - {time_s: 16.68, skill: wait_neutral}
+visitor:
+  position_xy_m: [0.99, 0.035]
+  yaw_keyframes_deg: [[0, 180]]
