@@ -1,0 +1,8 @@
+dataset: data_collection/data/datasets/standing_gesture_switches_v2
+prior: motion_models/outputs/masked_wave_beckon_v1/checkpoint.pt
+training:
+  mask_visitor_xy: true
+  seed: 26
+  updates: 1800
+  samples_per_skill: 96
+  learning_rate: 0.001

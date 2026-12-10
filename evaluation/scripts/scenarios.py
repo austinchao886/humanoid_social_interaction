@@ -40,6 +40,20 @@ def validate_timeline(times, duration, label):
         raise ValueError(f"{label} must be in increasing order within the trial")
 
 
+def visitor_position_keyframes(visitor, duration):
+    """Return time, world X and world Y for a stationary or translating visitor."""
+    position = visitor["position_xy_m"]
+    if len(position) != 2 or not all(math.isfinite(value) for value in position):
+        raise ValueError("Visitor position must contain finite x and y coordinates")
+    frames = visitor.get("position_keyframes_m", [[0, *position]])
+    if any(len(row) != 3 or not all(math.isfinite(value) for value in row) for row in frames):
+        raise ValueError("Visitor position keyframes require finite time, x and y")
+    validate_timeline([row[0] for row in frames], duration, "visitor position keyframes")
+    if list(frames[0][1:]) != list(position):
+        raise ValueError("Visitor position keyframes must start at position_xy_m")
+    return frames
+
+
 def prepare_trial(path, scenario, checkpoint, pilot_route=None, yield_route=None, approach_feedback=False):
     settings = load_settings(path, scenario)
     if approach_feedback:
@@ -91,9 +105,7 @@ def prepare_trial(path, scenario, checkpoint, pilot_route=None, yield_route=None
     if skills[-1]["time_s"] >= duration:
         raise ValueError("Each skill needs a supported name and time before the end of the trial")
     visitor = settings["visitor"]
-    position = visitor["position_xy_m"]
-    if len(position) != 2 or not all(math.isfinite(value) for value in position):
-        raise ValueError("Visitor position must contain finite x and y coordinates")
+    visitor_position_keyframes(visitor, duration)
     headings = visitor["yaw_keyframes_deg"]
     validate_timeline([time for time, _ in headings], duration, "yaw keyframes")
     if not all(math.isfinite(angle) for _, angle in headings):

@@ -354,4 +354,18 @@ bash evaluation/run_files/evaluate.sh --config evaluation/experiments/standing_g
 
 The [experiment report](experiments/standing_gesture_switches_v2/README.md) includes the four evaluation schedules, checkpoint comparison and videos.
 
+### Evaluate visitor-independent standing skills
+
+From the workspace root on the provisioned Linux host, after fitting or provisioning the [masked standing checkpoint](../motion_models/README.md#standing-handshake-candidate):
+
+```bash
+for scenario in handshake_80cm handshake_120cm handshake_160cm chain_wave_first chain_beckon_first neutral_moving neutral_front; do
+    bash evaluation/run_files/evaluate.sh --config "evaluation/experiments/standing_visitor_mask_v3/$scenario.yaml" || break
+done
+bash evaluation/run_files/evaluate.sh --config evaluation/experiments/standing_hand_skills_v1/early.yaml \
+    --checkpoint motion_models/outputs/standing_visitor_mask_v3/checkpoint.pt
+```
+
+Each run writes a full-speed video, measured trajectory and segment scores to a fresh trial directory. To translate the visitor, supply `visitor.position_keyframes_m` as increasing `[time_s, world_x_m, world_y_m]` rows starting at time zero and `position_xy_m`. The runner interpolates linearly and holds the last point. See the [test settings, scoring definitions and videos](experiments/standing_visitor_mask_v3/README.md).
+
 From the provisioned workspace root on the host, run `bash evaluation/run_files/evaluate.sh --config evaluation/experiments/mixed_startup_v1/stand.yaml` or use `sequence.yaml` in the same directory. With `record_footfalls: true`, the launcher saves each live physics step and scores forward landings within each accepted approach segment in `wrist_scores.json`. See the [two-trial comparison](experiments/mixed_startup_v1/README.md).

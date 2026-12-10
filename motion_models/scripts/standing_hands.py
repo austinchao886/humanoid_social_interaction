@@ -44,7 +44,9 @@ def features(
     ).astype(np.float32)
 
 
-def visitor_local_xy(root, visitor):
+def visitor_local_xy(root, visitor, *, mask_visitor_xy=False):
+    if mask_visitor_xy:
+        return np.zeros(2)
     yaw = pelvis_angles(root[3:])[2]
     x, y = np.asarray(visitor) - root[:2]
     return np.array([np.cos(yaw) * x + np.sin(yaw) * y, -np.sin(yaw) * x + np.cos(yaw) * y])
@@ -81,6 +83,7 @@ class StandingHandPolicy:
         self.gesture_entry = None
         self.tick = -1
         self.onset = 0
+        self.mask_visitor_xy = spec["mask_visitor_xy"] if spec.get("version", 1) == 2 else False
         self.mean = spec["mean"].numpy()
         self.scale = spec["scale"].numpy()
         self.output_mean = spec["output_mean"].numpy()
@@ -90,10 +93,10 @@ class StandingHandPolicy:
             self.net = HandDecoder(len(self.mean))
         self.net.load_state_dict(spec["weights"])
         self.net.eval()
-        self.masks = {
-            **gesture.masks,
-            **{skill: ["robot_state", "visitor_relative_xy", "current_skill"] for skill in HAND_SKILLS},
-        }
+        groups = ["robot_state", "current_skill"]
+        if not self.mask_visitor_xy:
+            groups.insert(1, "visitor_relative_xy")
+        self.masks = {**gesture.masks, **{skill: list(groups) for skill in HAND_SKILLS}}
         self.wave_observation = None
 
     def warmup(self, tick, root, joints):
@@ -126,7 +129,9 @@ class StandingHandPolicy:
             first = max(0, self.tick - 2)
             frames = np.arange(first, self.tick + 61)
             if skill in HAND_SKILLS:
-                local = visitor_local_xy(np.asarray(state["root_pose"]), state["visitor_xy"])
+                local = visitor_local_xy(
+                    state["root_pose"], state["visitor_xy"], mask_visitor_xy=self.mask_visitor_xy
+                )
                 x = features(skill, (frames - self.onset) / 50.0, q, dq, *self.anchor, local, self.from_wave)
                 plan = (
                     self.net(torch.from_numpy((x - self.mean) / self.scale)).numpy() * self.output_scale
@@ -165,7 +170,7 @@ class StandingHandPolicy:
 
 def load_standing_policy(checkpoint, names, limits):
     state = torch.load(checkpoint, map_location="cpu", weights_only=True)
-    if state["standing_hands"]["version"] != 1 or tuple(state["standing_hands"]["skills"]) != HAND_SKILLS:
+    if state["standing_hands"]["version"] not in (1, 2) or tuple(state["standing_hands"]["skills"]) != HAND_SKILLS:
         raise ValueError("Unsupported standing skill decoder")
     return StandingHandPolicy(
         MaskedReferencePolicy(checkpoint, names, limits, "wave_greet"), state["standing_hands"]

@@ -38,6 +38,21 @@ class StandingHandsTests(unittest.TestCase):
         local = visitor_local_xy(np.array([2, 3, 1, s, 0, 0, s]), [2, 4])
         np.testing.assert_allclose(local, [1, 0], atol=1.0e-6)
 
+    def test_masked_checkpoint_ignores_xy_for_every_standing_skill(self):
+        q = np.zeros(29)
+        root = np.array([0., 0., 0.8, 1., 0., 0., 0.])
+        spec = dict(version=2, mask_visitor_xy=True, mean=torch.zeros(158), scale=torch.ones(158),
+                    output_mean=torch.zeros(32), output_scale=torch.ones(32), weights=HandDecoder(158).state_dict())
+        for skill in HAND_SKILLS:
+            plans = []
+            for xy in ([0.8, 0.], [-1.6, 2.]):
+                policy = StandingHandPolicy(Gesture(), spec)
+                self.assertNotIn("visitor_relative_xy", policy.masks[skill])
+                policy.warmup(0, root, q)
+                plans.append(policy.step(skill=skill, joints=q, joint_velocities=q,
+                                         root_pose=root, visitor_xy=xy).future_pose)
+            np.testing.assert_array_equal(plans[0], plans[1])
+
     def test_mid_window_switch_latches_state_and_keeps_previous_packet_continuous(self):
         q = np.zeros(29)
         root = np.array([0, 0, 0.8, 1, 0, 0, 0])
@@ -50,6 +65,7 @@ class StandingHandsTests(unittest.TestCase):
             weights=HandDecoder(n).state_dict(),
         )
         policy = StandingHandPolicy(Gesture(), spec)
+        self.assertIn("visitor_relative_xy", policy.masks["wait_neutral"])
         policy.warmup(0, root, q)
         previous = None
         for tick in range(42):
