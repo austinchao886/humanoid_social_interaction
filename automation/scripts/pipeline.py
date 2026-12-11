@@ -10,6 +10,19 @@ from typing import Callable
 
 from automation.scripts import commands, dev_agent, git_ops, media, reviewer, run_requests
 
+# Labels show who wrote a message; unlabeled messages are the bot's own fixed text.
+CODEX_LABEL = "🛠 Codex："
+CLAUDE_LABEL = "🔍 Claude："
+RUN_LIMIT_QUESTION = "模擬執行次數已達上限，要繼續跑嗎？"
+
+
+def developer_text(report):
+    """Return the developer's question or summary, labelled unless the bot wrote it."""
+    text = report.question or report.summary
+    if text == RUN_LIMIT_QUESTION:
+        return text
+    return CODEX_LABEL + text
+
 
 @dataclass
 class Tools:
@@ -93,7 +106,7 @@ class TaskPipeline:
             report = self.call_developer(task, dev_agent.follow_up_prompt(results))
         if report.status == "needs_runs":
             return dev_agent.AgentReport("blocked", report.summary, report.commit_subject, report.pr_title,
-                                         report.pr_body, (), "模擬執行次數已達上限，要繼續跑嗎？",
+                                         report.pr_body, (), RUN_LIMIT_QUESTION,
                                          report.session_id)
         return report
 
@@ -132,13 +145,13 @@ class TaskPipeline:
             if task.status == "cancelled":
                 return
             if report.status == "blocked":
-                self.ask_owner(task, report.question or report.summary)
+                self.ask_owner(task, developer_text(report))
                 return
             worktree = Path(task.worktree)
             if self.tools.git.has_changes(worktree):
                 self.tools.git.commit_all(worktree, report.commit_subject)
             if not self.tools.git.changed_against_main(worktree):
-                self.ask_owner(task, "開發 Agent 沒有產生任何變更：\n" + report.summary)
+                self.ask_owner(task, "開發 Agent 沒有產生任何變更：\n" + CODEX_LABEL + report.summary)
                 return
             report, ready = self.fix_until_tests_pass(task, report)
             if not ready:
@@ -146,7 +159,7 @@ class TaskPipeline:
             self.publish(task, report)
             task = self.store.get(task_id)
             review = self.tools.review(self.settings, worktree, self.last_test_summary)
-            self.notify(task, reviewer.format_for_slack(review), broadcast=True)
+            self.notify(task, CLAUDE_LABEL + reviewer.format_for_slack(review), broadcast=True)
             if review.verdict == "approve":
                 self.store.update(task.id, status="review_passed")
                 self.notify(task, f"<@{self.owner_id}> PR #{task.pr_number} 審核通過，回覆「可以合併」我就同步 main、測試後合併。", broadcast=True)
@@ -173,7 +186,7 @@ class TaskPipeline:
             report = self.develop(task, dev_agent.follow_up_prompt(
                 "The container tests failed. Fix the cause and report again:\n" + summary))
             if report.status == "blocked":
-                self.ask_owner(task, report.question or report.summary)
+                self.ask_owner(task, developer_text(report))
                 return report, False
             if self.tools.git.has_changes(worktree):
                 self.tools.git.commit_all(worktree, report.commit_subject)
@@ -184,12 +197,12 @@ class TaskPipeline:
         worktree = Path(task.worktree)
         self.tools.git.push(worktree, task.branch)
         if task.pr_number:
-            self.notify(task, f"已更新 PR #{task.pr_number}：\n{report.summary}")
+            self.notify(task, f"已更新 PR #{task.pr_number}：\n{CODEX_LABEL}{report.summary}")
             return
         body = report.pr_body + f"\n\nOpened by the Slack developer agent for task {task.id}."
         number = self.tools.git.open_pull_request(worktree, task.branch, report.pr_title, body)
         self.store.update(task.id, pr_number=number)
-        self.notify(task, f"開了 PR #{number}，交給審核：\n{report.summary}", broadcast=True)
+        self.notify(task, f"開了 PR #{number}，交給審核：\n{CODEX_LABEL}{report.summary}", broadcast=True)
         changed = self.tools.git.changed_against_main(worktree)
         self.share(task, media.committed_media(worktree, changed), f"PR #{number} 裡的影片和圖")
 

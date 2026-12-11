@@ -12,7 +12,7 @@ import subprocess
 import threading
 
 from automation.scripts import commands
-from automation.scripts.pipeline import TaskPipeline
+from automation.scripts.pipeline import CODEX_LABEL, TaskPipeline
 from automation.scripts.settings import load_secrets, load_settings
 from automation.scripts.task_store import TaskStore
 from common.scripts.workspace import WORKSPACE_ROOT
@@ -123,7 +123,7 @@ class SlackBot:
     def handle(self, command, channel, thread_ts, task):
         if command.kind == "discuss":
             answer = discuss(self.settings, command.text, self.thread_history(channel, thread_ts))
-            self.post(channel, thread_ts, answer, broadcast=True)
+            self.post(channel, thread_ts, CODEX_LABEL + answer, broadcast=True)
         elif command.kind == "new_task":
             if self.store.get(task.id).status != "cancelled":
                 self.pipeline.start(task)

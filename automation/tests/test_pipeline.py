@@ -123,7 +123,8 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(task.branch, "codex/agent-1-add-x")
         self.assertIn(("pr", "Add x"), self.git.calls)
         self.assertIn("可以合併", self.messages[-1])
-        self.assertTrue(any("開了 PR #12" in text for text in self.broadcasts))
+        self.assertTrue(any("開了 PR #12" in text and "🛠 Codex：完成" in text for text in self.broadcasts))
+        self.assertTrue(any(text.startswith("🔍 Claude：") for text in self.broadcasts))
         self.assertFalse(any("開始處理" in text for text in self.broadcasts))
 
     def test_review_changes_loop_stops_at_the_limit(self):
@@ -177,7 +178,7 @@ class PipelineTests(unittest.TestCase):
         self.pipeline.start(self.task)
 
         self.assertEqual(self.store.get(self.task.id).status, "waiting_owner")
-        self.assertIn("Dataset Contract", self.messages[-1])
+        self.assertIn("🛠 Codex：要改 Dataset Contract 嗎？", self.messages[-1])
 
     def test_merge_syncs_tests_and_merges(self):
         task = self.store.update(self.task.id, pr_number=12, branch="codex/agent-1-add-x",

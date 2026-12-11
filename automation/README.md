@@ -47,7 +47,8 @@ earlier messages of that thread as context, and changes nothing. A `任務：` m
 discussion thread starts a task there. Messages from other people, bots and edits are ignored,
 as is everything outside the configured channel.
 
-Progress stays in the task thread. A new pull request, a review verdict, a question for the
+Messages written by the developer start with `🛠 Codex：` and the reviewer's verdicts with
+`🔍 Claude：`. Unlabelled messages are the bot's own fixed status text. Progress stays in the task thread. A new pull request, a review verdict, a question for the
 owner, a failure and a merge are also sent to the channel, so they show without opening the
 thread. Videos and figures a simulation produces, and those committed in a new pull request,
 are uploaded to the task thread (up to six per step). Only one task runs at a time, because simulations share one GPU.
