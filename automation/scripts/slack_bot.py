@@ -50,11 +50,12 @@ class SlackBot:
         self.pipeline = TaskPipeline(settings, self.store, self.post_to_task, self.owner_id)
         self.work = queue.Queue()
 
-    def post(self, channel, thread_ts, text):
-        self.web.chat_postMessage(channel=channel, thread_ts=thread_ts, text=text[:3900])
+    def post(self, channel, thread_ts, text, broadcast=False):
+        self.web.chat_postMessage(channel=channel, thread_ts=thread_ts, text=text[:3900],
+                                  reply_broadcast=broadcast)
 
-    def post_to_task(self, task, text):
-        self.post(task.channel, task.thread_ts, f"[任務 {task.id}] {text}")
+    def post_to_task(self, task, text, broadcast=False):
+        self.post(task.channel, task.thread_ts, f"[任務 {task.id}] {text}", broadcast)
 
     def receive(self, client, request):
         from slack_sdk.socket_mode.response import SocketModeResponse
@@ -93,7 +94,7 @@ class SlackBot:
 
     def handle(self, command, channel, thread_ts, task):
         if command.kind == "discuss":
-            self.post(channel, thread_ts, discuss(self.settings, command.text))
+            self.post(channel, thread_ts, discuss(self.settings, command.text), broadcast=True)
         elif command.kind == "new_task":
             if self.store.get(task.id).status != "cancelled":
                 self.pipeline.start(task)
@@ -115,7 +116,7 @@ class SlackBot:
                     continue
                 if task is not None:
                     self.store.update(task.id, status="failed")
-                self.post(channel, thread_ts, f"<@{self.owner_id}> 這一步失敗了：{str(error)[:800]}")
+                self.post(channel, thread_ts, f"<@{self.owner_id}> 這一步失敗了：{str(error)[:800]}", broadcast=True)
 
     def announce_interrupted(self):
         for task in self.store.mark_interrupted():

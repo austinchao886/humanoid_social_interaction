@@ -19,6 +19,9 @@ class Tools:
 
 
 class TaskPipeline:
+    """notify(task, text, broadcast=False) posts in the task thread. Broadcast messages (a new
+    PR, a review verdict, a question for the owner, a merge) also appear in the channel."""
+
     def __init__(self, settings, store, notify, owner_id, tools=None):
         self.settings = settings
         self.store = store
@@ -73,7 +76,7 @@ class TaskPipeline:
         self.tools.git.merge_pull_request(worktree, task.pr_number)
         self.tools.git.remove_worktree(self.settings.repository, worktree, task.branch)
         self.store.update(task.id, status="merged")
-        self.notify(task, f"PR #{task.pr_number} 已同步 main、測試通過並合併。")
+        self.notify(task, f"PR #{task.pr_number} 已同步 main、測試通過並合併。", broadcast=True)
 
     # ----- steps --------------------------------------------------------------------------
 
@@ -137,10 +140,10 @@ class TaskPipeline:
             self.publish(task, report)
             task = self.store.get(task_id)
             review = self.tools.review(self.settings, worktree, self.last_test_summary)
-            self.notify(task, reviewer.format_for_slack(review))
+            self.notify(task, reviewer.format_for_slack(review), broadcast=True)
             if review.verdict == "approve":
                 self.store.update(task.id, status="review_passed")
-                self.notify(task, f"<@{self.owner_id}> PR #{task.pr_number} 審核通過，回覆「可以合併」我就同步 main、測試後合併。")
+                self.notify(task, f"<@{self.owner_id}> PR #{task.pr_number} 審核通過，回覆「可以合併」我就同步 main、測試後合併。", broadcast=True)
                 return
             if task.review_rounds >= self.settings.max_review_rounds:
                 self.ask_owner(task, f"已來回修正 {task.review_rounds} 次仍未通過審核，需要你決定。")
@@ -180,11 +183,11 @@ class TaskPipeline:
         body = report.pr_body + f"\n\nOpened by the Slack developer agent for task {task.id}."
         number = self.tools.git.open_pull_request(worktree, task.branch, report.pr_title, body)
         self.store.update(task.id, pr_number=number)
-        self.notify(task, f"開了 PR #{number}，交給審核：\n{report.summary}")
+        self.notify(task, f"開了 PR #{number}，交給審核：\n{report.summary}", broadcast=True)
 
     def ask_owner(self, task, text):
         self.store.update(task.id, status="waiting_owner")
-        self.notify(task, f"<@{self.owner_id}> {text}")
+        self.notify(task, f"<@{self.owner_id}> {text}", broadcast=True)
 
     def track(self, process):
         self.current_process = process

@@ -44,8 +44,11 @@ a task thread go to that task:
 
 A top-level message starting with `討論` opens a discussion thread instead of a task. Replies in
 that thread continue the discussion. Messages from other people, bots and edits are ignored,
-as is everything outside the configured channel. Only one task runs at a
-time, because simulations share one GPU.
+as is everything outside the configured channel.
+
+Progress stays in the task thread. A new pull request, a review verdict, a question for the
+owner, a failure and a merge are also sent to the channel, so they show without opening the
+thread. Only one task runs at a time, because simulations share one GPU.
 
 ## Install on the server
 

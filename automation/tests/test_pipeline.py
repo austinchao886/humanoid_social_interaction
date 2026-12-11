@@ -74,6 +74,7 @@ class PipelineTests(unittest.TestCase):
             max_review_rounds=2, max_run_rounds=2, max_test_fix_rounds=1,
             run_request_patterns=(EVALUATE,), run_timeout_s=5, test_command="tests", test_timeout_s=5)
         self.messages = []
+        self.broadcasts = []
         self.reports = []
         self.reviews = []
         self.prompts = []
@@ -88,8 +89,10 @@ class PipelineTests(unittest.TestCase):
         self.store.connection.close()
         self.folder.cleanup()
 
-    def fake_notify(self, task, text):
+    def fake_notify(self, task, text, broadcast=False):
         self.messages.append(text)
+        if broadcast:
+            self.broadcasts.append(text)
 
     def fake_develop(self, settings, worktree, prompt, session_id=None, register_process=None):
         self.prompts.append(prompt)
@@ -116,6 +119,8 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(task.branch, "codex/agent-1-add-x")
         self.assertIn(("pr", "Add x"), self.git.calls)
         self.assertIn("可以合併", self.messages[-1])
+        self.assertTrue(any("開了 PR #12" in text for text in self.broadcasts))
+        self.assertFalse(any("開始處理" in text for text in self.broadcasts))
 
     def test_review_changes_loop_stops_at_the_limit(self):
         self.reports = [report(), report(), report()]
