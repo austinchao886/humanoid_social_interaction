@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "failures": [],
+  "initial_distance_m": 1.9999999999999998,
+  "minimum_distance_m": 0.8605752533581449,
+  "final_distance_m": 0.8736780652420648,
+  "stop_command_s": 2.58,
+  "stop_distance_m": 0.9842534595625816,
+  "settled_interval_s": [
+    3.585,
+    12.0
+  ],
+  "settled_duration_s": 8.415
+}

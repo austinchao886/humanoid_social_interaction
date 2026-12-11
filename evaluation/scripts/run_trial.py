@@ -8,14 +8,12 @@ import math
 from pathlib import Path
 
 import numpy as np
-import torch
 
 from execution_backend.sim.scripts.simulator import create_simulator, prepare_sim_config
 from execution_backend.sim.scripts.g1_simulation import G1Simulation
 from evaluation.scripts.scenarios import CONFIG, load_settings, visitor_position_keyframes
 from evaluation.scripts.manual import ManualControls, StartupCancelled
 from common.scripts.json_files import write_json
-from motion_models.scripts.masked_inference import MaskedReferencePolicy
 from robot_control.sonic.scripts.config import load_configuration
 from robot_control.sonic.scripts.reference_stream import CONTROL_HZ
 from robot_control.sonic.scripts.sim_session import open_sim_session
@@ -248,16 +246,40 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
 def run(out, settings_path):
     settings = load_settings(settings_path)
     out = out.resolve()
+    planner = "planner_approach" in settings
+    if planner:
+        from evaluation.scripts.planner_approach import measure, validate_settings
+
+        validate_settings(settings)
     backend_path = prepare_sim_config(scene=settings["scene"], output_dir=out)
+    config = load_configuration(ROOT, backend_path=backend_path,
+                                bootstrap_override=str((out / "bootstrap").relative_to(ROOT)))
+    if config["errors"]:
+        raise ValueError(config["errors"])
+    if planner:
+        with ExitStack() as stack:
+            sim = create_simulator(backend_path, gui=False)
+            stack.callback(sim.close)
+            physics = G1Simulation(sim, out / "bootstrap/stand", CONTROL_HZ)
+            tracker = stack.enter_context(open_sim_session(config, out, planner_only=True))
+            tracker.wait_initialized(lambda: physics.step(hold=True))
+            tracker.enter_control(lambda: physics.step(hold=True))
+            physics.advance_for(3.5, hold=True)
+            physics.wait_for_standing()
+            summary = measure(physics, tracker, out, settings)
+        summary["settings"] = settings
+        write_json(out / "trial.json", summary, indent=2)
+        print(summary, flush=True)
+        return
+
+    import torch
+    from motion_models.scripts.masked_inference import MaskedReferencePolicy
+
     manual = ManualControls(out, settings) if settings.get("mode") == "manual" else None
     if manual:
         manual.check_startup()
     demo = settings.get("demonstration_reference")
     source = ROOT / (demo or settings["checkpoint"])
-    config = load_configuration(ROOT, backend_path=backend_path,
-                                bootstrap_override=str((out / "bootstrap").relative_to(ROOT)))
-    if config["errors"]:
-        raise ValueError(config["errors"])
     with ExitStack() as stack:
         sim = create_simulator(backend_path, gui=False)
         stack.callback(sim.close)

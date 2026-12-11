@@ -9,6 +9,8 @@ On the Linux workstation host, start from the workspace root. A manual or script
 - Gesture scoring data. The [wave and beckon manifest](../data_collection/data/datasets/wave_greet_beckon_recovery_v2/manifest.jsonl) is tracked in Git. Provision the episode metadata and trajectory arrays it references under `data_collection/data/processed/multi_skill/wave_greet_beckon_recovery_v2/`. Before MuJoCo or SONIC starts, the evaluation worker reads the metadata and prepares its posture reference from the single-skill, non-recovery episodes. Both skills need usable training and validation examples. If data is missing, the worker reports the path. Listing scenarios and rendering a saved trajectory work independently of this dataset.
 - A standing clip. The default directory is `evaluation/assets/standing/greet26-v1-front`, which Git ignores; provision the complete `greet26-v1-front` clip directory there. For a different clip, export `EVALUATION_STAND_CLIP=/absolute/path/to/clip` in the host shell before launching the console or scripted trial. Point it to the complete clip directory. The launcher checks for `body_pos.csv` before creating a scripted trial.
 
+When the default standing clip or SONIC vendor directory is absent from a task worktree, the launcher uses the corresponding files from `HUMANOID_MAIN_CHECKOUT` (default `~/Documents/humanoid_motion_ws`) as read-only mounts. Use a main checkout provisioned at the same SONIC gitlink, or explicitly set `EVALUATION_STAND_CLIP` and `APPROACH_VENDOR`.
+
 ## Open the Web console
 
 ```bash
@@ -81,6 +83,14 @@ The same clip options apply to a comparison. Completed open-floor G1 runs from t
 From the root of the materialized terminal-approach workspace on the simulation host, run `bash evaluation/run_files/test_teacher_turn.sh torso30_replay paced left 1`. The launcher creates a fresh output directory. Use `right` for the other placement, `baseline` for the current Teacher and a new repeat number for each fresh simulation. In the pinned SONIC environment run `python -m evaluation.scripts.assess_torso_turn_probe evaluation/outputs/torso30_replay` to score the completed runs. Acceptance requires 2 s of uninterrupted torso alignment within 15°, horizontal distance in 0.80–1.00 m throughout, and zero visitor contact. See the [runtime prerequisites, replay and results](experiments/torso30_teacher_v1/README.md).
 
 ## Terminal approach from 2 m
+
+For the native SONIC planner without a checkpoint, run this from the workstation host at the workspace root. Use the pinned SONIC image and standing clip described above. Gesture datasets are not required.
+
+```bash
+bash evaluation/run_files/evaluate.sh --config evaluation/experiments/planner_approach_v1/config.yaml
+```
+
+Each invocation starts a fresh isolated MuJoCo simulation and prints a separate `evaluation/outputs/planner_approach_<timestamp>/` directory. Read `planner_metrics.json` for the pass result and braking evidence. See the [static planner experiment](experiments/planner_approach_v1/README.md) for the three-repeat procedure, scoring and artifacts.
 
 The [terminal approach evaluation](experiments/approach_terminal_v1/README.md) compares the step-1200 parent and two independently archived snapshots against a stationary visitor. The report provides the host rollout command, packet audit, synchronized MuJoCo replay and distance/facing curves.
 
