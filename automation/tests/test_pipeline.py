@@ -82,7 +82,9 @@ class PipelineTests(unittest.TestCase):
         self.test_results = []
         self.git = FakeGit(self.worktree)
         tools = Tools(develop=self.fake_develop, review=self.fake_review, run_command=self.fake_run, git=self.git)
-        self.pipeline = TaskPipeline(self.settings, self.store, self.fake_notify, "U1", tools)
+        self.shared = []
+        self.pipeline = TaskPipeline(self.settings, self.store, self.fake_notify, "U1", tools,
+                                     share_files=lambda task, paths, comment: self.shared.append(paths))
         self.task = self.store.create("C1", "1.0", "Add x")
 
     def tearDown(self):
@@ -103,6 +105,8 @@ class PipelineTests(unittest.TestCase):
 
     def fake_run(self, command, worktree, timeout):
         self.commands.append(command)
+        if command.startswith("bash evaluation"):
+            (worktree / "trial.mp4").write_bytes(b"video")
         returncode = self.test_results.pop(0) if command == "tests" else 0
         return RunResult(command, returncode, "tail")
 
@@ -146,6 +150,7 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(self.commands[0], allowed)
         self.assertNotIn("rm -rf /", self.commands)
         self.assertIn("REFUSED rm -rf /", self.prompts[1])
+        self.assertEqual([path.name for path in self.shared[0]], ["trial.mp4"])
 
     def test_failing_tests_go_back_to_the_developer_then_the_owner(self):
         self.reports = [report(), report()]

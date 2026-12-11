@@ -5,9 +5,10 @@ The Slack client, agents and git steps are passed in, so tests can replace them.
 
 from dataclasses import dataclass
 from pathlib import Path
+import time
 from typing import Callable
 
-from automation.scripts import commands, dev_agent, git_ops, reviewer, run_requests
+from automation.scripts import commands, dev_agent, git_ops, media, reviewer, run_requests
 
 
 @dataclass
@@ -20,12 +21,14 @@ class Tools:
 
 class TaskPipeline:
     """notify(task, text, broadcast=False) posts in the task thread. Broadcast messages (a new
-    PR, a review verdict, a question for the owner, a merge) also appear in the channel."""
+    PR, a review verdict, a question for the owner, a merge) also appear in the channel.
+    share_files(task, paths, comment) uploads videos and figures to the task thread."""
 
-    def __init__(self, settings, store, notify, owner_id, tools=None):
+    def __init__(self, settings, store, notify, owner_id, tools=None, share_files=None):
         self.settings = settings
         self.store = store
         self.notify = notify
+        self.share_files = share_files
         self.owner_id = owner_id
         self.tools = tools or Tools()
         self.current_process = None
@@ -110,8 +113,11 @@ class TaskPipeline:
                 lines.append(f"REFUSED {request}: {error}")
                 continue
             self.notify(task, f"執行模擬：`{command}`")
+            started = time.time() - 1.0  # File timestamps can trail the system clock slightly.
             result = self.tools.run_command(command, Path(task.worktree), self.settings.run_timeout_s)
             lines.append(f"$ {result.command}\nexit {result.returncode}\n{result.output_tail}")
+            produced = media.new_media(Path(task.worktree), started)
+            self.share(task, produced, f"模擬結果：`{command}`（exit {result.returncode}）")
         return "Results of your run requests:\n\n" + "\n\n".join(lines)
 
     def run_tests(self, task):
@@ -184,6 +190,12 @@ class TaskPipeline:
         number = self.tools.git.open_pull_request(worktree, task.branch, report.pr_title, body)
         self.store.update(task.id, pr_number=number)
         self.notify(task, f"開了 PR #{number}，交給審核：\n{report.summary}", broadcast=True)
+        changed = self.tools.git.changed_against_main(worktree)
+        self.share(task, media.committed_media(worktree, changed), f"PR #{number} 裡的影片和圖")
+
+    def share(self, task, paths, comment):
+        if paths and self.share_files:
+            self.share_files(task, paths, comment)
 
     def ask_owner(self, task, text):
         self.store.update(task.id, status="waiting_owner")

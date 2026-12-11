@@ -56,7 +56,8 @@ class SlackBot:
         self.socket = SocketModeClient(app_token=secrets["app_token"], web_client=self.web)
         settings.state_file.parent.mkdir(parents=True, exist_ok=True)
         self.store = TaskStore(settings.state_file)
-        self.pipeline = TaskPipeline(settings, self.store, self.post_to_task, self.owner_id)
+        self.pipeline = TaskPipeline(settings, self.store, self.post_to_task, self.owner_id,
+                                     share_files=self.upload_to_task)
         self.work = queue.Queue()
 
     def post(self, channel, thread_ts, text, broadcast=False):
@@ -69,6 +70,17 @@ class SlackBot:
         messages = replies.get("messages", [])[:-1]
         return [("Dispatch" if message.get("bot_id") else "使用者", message.get("text", ""))
                 for message in messages]
+
+    def upload_to_task(self, task, paths, comment):
+        """Upload videos and figures to the task thread; report instead of failing the task."""
+        uploads = [{"file": str(path), "title": path.name} for path in paths]
+        try:
+            self.web.files_upload_v2(channel=task.channel, thread_ts=task.thread_ts, file_uploads=uploads,
+                                     initial_comment=f"[任務 {task.id}] {comment}")
+        except Exception as error:  # A missing files:write scope must not stop the task.
+            LOG.warning("Upload failed: %s", error)
+            names = ", ".join(path.name for path in paths)
+            self.post_to_task(task, f"{comment}：{names}（上傳失敗，請確認 Slack app 有 files:write 權限）")
 
     def post_to_task(self, task, text, broadcast=False):
         self.post(task.channel, task.thread_ts, f"[任務 {task.id}] {text}", broadcast)

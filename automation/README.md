@@ -49,7 +49,8 @@ as is everything outside the configured channel.
 
 Progress stays in the task thread. A new pull request, a review verdict, a question for the
 owner, a failure and a merge are also sent to the channel, so they show without opening the
-thread. Only one task runs at a time, because simulations share one GPU.
+thread. Videos and figures a simulation produces, and those committed in a new pull request,
+are uploaded to the task thread (up to six per step). Only one task runs at a time, because simulations share one GPU.
 
 ## Install on the server
 
@@ -60,7 +61,8 @@ workspace root.
    ("From scratch"), then:
    - **Socket Mode:** enable it and create an App-Level Token with `connections:write`
      (`xapp-...`).
-   - **OAuth & Permissions, Bot Token Scopes:** `chat:write`, plus `groups:history` for a
+   - **OAuth & Permissions, Bot Token Scopes:** `chat:write`, `files:write` (videos and
+     figures), plus `groups:history` for a
      private channel or `channels:history` for a public one. Install the app to the workspace
      and copy the Bot User OAuth Token (`xoxb-...`). Reinstall after adding a scope.
    - **Event Subscriptions, Subscribe to bot events:** `message.groups` for a private channel,
