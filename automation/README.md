@@ -88,7 +88,8 @@ workspace root.
 
    This creates a virtual environment in `~/.local/share/humanoid-agents/venv`. It checks out
    `origin/main` in the runtime worktree `~/Documents/.worktrees/agent-runtime` and installs the
-   unit files from [systemd/](systemd/). It does not stop or start anything.
+   unit files from [systemd/](systemd/). It does not stop or start anything. Pass
+   `--ref origin/<branch>` to run bot code that is not merged yet.
 5. **Start.** This needs the owner's approval.
 
    ```bash
