@@ -3,6 +3,9 @@
 /data_collection/data/processed/
 /data_collection/docs/migration/*.tar.gz
 /data_collection/docs/migration/collection_normalization_backup/
+# Provisioned inputs; see ARCHITECTURE.md (Current integration details).
+/motion_models/priors/
+/evaluation/assets/
 __pycache__/
 *.py[cod]
 .DS_Store
