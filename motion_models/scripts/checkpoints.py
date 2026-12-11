@@ -24,17 +24,17 @@ def list_compatible_checkpoints(required_skills, *, root=ROOT, scene=None):
     from execution_backend.sim.scripts.g1_simulation import read_joint_layout
     from motion_models.scripts.masked_flow import LABELS
     from motion_models.scripts.masked_inference import MaskedReferencePolicy
-    from motion_models.scripts.standing_hands import HAND_SKILLS, load_standing_policy
+    from motion_models.scripts.standing_hands import HAND_SKILLS, INVITE, load_standing_policy
 
     skills = sorted(set(required_skills))
-    if not skills or any(skill not in {*LABELS, *HAND_SKILLS} for skill in skills):
+    if not skills or any(skill not in {*LABELS, *HAND_SKILLS, INVITE} for skill in skills):
         return []
 
     names, limits = read_joint_layout(root, scene)
     matches = []
     for path in _checkpoint_files(root):
         try:
-            if set(skills).intersection(HAND_SKILLS):
+            if set(skills).intersection((*HAND_SKILLS, INVITE)):
                 policy = load_standing_policy(path, names, limits)
             else:
                 policy = MaskedReferencePolicy(path, names, limits, first_skill=skills[0])

@@ -46,6 +46,9 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
     xy = visitor["position_xy_m"]
     position_times, xs, ys = np.asarray(visitor_position_keyframes(visitor, settings["duration_s"])).T
     times, headings = np.array(settings["visitor"]["yaw_keyframes_deg"]).T
+    invite_inputs = {}
+    if settings.get("invite_evaluation"):
+        invite_inputs = dict(exhibit_xy=physics.data.body("invite_exhibit").xpos[:2].copy())
     rows = defaultdict(list)
     starts = []
     count = round(settings["duration_s"] * CONTROL_HZ)
@@ -176,6 +179,7 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
                 torso_yaw=state.torso_yaw,
                 observation_time_s=state.physics_time_s,
                 allow_replan=allow_replan,
+                **invite_inputs,
             )
             if feedback is not None and (pair is None or tick >= pair.fork):
                 reference = feedback.update(reference, tick, state.root_pose, state.root_velocity,

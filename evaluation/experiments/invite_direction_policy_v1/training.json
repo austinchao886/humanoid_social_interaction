@@ -1,0 +1,86 @@
+{
+  "settings": {
+    "prior": "motion_models/outputs/standing_visitor_mask_v3/checkpoint.pt",
+    "collection": "data_collection/data/processed/invite_to_exhibit/invite_semicircle_v1",
+    "rehearsal": "data_collection/data/datasets/standing_gesture_switches_v2",
+    "development_holdout_group": "fork-45",
+    "seed": 26,
+    "updates": 5500,
+    "learning_rate": 0.0007
+  },
+  "selected_updates": 5500,
+  "holdout_group": "fork-45",
+  "development_train_episodes": 22,
+  "development_val_ids": [
+    "left_00_b",
+    "left_15_b",
+    "left_30_c",
+    "left_75_b",
+    "right_30_b",
+    "right_45_b"
+  ],
+  "validation_history": [
+    {
+      "step": 500,
+      "holdout_reference_mae_rad": 0.05349022522568703
+    },
+    {
+      "step": 1000,
+      "holdout_reference_mae_rad": 0.02827688306570053
+    },
+    {
+      "step": 1500,
+      "holdout_reference_mae_rad": 0.02409171126782894
+    },
+    {
+      "step": 2000,
+      "holdout_reference_mae_rad": 0.020982109010219574
+    },
+    {
+      "step": 2500,
+      "holdout_reference_mae_rad": 0.020326286554336548
+    },
+    {
+      "step": 3000,
+      "holdout_reference_mae_rad": 0.020707201212644577
+    },
+    {
+      "step": 3500,
+      "holdout_reference_mae_rad": 0.019257301464676857
+    },
+    {
+      "step": 4000,
+      "holdout_reference_mae_rad": 0.018779423087835312
+    },
+    {
+      "step": 4500,
+      "holdout_reference_mae_rad": 0.01886015012860298
+    },
+    {
+      "step": 5000,
+      "holdout_reference_mae_rad": 0.018790677189826965
+    },
+    {
+      "step": 5500,
+      "holdout_reference_mae_rad": 0.018683766946196556
+    }
+  ],
+  "final_fit_episodes": 28,
+  "rehearsal_test_joint_mae_rad": {
+    "v3": {
+      "offer_handshake": 0.0038863257504999638,
+      "retract_hand": 0.0028244899585843086,
+      "wait_neutral": 0.0019194487249478698
+    },
+    "candidate": {
+      "offer_handshake": 0.00459452485665679,
+      "retract_hand": 0.0030802441760897636,
+      "wait_neutral": 0.0019034791039302945
+    }
+  },
+  "frozen_gesture_verified": true,
+  "prior_sha256": "3492b87acbcc2291d3ce7747f92b0c7595ffa57547326687e2c6a7f859a96367",
+  "collection_sha256": "26669c5f5d8495b962ed5bd4dee84dedfa361bed50df2798e888de7cd379585c",
+  "rehearsal_manifest_sha256": "582c4577e5e28aa4f7be2da2a3cc678afe262e0c0461726732a5f614c7d255dc",
+  "checkpoint_sha256": "d2f6108325eb345a82be051747c53e7ed63d940355d89e8d13d75edb91d1ca1a"
+}

@@ -41,9 +41,6 @@ Update the document whose answer changes, in the same change as the code or expe
 - **Runnable tools.** Put Bash entry points in the owning component's `run_files/`. For a user-facing tool, document a directly runnable command such as `bash evaluation/run_files/evaluate.sh --scenario turn_in_place`. In the module README, state the working directory and whether the command runs on the host or inside the SONIC container. Use a workspace-level `run_files/` for tools shared across the whole project.
 - **Configuration.** Put user-editable module defaults in the owning component's `config/config.yaml`. Keep dataset manifests, contracts and trial artifacts in their established formats.
 - **Readability.** Use descriptive names, four-space Python indentation and one statement per line. Separate setup, action and assertions in tests. Split dense control flow into steps a reader can follow.
-- **JSON files.** Use `common.scripts.json_files.read_json` and `write_json` to read and write JSON documents. Preserve the separate line-oriented encoding for JSONL manifests.
-- **Shell and Python.** Keep embedded Python in `run_files/*.sh` to a few lines. Put longer logic in the owning module's `scripts/` directory and call it with `python3 -m`. Add tests for every new `scripts/*.py` in the same PR.
-- **Skill settings.** Validate shared configuration independently of skill-specific requirements. Dispatch the latter only for the relevant skill.
 - **Communication.** Lead with the conclusion. Default to a short reply, usually three to six points. When asked for a code walkthrough, start at the actual entry point and trace the calls in execution order.
 
 ## Experiment code changes
@@ -83,3 +80,17 @@ Earlier experiment patches were moved into the source; the original files remain
 - Preserve data and provenance. Formatting/refactoring does not authorize data
   migration, controller startup, container restart, simulation or physical motion.
 - Keep third-party sources and unrelated user changes outside routine refactors.
+- Read and write JSON with `read_json` and `write_json` from
+  `common.scripts.json_files`, not `json.loads(path.read_text())` or a local writer.
+  Line-oriented formats such as `.jsonl` may still use `json.dumps` per record.
+- Keep `run_files/*.sh` to argument handling, environment setup and calls to
+  `python3 -m <module>.scripts.<name>`. Logic beyond a one-line expression, such as
+  checking whether a trial is complete, belongs in the owning module's `scripts/`
+  with tests, not in an inline `python3 - <<EOF` heredoc or `python3 -c` block.
+- Add tests for every new `scripts/*.py` file in the same PR. Cover the public
+  functions, the output format and the rejection of invalid input, using small
+  synthetic inputs that run offline in the SONIC container without recorded data.
+- Keep generic settings and switches generic. A setting such as
+  `demonstration_reference` must not accept only one skill. Write the generic checks
+  once and dispatch skill-specific requirements by skill name, so another skill can
+  reuse the switch without editing the generic path.

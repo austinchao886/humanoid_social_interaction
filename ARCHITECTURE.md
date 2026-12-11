@@ -30,6 +30,8 @@ For the [standing greeting experiment](evaluation/experiments/standing_hand_skil
 
 For the [exhibit invitation preview](evaluation/experiments/invite_exhibit_demo_v1/README.md), Data Collection composes a named reference from measured turn steps and an exhibit-directed arm pose. Evaluation streams that reference through Robot Control and records the free MuJoCo response using the same scripted loop.
 
+For the [learned exhibit invitation](evaluation/experiments/invite_direction_policy_v1/README.md), Evaluation provides the measured root pose and the scene exhibit position to the standing policy. Motion Models encodes the unit direction in the entry pelvis frame and generates the same named trajectory windows as the other skills. Evaluation scores the free MuJoCo motion against the exhibit and foot contacts.
+
 For the [near-visitor simulation probe](evaluation/experiments/torso30_teacher_v1/README.md), Evaluation restores the archived learner stance and measures the free simulation. Data Collection supplies the [native Teacher navigation command](data_collection/scripts/near_visitor_teacher.py), which Evaluation passes to the existing Robot Control planner interface.
 
 ## Six modules and their interfaces
