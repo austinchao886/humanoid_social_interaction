@@ -63,7 +63,11 @@ class SlackBot:
         if request.type != "events_api":
             return
         event = request.payload.get("event", {})
-        if not commands.is_owner_message(event, self.owner_id, self.channel_id):
+        accepted = commands.is_owner_message(event, self.owner_id, self.channel_id)
+        LOG.info("Event %s/%s in %s from %s: %s", event.get("type"), event.get("subtype", "-"),
+                 event.get("channel"), event.get("user") or event.get("bot_id"),
+                 "accepted" if accepted else "ignored")
+        if not accepted:
             return
         if not self.store.first_time_seen(request.payload["event_id"]):
             return
