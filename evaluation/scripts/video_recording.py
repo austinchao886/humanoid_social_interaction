@@ -68,7 +68,8 @@ def load_recording(folder):
             trial = read_json(folder / "trial.json")
             settings = trial["settings"]
             scene = ReplayScene(settings["scene"])
-            title = ("demonstration replay" if settings.get("demonstration_reference")
+            title = ("SONIC native planner" if "planner_approach" in settings
+                     else "demonstration replay" if settings.get("demonstration_reference")
                      else Path(settings["checkpoint"]).parent.name)
             if "handshake_demo" in settings:
                 title = "wave model + handshake demonstration"
@@ -77,7 +78,7 @@ def load_recording(folder):
             recording = Recording(
                 scene, title, data["time_s"], 1 / trial["nominal_hz"], data["qpos"],
                 data["visitor_xy_yaw"], data["requested_skill"], data.get("accepted_skill"),
-                None, settings.get("mode") == "manual",
+                data.get("collision"), settings.get("mode") == "manual",
             )
             if trial["samples"] != len(recording.times):
                 raise ValueError(f"Recorded sample count disagrees with trial.json: {folder}")

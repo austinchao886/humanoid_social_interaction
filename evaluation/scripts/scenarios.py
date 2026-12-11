@@ -65,6 +65,8 @@ DEMONSTRATION_REVIEWS = {"invite_to_exhibit": invite_review_mode}
 
 
 def review_mode(settings):
+    if "planner_approach" in settings:
+        return "planner_approach"
     if settings.get("capture_only"):
         return "capture"
     if settings.get("invite_evaluation"):
@@ -79,6 +81,13 @@ def review_mode(settings):
 
 def prepare_trial(path, scenario, checkpoint, pilot_route=None, yield_route=None, approach_feedback=False):
     settings = load_settings(path, scenario)
+    planner = "planner_approach" in settings
+    if planner:
+        from evaluation.scripts.planner_approach import validate_settings
+
+        if checkpoint is not None or pilot_route or yield_route or approach_feedback:
+            raise ValueError("Planner approach cannot use policy or route overrides")
+        validate_settings(settings)
     if approach_feedback:
         if yield_route not in settings.get("feedback_routes", {}):
             raise ValueError("Choose a configured --yield-route for --approach-feedback")
@@ -148,22 +157,25 @@ def prepare_trial(path, scenario, checkpoint, pilot_route=None, yield_route=None
         raise ValueError("Unknown checkpoint skill in schedule")
     if skills[-1]["time_s"] >= duration:
         raise ValueError("Each skill needs a supported name and time before the end of the trial")
-    visitor = settings["visitor"]
-    visitor_position_keyframes(visitor, duration)
-    headings = visitor["yaw_keyframes_deg"]
-    validate_timeline([time for time, _ in headings], duration, "yaw keyframes")
-    if not all(math.isfinite(angle) for _, angle in headings):
-        raise ValueError("Visitor yaw must be finite")
+    if not planner:
+        visitor = settings["visitor"]
+        visitor_position_keyframes(visitor, duration)
+        headings = visitor["yaw_keyframes_deg"]
+        validate_timeline([time for time, _ in headings], duration, "yaw keyframes")
+        if not all(math.isfinite(angle) for _, angle in headings):
+            raise ValueError("Visitor yaw must be finite")
 
     if checkpoint is not None:
         resolved = (ROOT / checkpoint).resolve(strict=True)
         settings["checkpoint"] = str(resolved.relative_to(ROOT))
-    for key in (("scene",) if demo else ("checkpoint", "scene")):
+    for key in (("scene",) if demo or planner else ("checkpoint", "scene")):
         if not (ROOT / settings[key]).is_file():
             raise ValueError(f"Missing {key}: {settings[key]}")
 
     name = settings.get("scenario")
-    if name not in scenario_names() and not (pilot_route or yield_route):
+    if planner:
+        name = "planner_approach"
+    elif name not in scenario_names() and not (pilot_route or yield_route):
         name = "scripted"
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     output = Path("evaluation/outputs") / f"{name}_{stamp}"

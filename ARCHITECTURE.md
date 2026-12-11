@@ -34,6 +34,8 @@ For the [learned exhibit invitation](evaluation/experiments/invite_direction_pol
 
 For the [near-visitor simulation probe](evaluation/experiments/torso30_teacher_v1/README.md), Evaluation restores the archived learner stance and measures the free simulation. Data Collection supplies the [native Teacher navigation command](data_collection/scripts/near_visitor_teacher.py), which Evaluation passes to the existing Robot Control planner interface.
 
+For the [static planner approach](evaluation/experiments/planner_approach_v1/README.md), Evaluation places the visitor relative to the measured standing pelvis, computes radial braking from Backend feedback and sends navigation commands directly to Robot Control. This path does not generate or replay a Motion Reference.
+
 ## Six modules and their interfaces
 
 | Module | Responsibility and outputs | Interfaces and dependencies |
@@ -58,7 +60,7 @@ This index records interfaces a caller in another module can rely on. Module REA
 | Execution Backend | Evaluation | [prepare_sim_config() and create_simulator()](execution_backend/sim/scripts/simulator.py) prepare a shared trial configuration and create the simulation. [G1Simulation](execution_backend/sim/scripts/g1_simulation.py) exposes joint names and limits, startup stepping and standing checks, `read_state()` and `advance_control_tick()`. Evaluation sets the visitor through [set_pose()](execution_backend/sim/scripts/visitor.py). |
 | Execution Backend | Motion Models | [read_joint_layout()](execution_backend/sim/scripts/g1_simulation.py) supplies the ordered G1 joints and limits for checkpoint compatibility checks and mask diagnostics. |
 | Execution Backend | Evaluation | [ReplayScene and CameraView](execution_backend/sim/scripts/scene_renderer.py) support pose-size validation, named-joint reconstruction and rendering. Open a renderer, call `set_pose()` once per snapshot, then `render()` for each view. |
-| Robot Control | Evaluation | [load_configuration()](robot_control/sonic/scripts/config.py) prepares SONIC settings. [open_sim_session()](robot_control/sonic/scripts/sim_session.py) owns controller lifetime and exposes `wait_initialized()`, `enter_control()`, `enable_streaming()`, `check_running()` and session `send_reference(window)`. |
+| Robot Control | Evaluation | [load_configuration()](robot_control/sonic/scripts/config.py) prepares SONIC settings. [open_sim_session()](robot_control/sonic/scripts/sim_session.py) owns controller lifetime and exposes `wait_initialized()`, `enter_control()`, `enable_streaming()`, `check_running()` and session `send_reference(window)`. Evaluation's native planner route uses the same session's `send_planner_command(mode, movement, facing, speed)`. |
 | Robot Control | Data Collection replay | The [reference stream](robot_control/sonic/scripts/reference_stream.py) exposes `open_reference_stream()` and publisher `send_reference(socket, ...)` for an already-running tracker. Replay and Evaluation use its `CONTROL_HZ` timing constant. |
 
 Evaluation's current callers are operators and its own Web console. See the [Evaluation README](evaluation/README.md) for entry points. Teleoperation's planned output is described above.

@@ -1,0 +1,9 @@
+dds:
+  config: execution_backend/sim/cyclonedds.xml
+  domain: 73
+  interface: lo
+  lowcmd_topic: rt/lowcmd
+  lowstate_topic: rt/lowstate
+  secondary_imu_topic: rt/secondary_imu
+mode: sim
+scene: execution_backend/sim/scenes/g1_visitor.xml

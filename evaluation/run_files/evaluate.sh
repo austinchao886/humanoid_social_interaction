@@ -20,10 +20,21 @@ print(s["image_id"], s["workdir"], s["virtual_env"], sep="\n")')
 container_root="${profile[1]}"
 sonic_python="${profile[2]}/bin/python"
 vendordir=third_party/GR00T-WholeBodyControl
+main_checkout="${HUMANOID_MAIN_CHECKOUT:-$HOME/Documents/humanoid_motion_ws}"
 vendor="${APPROACH_VENDOR:-$workspace/$vendordir}"
+if [[ -z "${APPROACH_VENDOR:-}" && ! -d "$vendor/gear_sonic" ]]; then
+    vendor="$main_checkout/$vendordir"
+fi
 # Reuse the standing initialization clip used for the checkpoint's benchmark.
-standing_clip="${EVALUATION_STAND_CLIP:-$workspace/evaluation/assets/standing/greet26-v1-front}"
-test -f "$standing_clip/body_pos.csv"
+standing_dir=evaluation/assets/standing/greet26-v1-front
+standing_clip="${EVALUATION_STAND_CLIP:-$workspace/$standing_dir}"
+if [[ -z "${EVALUATION_STAND_CLIP:-}" && ! -f "$standing_clip/body_pos.csv" ]]; then
+    standing_clip="$main_checkout/$standing_dir"
+fi
+if [[ ! -f "$standing_clip/body_pos.csv" || ! -d "$vendor/gear_sonic" ]]; then
+    printf 'Missing simulation assets. Standing clip: %s; SONIC vendor: %s\n' "$standing_clip" "$vendor" >&2
+    exit 1
+fi
 if [[ "${1:-}" == "--manual-run" ]]; then
     trial_id="${2:?Missing web trial id}"
     [[ "$trial_id" =~ ^manual_[a-f0-9]{16}$ ]] || exit 2
@@ -74,6 +85,10 @@ docker run --rm --pull=never --network=none --cpus 5 --gpus "device=${EVALUATION
       "$python_bin" -m evaluation.scripts.render_trial "$out" "$out/trial.capture.mp4"
       exit 0
     fi
+    if [[ "$EVALUATION_MODE" == "planner_approach" ]]; then
+      "$python_bin" -m evaluation.scripts.render_trial "$out" "$out/trial.capture.mp4"
+      exit 0
+    fi
     if [[ "$EVALUATION_MODE" == "standing" ]]; then
       "$python_bin" -m evaluation.scripts.score_standing_hands "$out"
     elif [[ -f "$out/synchronized.npz" ]]; then
@@ -91,6 +106,7 @@ if [[ "$evaluation_mode" == "capture" ]]; then exit 0; fi
 video=wave_beckon.mp4
 if [[ "$evaluation_mode" == "invitation" ]]; then video=invite_to_exhibit.mp4; fi
 if [[ "$evaluation_mode" == "demonstration" ]]; then video=demonstration.mp4; fi
+if [[ "$evaluation_mode" == "planner_approach" ]]; then video=planner_approach.mp4; fi
 if [[ -f "$out/handshake_scores.json" ]]; then video=handshake_sequence.mp4; fi
 if [[ -f "$out/pilot_metrics.json" ]]; then video=approach.mp4; fi
 docker run --rm --pull=never --network none --cpus 3 --user "$(id -u):$(id -g)" \
