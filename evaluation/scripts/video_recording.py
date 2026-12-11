@@ -68,16 +68,23 @@ def load_recording(folder):
             trial = read_json(folder / "trial.json")
             settings = trial["settings"]
             scene = ReplayScene(settings["scene"])
-            title = ("SONIC native planner" if "planner_approach" in settings
+            title = ("Stream / SONIC planner / stream" if settings.get("planner_handoff")
+                     else "SONIC native planner" if "planner_approach" in settings
                      else "demonstration replay" if settings.get("demonstration_reference")
                      else Path(settings["checkpoint"]).parent.name)
             if "handshake_demo" in settings:
                 title = "wave model + handshake demonstration"
             elif trial.get("checkpoint_sha256"):
                 title += " / " + trial["checkpoint_sha256"][:8]
+            accepted = data.get("accepted_skill")
+            if settings.get("planner_handoff") and trial["source_transitions"]:
+                transitions = trial["source_transitions"]
+                times = [row["observed_s"] for row in transitions]
+                labels = np.array(["unconfirmed", *(row["source"] or "unconfirmed" for row in transitions)])
+                accepted = labels[np.searchsorted(times, data["time_s"], side="right")]
             recording = Recording(
                 scene, title, data["time_s"], 1 / trial["nominal_hz"], data["qpos"],
-                data["visitor_xy_yaw"], data["requested_skill"], data.get("accepted_skill"),
+                data["visitor_xy_yaw"], data["requested_skill"], accepted,
                 data.get("collision"), settings.get("mode") == "manual",
             )
             if trial["samples"] != len(recording.times):

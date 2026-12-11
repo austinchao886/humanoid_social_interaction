@@ -2,6 +2,7 @@
 
 from collections import defaultdict
 import math
+from pathlib import Path
 
 from common.scripts.json_files import write_json
 from data_collection.scripts.near_visitor_teacher import HandoverFrame
@@ -15,19 +16,28 @@ HOLD_S = 2.0
 SPEED_TOLERANCE_M_S = 0.05
 
 
-def validate_settings(settings):
+def validate_settings(settings, *, handoff=False):
     """Reject incompatible trial inputs before opening a simulation session."""
+    if "planner_handoff" in settings and type(settings["planner_handoff"]) is not bool:
+        raise ValueError("planner_handoff must be a boolean")
     incompatible = (
-        "checkpoint", "capture_only", "demonstration_reference", "standing_hand_policy",
+        "capture_only", "demonstration_reference", "standing_hand_policy",
         "handshake_demo", "pilot", "paired_probe", "paired_start", "invite_evaluation",
     )
+    if not handoff:
+        incompatible += ("checkpoint",)
     if (
         settings.get("mode", "scripted") != "scripted"
         or any(key in settings for key in incompatible)
         or settings.get("skills") != [{"time_s": 0, "skill": "approach_visitor"}]
         or "visitor" in settings
     ):
-        raise ValueError("Planner approach requires one scripted approach_visitor and no visitor override or policy")
+        raise ValueError("Planner approach requires one scripted approach_visitor and no visitor override or incompatible policy")
+    if handoff:
+        checkpoint = settings.get("checkpoint", "")
+        relative = Path(checkpoint)
+        if relative.parts[:2] != ("motion_models", "outputs") or ".." in relative.parts:
+            raise ValueError("Handoff requires a checkpoint under motion_models/outputs")
     cfg = settings["planner_approach"]
     keys = {"max_speed_m_s", "min_speed_m_s", "distance_gain_s_inv", "braking_horizon_s", "stop_buffer_m"}
     if set(cfg) != keys or any(not math.isfinite(value) or value <= 0 for value in cfg.values()):
@@ -111,7 +121,7 @@ def assess(rows, stop_s, *, fell=False):
     }
 
 
-def measure(physics, tracker, out, settings):
+def measure(physics, tracker, out, settings, handoff=None):
     """Run the navigation feedback loop and persist commands, poses and scores."""
     import numpy as np
 
@@ -130,12 +140,15 @@ def measure(physics, tracker, out, settings):
     fell = False
     count = round(settings["duration_s"] / physics.dt)
 
-    for index in range(count + 1):
-        time_s = index * physics.dt
+    origin_s = initial.physics_time_s
+
+    def observe():
+        nonlocal fell
         state = physics.read_state()
+        time_s = round(state.physics_time_s - origin_s, 9)
         if not np.isfinite(state.qpos).all() or not np.isfinite(state.root_velocity).all():
             fell = True
-            break
+            return None, state
         distance = math.hypot(*(xy - state.root_pose[:2]))
         floor_bodies = set()
         visitor_contact = False
@@ -146,13 +159,6 @@ def measure(physics, tracker, out, settings):
             elif contact.geom2 == physics.floor:
                 floor_bodies.add(physics.model.geom_bodyid[contact.geom1])
         contact_seen = visitor_contact or bool(floor_bodies - foot_bodies)
-        if index % physics.substeps == 0 and index < count and not fell:
-            tracker.check_running()
-            if index // physics.substeps < 8:
-                tracker.request_planner()
-            mode, movement, facing, speed = approach.command(time_s, state.root_pose[:2], state.root_velocity[:2])
-            tracker.send_planner_command(mode, movement, facing, speed)
-            commands.append([time_s, mode, *movement, *facing, speed])
         sample = {
             "time_s": time_s,
             "physics_time_s": state.physics_time_s,
@@ -166,23 +172,65 @@ def measure(physics, tracker, out, settings):
             "collision": contact_seen,
             "requested_skill": "planner_walk" if approach.stop_s is None else "planner_idle",
         }
+        if handoff is not None:
+            sample["requested_skill"] = handoff.skill(time_s)
+            handoff.observe(sample, state, approach.stop_s is not None)
         for key, value in sample.items():
             rows[key].append(value)
-        if index == count or fell:
+        return sample, state
+
+    def advance_switch():
+        physics.step()
+        observe()
+
+    sample, state = observe()
+    while sample is not None and not fell:
+        time_s = sample["time_s"]
+        index = round(time_s / physics.dt)
+        if index >= count or (handoff is not None and handoff.finished(time_s)):
             break
         try:
+            if index % physics.substeps == 0:
+                tracker.check_running()
+                use_planner = handoff is None or handoff.control(sample, state, advance_switch)
+                if use_planner:
+                    if handoff is None and index // physics.substeps < 8:
+                        tracker.request_planner()
+                    if handoff is not None and not commands:
+                        approach = Approach(xy, pelvis_yaw(state.root_pose[3:7]), settings["planner_approach"])
+                    mode, movement, facing, speed = approach.command(
+                        time_s, state.root_pose[:2], state.root_velocity[:2]
+                    )
+                    sample["requested_skill"] = rows["requested_skill"][-1] = (
+                        "planner_walk" if mode else "planner_idle"
+                    )
+                    commands.append([time_s, mode, *movement, *facing, speed])
+                    tracker.send_planner_command(mode, movement, facing, speed)
             physics.step()
+        except TimeoutError:
+            if handoff is None:
+                raise
+            break
         except RuntimeError as error:
             if not str(error).startswith("Unstable simulated robot at "):
                 raise
             fell = True
+        sample, state = observe()
 
     np.savez_compressed(out / "executed_trajectory.npz", **rows, joint_names=physics.names)
-    np.savetxt(out / "planner_commands.csv", commands, delimiter=",",
+    np.savetxt(out / "planner_commands.csv", np.asarray(commands).reshape(-1, 9), delimiter=",",
                header="time_s,mode,move_x,move_y,move_z,face_x,face_y,face_z,speed_m_s", comments="")
     np.savetxt(out / "distance.csv", np.column_stack((rows["time_s"], rows["distance_m"])),
                delimiter=",", header="time_s,distance_m", comments="")
-    metrics = assess(rows, approach.stop_s, fell=fell)
+    planner_rows = rows
+    if handoff is not None and handoff.planner_s is not None:
+        first = round(handoff.planner_s / physics.dt)
+        last = len(rows["time_s"]) if handoff.return_s is None else round(handoff.return_s / physics.dt) + 1
+        planner_rows = {key: values[first:last] for key, values in rows.items()}
+    metrics = assess(planner_rows, approach.stop_s, fell=fell)
+    if any(rows["collision"]) and "collision" not in metrics["failures"]:
+        metrics["failures"].append("collision")
+        metrics["passed"] = False
     write_json(out / "planner_metrics.json", metrics, indent=2)
     plot_distance(out, rows, metrics)
     return {"samples": len(rows["time_s"]), "nominal_hz": 1 / physics.dt, **metrics}

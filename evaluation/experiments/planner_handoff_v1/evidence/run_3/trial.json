@@ -1,0 +1,160 @@
+{
+  "samples": 4325,
+  "nominal_hz": 200.0,
+  "passed": true,
+  "failures": [],
+  "initial_distance_m": 1.9841103430823661,
+  "minimum_distance_m": 0.8115458817163915,
+  "final_distance_m": 0.8719403607613021,
+  "stop_command_s": 7.94,
+  "stop_distance_m": 1.0138132063782734,
+  "settled_interval_s": [
+    9.615,
+    11.62
+  ],
+  "settled_duration_s": 2.004999999999999,
+  "requests_s": {
+    "planner": 5.5,
+    "stream": 11.62
+  },
+  "switches": {
+    "to_planner": {
+      "native_index": 478,
+      "source": "planner_motion",
+      "native_log_time_ms": 10499.999,
+      "observed_s": 5.575,
+      "physics_time_s": 38.98000000000149,
+      "distance_m": 1.9841831128637901,
+      "pelvis_speed_m_s": 0.001856083208730179,
+      "both_feet_supported": true,
+      "right_wrist_height_m": -0.32244800570283716
+    },
+    "to_stream": {
+      "native_index": 782,
+      "source": "streamed",
+      "native_log_time_ms": 17280.003,
+      "observed_s": 11.645,
+      "physics_time_s": 45.050000000004594,
+      "distance_m": 0.8717372581485346,
+      "pelvis_speed_m_s": 0.008283743350577737,
+      "both_feet_supported": true,
+      "right_wrist_height_m": -0.35646103352354885
+    }
+  },
+  "source_transitions": [
+    {
+      "native_index": 10,
+      "source": "stand",
+      "native_log_time_ms": 220.002,
+      "observed_s": 0.0,
+      "physics_time_s": 33.40499999999864,
+      "distance_m": 2.0000000000000004,
+      "pelvis_speed_m_s": 0.11929319032068904,
+      "both_feet_supported": true,
+      "right_wrist_height_m": -0.3572609294612805
+    },
+    {
+      "native_index": 11,
+      "source": "planner_motion",
+      "native_log_time_ms": 240.003,
+      "observed_s": 0.0,
+      "physics_time_s": 33.40499999999864,
+      "distance_m": 2.0000000000000004,
+      "pelvis_speed_m_s": 0.11929319032068904,
+      "both_feet_supported": true,
+      "right_wrist_height_m": -0.3572609294612805
+    },
+    {
+      "native_index": 200,
+      "source": "temporary_motion",
+      "native_log_time_ms": 4100.004,
+      "observed_s": 0.0,
+      "physics_time_s": 33.40499999999864,
+      "distance_m": 2.0000000000000004,
+      "pelvis_speed_m_s": 0.11929319032068904,
+      "both_feet_supported": true,
+      "right_wrist_height_m": -0.3572609294612805
+    },
+    {
+      "native_index": 211,
+      "source": "streamed",
+      "native_log_time_ms": 4359.998,
+      "observed_s": 0.22,
+      "physics_time_s": 33.62499999999875,
+      "distance_m": 1.9959672828728976,
+      "pelvis_speed_m_s": 0.07662701906665027,
+      "both_feet_supported": true,
+      "right_wrist_height_m": -0.3556375752518611
+    },
+    {
+      "native_index": 478,
+      "source": "planner_motion",
+      "native_log_time_ms": 10499.999,
+      "observed_s": 5.575,
+      "physics_time_s": 38.98000000000149,
+      "distance_m": 1.9841831128637901,
+      "pelvis_speed_m_s": 0.001856083208730179,
+      "both_feet_supported": true,
+      "right_wrist_height_m": -0.32244800570283716
+    },
+    {
+      "native_index": 781,
+      "source": "temporary_motion",
+      "native_log_time_ms": 17260.001,
+      "observed_s": 11.63,
+      "physics_time_s": 45.03500000000459,
+      "distance_m": 0.8718593093510568,
+      "pelvis_speed_m_s": 0.00820266680777133,
+      "both_feet_supported": true,
+      "right_wrist_height_m": -0.35645323713825994
+    },
+    {
+      "native_index": 782,
+      "source": "streamed",
+      "native_log_time_ms": 17280.003,
+      "observed_s": 11.645,
+      "physics_time_s": 45.050000000004594,
+      "distance_m": 0.8717372581485346,
+      "pelvis_speed_m_s": 0.008283743350577737,
+      "both_feet_supported": true,
+      "right_wrist_height_m": -0.35646103352354885
+    }
+  ],
+  "planner_closing_distance_m": 1.1211739929234503,
+  "wave": {
+    "sweep_cm": 25.63175992470834,
+    "complete_cycles": 5,
+    "median_cycle_cm": 24.511410510428526,
+    "period_s": 0.8599999999999994,
+    "peak_times_s": [
+      14.555,
+      15.395,
+      16.26,
+      17.12,
+      17.985,
+      18.845
+    ],
+    "raised_fraction": 0.8875
+  },
+  "recovered": true,
+  "checkpoint_sha256": "3492b87acbcc2291d3ce7747f92b0c7595ffa57547326687e2c6a7f859a96367",
+  "settings": {
+    "scene": "execution_backend/sim/scenes/g1_visitor.xml",
+    "duration_s": 40.0,
+    "planner_handoff": true,
+    "checkpoint": "motion_models/outputs/standing_visitor_mask_v3/checkpoint.pt",
+    "skills": [
+      {
+        "time_s": 0,
+        "skill": "approach_visitor"
+      }
+    ],
+    "planner_approach": {
+      "max_speed_m_s": 0.45,
+      "min_speed_m_s": 0.22,
+      "distance_gain_s_inv": 1.0,
+      "braking_horizon_s": 0.25,
+      "stop_buffer_m": 0.015
+    }
+  }
+}

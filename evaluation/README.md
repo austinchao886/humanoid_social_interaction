@@ -424,3 +424,14 @@ done
 ```
 
 Each trial writes a measured full-body and foot-view movie, a 200 Hz contact trace and `invite_metrics.json`. An empty `failures` array means the trial met every demonstration acceptance threshold. [Angles, radii and measured results](experiments/invite_direction_policy_v1/README.md).
+
+### Static visitor planner handoff
+
+From the workspace root on the simulation host, run
+`bash evaluation/run_files/evaluate.sh --config evaluation/experiments/planner_handoff_v1/config.yaml`
+with the provisioned visitor-masked standing checkpoint. It uses one isolated,
+scripted session to stream standing references, approach with the native planner
+and stream a standing wave. Check `handoff_metrics.json` for each run's result
+and `planner_handoff.mp4` for measured motion. The
+[experiment notes](experiments/planner_handoff_v1/README.md) specify the
+repeat procedure, source evidence and acceptance measurements.
