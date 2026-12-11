@@ -73,6 +73,21 @@ class ScenarioTests(unittest.TestCase):
             finally:
                 os.chdir(previous)
 
+    def test_invitation_scoring_rejects_demonstration_or_gesture_sources(self):
+        case = load_settings(ROOT / "evaluation/experiments/invite_rear_90_v1/left.yaml")
+        case["invite_evaluation"] = {"station_deg": 0, "target_turn_deg": 90}
+        with tempfile.TemporaryDirectory() as folder:
+            config = Path(folder) / "case.yaml"
+            config.write_text(yaml.safe_dump(case))
+            with self.assertRaisesRegex(ValueError, "checkpoint-driven"):
+                prepare_trial(config, None, None)
+            case.pop("demonstration_reference")
+            case["standing_hand_policy"] = True
+            case["skills"] = [{"time_s": 0, "skill": "beckon"}]
+            config.write_text(yaml.safe_dump(case))
+            with self.assertRaisesRegex(ValueError, "single-skill invitation"):
+                prepare_trial(config, None, None)
+
     def test_unknown_scenario_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "Unknown scenario"):
             load_settings(scenario="unknown")

@@ -393,3 +393,22 @@ The trial streams a named demonstration reference into SONIC at the simulation c
 To preview the quarter turn with the exhibit directly behind G1, run `bash evaluation/run_files/evaluate.sh --config evaluation/experiments/invite_rear_90_v1/right.yaml` from the same host workspace root. Use `left.yaml` for the opposite turn. Both scenarios use the same scene. The video displays the measured torso angle from entry. [Rear exhibit videos and measurements](experiments/invite_rear_90_v1/README.md).
 
 For an exhibit-centered invitation sweep, prepare the [semicircle cases](experiments/invite_semicircle_v1/README.md) with the measured turn collection in the pinned simulation environment. From the repository root on the simulation host run `bash evaluation/run_files/collect_invite_semicircle.sh evaluation/outputs/invite_semicircle_v1 right`, then repeat with `left`. Each case records a measured movie, physics foot contacts, and synchronized pre-step observations and SONIC targets.
+
+### Evaluate a learned exhibit invitation
+
+In the pinned SONIC Python environment, from the workspace root, generate the ten scene/config pairs. This writes geometry and scoring targets under `evaluation/outputs/invite_direction_cases/`. The runner reads the exhibit from the scene and gives its planar position to the policy at skill entry.
+
+```bash
+python -m evaluation.scripts.invite_direction_trials
+```
+
+On the provisioned Linux host, from the same workspace root with the candidate installed, run a single checkpoint trial or the whole sweep.
+
+```bash
+bash evaluation/run_files/evaluate.sh --config evaluation/outputs/invite_direction_cases/left_225_85.yaml
+for config in evaluation/outputs/invite_direction_cases/*.yaml; do
+    bash evaluation/run_files/evaluate.sh --config "$config" || exit 1
+done
+```
+
+Each trial writes a measured full-body and foot-view movie, a 200 Hz contact trace and `invite_metrics.json`. An empty `failures` array means the trial met every demonstration acceptance threshold. [Angles, radii and measured results](experiments/invite_direction_policy_v1/README.md).

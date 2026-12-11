@@ -86,6 +86,11 @@ def prepare_trial(path, scenario, checkpoint, pilot_route=None, yield_route=None
     skills = settings["skills"]
     validate_timeline([entry["time_s"] for entry in skills], duration, "skills")
     demo = settings.get("demonstration_reference")
+    if settings.get("invite_evaluation") and (
+        not settings.get("standing_hand_policy") or demo or settings.get("capture_only")
+        or skills != [{"time_s": 0, "skill": "invite_to_exhibit"}]
+    ):
+        raise ValueError("Invitation scoring requires a checkpoint-driven, single-skill invitation")
     if demo:
         if (len(skills) != 1 or checkpoint is not None or "checkpoint" in settings
                 or not (ROOT / demo).is_file()
@@ -100,7 +105,16 @@ def prepare_trial(path, scenario, checkpoint, pilot_route=None, yield_route=None
     elif settings.get("standing_hand_policy"):
         if "handshake_demo" in settings or "paired_probe" in settings:
             raise ValueError("A learned standing trial must use the checkpoint alone")
-        if any(s["skill"] not in {"wave_greet","beckon","offer_handshake","retract_hand","wait_neutral"} for s in skills):
+        allowed = {"wave_greet","beckon","offer_handshake","retract_hand","wait_neutral"}
+        if settings.get("invite_evaluation"):
+            from evaluation.scripts.invite_semicircle import target_turn_deg
+
+            case = settings["invite_evaluation"]
+            expected = target_turn_deg(case["station_deg"], settings.get("turn_side"), case["radius_m"])
+            if not math.isclose(case["target_turn_deg"], expected) or not settings.get("record_footfalls"):
+                raise ValueError("Invitation trials require the station's target turn and measured footfalls")
+            allowed.add("invite_to_exhibit")
+        if any(s["skill"] not in allowed for s in skills):
             raise ValueError("Unsupported standing skill")
     elif "handshake_demo" in settings:
         expected = ("wait_neutral", "wave_greet", "offer_handshake", "retract_hand", "wait_neutral")

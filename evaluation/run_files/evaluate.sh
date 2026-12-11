@@ -38,6 +38,8 @@ with open(sys.argv[1]) as source:
     settings = yaml.safe_load(source)
 if settings.get("capture_only"):
     print("capture")
+elif settings.get("invite_evaluation"):
+    print("invitation")
 elif settings.get("demonstration_reference"):
     print("demonstration")
 elif settings.get("standing_hand_policy"):
@@ -76,7 +78,7 @@ docker run --rm --pull=never --network=none --cpus 5 --gpus "device=${EVALUATION
     [[ -f "$out/trial.json" ]] || exit 0
     if [[ "$EVALUATION_MODE" == "capture" ]]; then exit 0; fi
     if [[ -n "${preview_pid:-}" ]]; then stop_preview; trap - EXIT; fi
-    if [[ "$EVALUATION_MODE" == "demonstration" ]]; then
+    if [[ "$EVALUATION_MODE" == "demonstration" || "$EVALUATION_MODE" == "invitation" ]]; then
       "$python_bin" -m evaluation.scripts.review_exhibit_invite "$out" --video "$out/trial.capture.mp4"
       exit 0
     fi
@@ -95,7 +97,7 @@ docker run --rm --pull=never --network=none --cpus 5 --gpus "device=${EVALUATION
 if [[ "$evaluation_mode" == "capture" ]]; then exit 0; fi
 # Reuse the project's H.264 encoder for a browser-playable result.
 video=wave_beckon.mp4
-if [[ "$evaluation_mode" == "demonstration" ]]; then video=invite_to_exhibit.mp4; fi
+if [[ "$evaluation_mode" == "demonstration" || "$evaluation_mode" == "invitation" ]]; then video=invite_to_exhibit.mp4; fi
 if [[ -f "$out/handshake_scores.json" ]]; then video=handshake_sequence.mp4; fi
 if [[ -f "$out/pilot_metrics.json" ]]; then video=approach.mp4; fi
 docker run --rm --pull=never --network none --cpus 3 --user "$(id -u):$(id -g)" \

@@ -131,6 +131,11 @@ if __name__ == "__main__":
     settings = json.loads((args.trial / "trial.json").read_text())["settings"]
     side = args.side or settings.get("turn_side") or settings["exhibit_side"]
     metrics = measure(args.trial, side, settings["scene"])
+    if settings.get("invite_evaluation"):
+        from evaluation.scripts.score_invite_semicircle import failures
+
+        metrics["failures"] = failures(dict(side=side, target_turn_deg=settings["invite_evaluation"]["target_turn_deg"]), metrics)
+        write_json(args.trial / "invite_metrics.json", metrics, indent=2)
     print(metrics)
     if args.video:
         render(args.trial, side, args.video, metrics)
