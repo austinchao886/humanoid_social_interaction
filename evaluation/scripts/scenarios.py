@@ -66,7 +66,7 @@ DEMONSTRATION_REVIEWS = {"invite_to_exhibit": invite_review_mode}
 
 def review_mode(settings):
     if "planner_approach" in settings:
-        return "planner_approach"
+        return "planner_handoff" if settings.get("planner_handoff") else "planner_approach"
     if settings.get("capture_only"):
         return "capture"
     if settings.get("invite_evaluation"):
@@ -87,7 +87,7 @@ def prepare_trial(path, scenario, checkpoint, pilot_route=None, yield_route=None
 
         if checkpoint is not None or pilot_route or yield_route or approach_feedback:
             raise ValueError("Planner approach cannot use policy or route overrides")
-        validate_settings(settings)
+        validate_settings(settings, handoff=settings.get("planner_handoff") is True)
     if approach_feedback:
         if yield_route not in settings.get("feedback_routes", {}):
             raise ValueError("Choose a configured --yield-route for --approach-feedback")
@@ -174,7 +174,7 @@ def prepare_trial(path, scenario, checkpoint, pilot_route=None, yield_route=None
 
     name = settings.get("scenario")
     if planner:
-        name = "planner_approach"
+        name = review_mode(settings)
     elif name not in scenario_names() and not (pilot_route or yield_route):
         name = "scripted"
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")

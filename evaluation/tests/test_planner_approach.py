@@ -92,3 +92,18 @@ class PlannerApproachTests(unittest.TestCase):
         ):
             with self.subTest(changes=changes), self.assertRaises(ValueError):
                 validate_settings({**settings, **changes})
+
+    def test_handoff_requires_a_workspace_checkpoint(self):
+        settings = {
+            "skills": [{"time_s": 0, "skill": "approach_visitor"}],
+            "duration_s": 30.0,
+            "planner_approach": CONFIG,
+            "planner_handoff": True,
+            "checkpoint": "motion_models/outputs/example/checkpoint.pt",
+        }
+
+        validate_settings(settings, handoff=True)
+
+        for path in ("", "/tmp/checkpoint.pt", "motion_models/outputs/../checkpoint.pt"):
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, "Handoff requires"):
+                validate_settings({**settings, "checkpoint": path}, handoff=True)

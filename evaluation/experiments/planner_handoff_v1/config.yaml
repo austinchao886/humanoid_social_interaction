@@ -1,0 +1,12 @@
+scene: execution_backend/sim/scenes/g1_visitor.xml
+duration_s: 40.0
+planner_handoff: true
+checkpoint: motion_models/outputs/standing_visitor_mask_v3/checkpoint.pt
+skills:
+  - {time_s: 0, skill: approach_visitor}
+planner_approach:
+  max_speed_m_s: 0.45
+  min_speed_m_s: 0.22
+  distance_gain_s_inv: 1.0
+  braking_horizon_s: 0.25
+  stop_buffer_m: 0.015

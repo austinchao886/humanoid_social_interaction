@@ -34,7 +34,7 @@ For the [learned exhibit invitation](evaluation/experiments/invite_direction_pol
 
 For the [near-visitor simulation probe](evaluation/experiments/torso30_teacher_v1/README.md), Evaluation restores the archived learner stance and measures the free simulation. Data Collection supplies the [native Teacher navigation command](data_collection/scripts/near_visitor_teacher.py), which Evaluation passes to the existing Robot Control planner interface.
 
-For the [static planner approach](evaluation/experiments/planner_approach_v1/README.md), Evaluation places the visitor relative to the measured standing pelvis, computes radial braking from Backend feedback and sends navigation commands directly to Robot Control. This path does not generate or replay a Motion Reference.
+For the [static planner approach](evaluation/experiments/planner_approach_v1/README.md), Evaluation places the visitor relative to the measured standing pelvis, computes radial braking from Backend feedback and sends navigation commands directly to Robot Control. This path does not generate or replay a Motion Reference. The [round-trip handoff trial](evaluation/experiments/planner_handoff_v1/README.md) reuses that approach between two Motion Models streaming phases in one simulation session. Evaluation joins native motion-name logs to Backend measurements using controller debug packet indices and receipt times.
 
 ## Six modules and their interfaces
 

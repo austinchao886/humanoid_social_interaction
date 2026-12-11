@@ -247,10 +247,11 @@ def run(out, settings_path):
     settings = load_settings(settings_path)
     out = out.resolve()
     planner = "planner_approach" in settings
+    handoff = settings.get("planner_handoff") is True
     if planner:
         from evaluation.scripts.planner_approach import measure, validate_settings
 
-        validate_settings(settings)
+        validate_settings(settings, handoff=handoff)
     backend_path = prepare_sim_config(scene=settings["scene"], output_dir=out)
     config = load_configuration(ROOT, backend_path=backend_path,
                                 bootstrap_override=str((out / "bootstrap").relative_to(ROOT)))
@@ -261,12 +262,34 @@ def run(out, settings_path):
             sim = create_simulator(backend_path, gui=False)
             stack.callback(sim.close)
             physics = G1Simulation(sim, out / "bootstrap/stand", CONTROL_HZ)
-            tracker = stack.enter_context(open_sim_session(config, out, planner_only=True))
+            tracker = stack.enter_context(open_sim_session(config, out, planner_only=not handoff))
+            round_trip = None
+            if handoff:
+                import torch
+                import zmq
+
+                from evaluation.scripts.planner_handoff import RoundTrip
+                from motion_models.scripts.standing_hands import load_standing_policy
+
+                checkpoint = out / "bootstrap/checkpoint.pt"
+                torch.manual_seed(26)
+                torch.set_num_threads(1)
+                policy = load_standing_policy(checkpoint, physics.names, physics.limits)
+                telemetry = zmq.Context.instance().socket(zmq.SUB)
+                stack.callback(telemetry.close, 0)
+                telemetry.setsockopt(zmq.SUBSCRIBE, b"g1_debug")
+                telemetry.connect("tcp://127.0.0.1:5557")
+                round_trip = RoundTrip(physics, tracker, policy, telemetry)
             tracker.wait_initialized(lambda: physics.step(hold=True))
             tracker.enter_control(lambda: physics.step(hold=True))
             physics.advance_for(3.5, hold=True)
             physics.wait_for_standing()
-            summary = measure(physics, tracker, out, settings)
+            if handoff:
+                tracker.enable_streaming(physics.step)
+            summary = measure(physics, tracker, out, settings, handoff=round_trip)
+        if handoff:
+            summary = round_trip.report(out, summary)
+            summary["checkpoint_sha256"] = hashlib.sha256(checkpoint.read_bytes()).hexdigest()
         summary["settings"] = settings
         write_json(out / "trial.json", summary, indent=2)
         print(summary, flush=True)

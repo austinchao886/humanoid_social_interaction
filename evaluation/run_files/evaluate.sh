@@ -46,6 +46,19 @@ else
 fi
 evaluation_mode="$(python3 -m evaluation.scripts.scenarios --review-mode --config "$2")"
 mkdir -p "$out/controller" "$out/bootstrap/stand"
+checkpoint_mount=()
+if [[ "$evaluation_mode" == "planner_handoff" ]]; then
+    checkpoint="$(python3 -c 'import sys; from common.scripts.config import read_yaml_config; print(read_yaml_config(sys.argv[1])["checkpoint"])' "$2")"
+    checkpoint_source="$workspace/$checkpoint"
+    if [[ ! -f "$checkpoint_source" ]]; then
+        checkpoint_source="$main_checkout/$checkpoint"
+    fi
+    if [[ ! -f "$checkpoint_source" ]]; then
+        printf 'Missing handoff checkpoint: %s\n' "$checkpoint_source" >&2
+        exit 1
+    fi
+    checkpoint_mount=(-v "$checkpoint_source:$container_root/$out/bootstrap/checkpoint.pt:ro")
+fi
 printf '%s\n' "$standing_clip" > "$out/bootstrap_source.txt"
 identity_file="$(mktemp)"
 trap 'rm -f "$identity_file"' EXIT
@@ -61,7 +74,7 @@ docker run --rm --pull=never --network=none --cpus 5 --gpus "device=${EVALUATION
   -v "$identity_file:/etc/passwd:ro" -v "$workspace:$container_root:ro" -v "$workspace/$out:$container_root/$out" \
   -v "$standing_clip:$container_root/$out/bootstrap/stand:ro" \
   -v "$vendor:$container_root/$vendordir:ro" -v "$vendor:/workspace/vendor/GR00T-WholeBodyControl:ro" \
-  -w "$container_root" --entrypoint /bin/bash "${profile[0]}" -ec '
+  "${checkpoint_mount[@]}" -w "$container_root" --entrypoint /bin/bash "${profile[0]}" -ec '
     python_bin=$1
     out=$2
     shift 2
@@ -85,7 +98,7 @@ docker run --rm --pull=never --network=none --cpus 5 --gpus "device=${EVALUATION
       "$python_bin" -m evaluation.scripts.render_trial "$out" "$out/trial.capture.mp4"
       exit 0
     fi
-    if [[ "$EVALUATION_MODE" == "planner_approach" ]]; then
+    if [[ "$EVALUATION_MODE" == "planner_approach" || "$EVALUATION_MODE" == "planner_handoff" ]]; then
       "$python_bin" -m evaluation.scripts.render_trial "$out" "$out/trial.capture.mp4"
       exit 0
     fi
@@ -107,6 +120,7 @@ video=wave_beckon.mp4
 if [[ "$evaluation_mode" == "invitation" ]]; then video=invite_to_exhibit.mp4; fi
 if [[ "$evaluation_mode" == "demonstration" ]]; then video=demonstration.mp4; fi
 if [[ "$evaluation_mode" == "planner_approach" ]]; then video=planner_approach.mp4; fi
+if [[ "$evaluation_mode" == "planner_handoff" ]]; then video=planner_handoff.mp4; fi
 if [[ -f "$out/handshake_scores.json" ]]; then video=handshake_sequence.mp4; fi
 if [[ -f "$out/pilot_metrics.json" ]]; then video=approach.mp4; fi
 docker run --rm --pull=never --network none --cpus 3 --user "$(id -u):$(id -g)" \
