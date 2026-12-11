@@ -1,0 +1,16 @@
+[Unit]
+Description=Humanoid workspace Slack agents (Codex developer, Claude reviewer)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/Documents/.worktrees/agent-runtime
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin:/snap/bin
+Environment=PYTHONUNBUFFERED=1
+ExecStart=%h/.local/share/humanoid-agents/venv/bin/python -m automation.scripts.slack_bot
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=default.target

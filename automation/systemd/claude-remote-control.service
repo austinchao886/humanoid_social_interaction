@@ -1,0 +1,15 @@
+[Unit]
+Description=Claude Code remote control session in tmux (project reviewer thread)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=forking
+WorkingDirectory=%h/Documents/humanoid_motion_ws
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin:/snap/bin
+ExecStart=/usr/bin/tmux new-session -d -s claude-rc %h/.local/bin/claude remote-control
+ExecStop=/usr/bin/tmux kill-session -t claude-rc
+RemainAfterExit=yes
+
+[Install]
+WantedBy=default.target
