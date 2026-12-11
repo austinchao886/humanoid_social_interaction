@@ -394,6 +394,8 @@ To preview the quarter turn with the exhibit directly behind G1, run `bash evalu
 
 For an exhibit-centered invitation sweep, prepare the [semicircle cases](experiments/invite_semicircle_v1/README.md) with the measured turn collection in the pinned simulation environment. From the repository root on the simulation host run `bash evaluation/run_files/collect_invite_semicircle.sh evaluation/outputs/invite_semicircle_v1 right`, then repeat with `left`. Each case records a measured movie, physics foot contacts, and synchronized pre-step observations and SONIC targets.
 
+Other single-skill demonstrations can use the same `demonstration_reference` setting with their own recorded skill ID. From the provisioned host workspace root run `bash evaluation/run_files/evaluate.sh --config path/to/scenario.yaml`. The generic review writes `demonstration.mp4`. An `invite_to_exhibit` review additionally requires a left/right turn side and `record_footfalls: true`, and writes the existing `invite_to_exhibit.mp4` and `invite_metrics.json`. Capture-only runs end after recording.
+
 ### Evaluate a learned exhibit invitation
 
 In the pinned SONIC Python environment, from the workspace root, generate the ten scene/config pairs. This writes geometry and scoring targets under `evaluation/outputs/invite_direction_cases/`. The runner reads the exhibit from the scene and gives its planar position to the policy at skill entry.
