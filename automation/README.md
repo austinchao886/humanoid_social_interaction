@@ -11,10 +11,10 @@ calls workspace commands as subprocesses.
 
 ## What happens to a task
 
-1. **Post the task.** The owner posts a top-level message in the configured channel, for
-   example `Add a 30° rear-exhibit scenario to the invitation evaluation`. No mention is
-   needed. The bot creates the
-   branch `codex/agent-<id>-<slug>` from `origin/main` in `~/Documents/.worktrees/agent-tasks/`.
+1. **Post the task.** The owner posts a message starting with `任務：` in the configured
+   channel, for example `任務：Add a 30° rear-exhibit scenario to the invitation evaluation`.
+   No mention is needed. The bot creates the branch `codex/agent-<id>-<slug>` from
+   `origin/main` in `~/Documents/.worktrees/agent-tasks/`.
 2. **Develop.** Codex works in a `workspace-write` sandbox with no network and no Docker. It
    cannot commit, push or reach the robot. To run a simulation it asks for
    `bash evaluation/run_files/evaluate.sh --config <yaml>`. The bot runs only commands that match
@@ -40,10 +40,11 @@ a task thread go to that task:
 | `可以合併` | Sync `main`, test and merge the pull request. |
 | `停止` | Stop the running agent. The branch and pull request are kept. |
 | `繼續` | Resume a task interrupted by a restart. |
-| `討論 …` | Read-only planning answer from Codex. Works anywhere. |
+| `討論 …` | Read-only planning answer from Codex, even inside a task thread. |
 
-A top-level message starting with `討論` opens a discussion thread instead of a task. Replies in
-that thread continue the discussion. Messages from other people, bots and edits are ignored,
+Any other message outside a task thread is a discussion: Codex answers read-only, with the
+earlier messages of that thread as context, and changes nothing. A `任務：` message inside a
+discussion thread starts a task there. Messages from other people, bots and edits are ignored,
 as is everything outside the configured channel.
 
 Progress stays in the task thread. A new pull request, a review verdict, a question for the

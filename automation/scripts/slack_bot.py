@@ -21,14 +21,23 @@ LOG = logging.getLogger("humanoid-agents")
 DISCUSS_TIMEOUT_S = 300
 
 
-def discuss(settings, text):
+def discussion_prompt(docs, history, text):
+    """Build the read-only planning prompt from the project docs and earlier thread messages."""
+    lines = [f"{speaker}: {message}" for speaker, message in history]
+    return ("你是 Dispatch 的討論模式。只討論計畫、回答問題，不要修改檔案或宣稱已實作。"
+            "用繁體中文簡短回覆，講清楚建議和驗收條件。使用者要開始實作時，提醒他用「任務：」開頭發一則新訊息。\n"
+            "專案規範：\n" + docs
+            + "\n\n這個 thread 先前的對話：\n" + ("\n".join(lines) or "（無）")
+            + "\n\n使用者：" + text)
+
+
+def discuss(settings, text, history=()):
     """Answer a planning question with a read-only Codex turn."""
     docs = "\n".join((WORKSPACE_ROOT / name).read_text() for name in ("AGENTS.md", "ARCHITECTURE.md"))
-    prompt = ("只討論計畫，不要修改檔案或宣稱已實作。用繁體中文簡短回覆，講清楚建議和驗收條件。\n"
-              "專案規範：\n" + docs + "\n\n問題：" + text)
     completed = subprocess.run(
         [str(settings.codex_bin), "exec", "--ephemeral", "-c", 'sandbox_mode="read-only"', "-"],
-        cwd=settings.repository, input=prompt, text=True, capture_output=True, timeout=DISCUSS_TIMEOUT_S)
+        cwd=settings.repository, input=discussion_prompt(docs, history, text), text=True,
+        capture_output=True, timeout=DISCUSS_TIMEOUT_S)
     if completed.returncode != 0:
         raise RuntimeError(completed.stderr.strip()[-400:])
     return completed.stdout.strip()[:3500]
@@ -53,6 +62,13 @@ class SlackBot:
     def post(self, channel, thread_ts, text, broadcast=False):
         self.web.chat_postMessage(channel=channel, thread_ts=thread_ts, text=text[:3900],
                                   reply_broadcast=broadcast)
+
+    def thread_history(self, channel, thread_ts, limit=20):
+        """Return (speaker, text) for earlier messages in a thread, without the newest one."""
+        replies = self.web.conversations_replies(channel=channel, ts=thread_ts, limit=limit)
+        messages = replies.get("messages", [])[:-1]
+        return [("Dispatch" if message.get("bot_id") else "使用者", message.get("text", ""))
+                for message in messages]
 
     def post_to_task(self, task, text, broadcast=False):
         self.post(task.channel, task.thread_ts, f"[任務 {task.id}] {text}", broadcast)
@@ -94,7 +110,8 @@ class SlackBot:
 
     def handle(self, command, channel, thread_ts, task):
         if command.kind == "discuss":
-            self.post(channel, thread_ts, discuss(self.settings, command.text), broadcast=True)
+            answer = discuss(self.settings, command.text, self.thread_history(channel, thread_ts))
+            self.post(channel, thread_ts, answer, broadcast=True)
         elif command.kind == "new_task":
             if self.store.get(task.id).status != "cancelled":
                 self.pipeline.start(task)

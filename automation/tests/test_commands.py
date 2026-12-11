@@ -5,11 +5,21 @@ from automation.scripts.commands import branch_slug, is_owner_message, parse, st
 
 
 class CommandTests(unittest.TestCase):
-    def test_top_level_message_starts_a_task(self):
-        command = parse("Add a left-turn scenario", in_task_thread=False)
+    def test_only_the_task_prefix_starts_a_task(self):
+        command = parse("任務：Add a left-turn scenario", in_task_thread=False)
 
         self.assertEqual(command.kind, "new_task")
         self.assertEqual(command.text, "Add a left-turn scenario")
+        self.assertEqual(parse("task: Add x", in_task_thread=False).text, "Add x")
+
+    def test_plain_top_level_message_is_a_discussion(self):
+        command = parse("你叫什麼？", in_task_thread=False)
+
+        self.assertEqual(command.kind, "discuss")
+        self.assertEqual(command.text, "你叫什麼？")
+
+    def test_bare_task_prefix_is_a_discussion(self):
+        self.assertEqual(parse("任務", in_task_thread=False).kind, "discuss")
 
     def test_discussion_prefix_wins_anywhere(self):
         self.assertEqual(parse("討論：下一步做什麼", in_task_thread=False).kind, "discuss")
@@ -21,8 +31,13 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(parse("繼續", in_task_thread=True).kind, "resume")
         self.assertEqual(parse("也加上右轉", in_task_thread=True).kind, "follow_up")
 
-    def test_merge_words_outside_a_task_start_a_task(self):
-        self.assertEqual(parse("可以合併", in_task_thread=False).kind, "new_task")
+    def test_merge_words_outside_a_task_are_a_discussion(self):
+        self.assertEqual(parse("可以合併", in_task_thread=False).kind, "discuss")
+
+    def test_task_prefix_in_a_discussion_thread_starts_a_task(self):
+        command = parse("任務：照這樣做", in_task_thread=False, in_thread=True)
+
+        self.assertEqual(command.kind, "new_task")
 
     def test_reply_in_a_non_task_thread_continues_the_discussion(self):
         command = parse("那右邊呢", in_task_thread=False, in_thread=True)

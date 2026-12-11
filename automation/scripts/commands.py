@@ -7,6 +7,7 @@ MERGE_WORDS = ("可以合併", "merge")
 CANCEL_WORDS = ("停止", "取消", "cancel")
 RESUME_WORDS = ("繼續", "continue")
 DISCUSS_PREFIXES = ("討論", "discuss")
+TASK_PREFIXES = ("任務", "task")
 
 
 @dataclass(frozen=True)
@@ -32,25 +33,35 @@ def is_owner_message(event, owner_id, channel_id):
             and event.get("channel") == channel_id)
 
 
+def without_prefix(text, prefixes):
+    """Return the text after a leading prefix and separator, or None when no prefix matches."""
+    lowered = text.lower()
+    for prefix in prefixes:
+        if lowered.startswith(prefix):
+            return text[len(prefix):].lstrip(" :：")
+    return None
+
+
 def parse(text, *, in_task_thread, in_thread=None):
     """Classify an owner message.
 
-    A top-level message starts a task. A reply in a task thread continues that task. A reply in
-    any other thread continues the discussion there.
+    Only a message starting with 任務 (or "task") starts a task; every other message outside a
+    task thread is a discussion. A reply in a task thread continues that task.
     """
     if in_thread is None:
         in_thread = in_task_thread
     cleaned = text.strip()
     if not cleaned:
         return Command("ignore", "")
-    lowered = cleaned.lower()
-    for prefix in DISCUSS_PREFIXES:
-        if lowered.startswith(prefix):
-            return Command("discuss", cleaned[len(prefix):].lstrip(" :："))
-    if not in_thread:
-        return Command("new_task", cleaned)
+    discussion = without_prefix(cleaned, DISCUSS_PREFIXES)
+    if discussion is not None:
+        return Command("discuss", discussion)
     if not in_task_thread:
+        request = without_prefix(cleaned, TASK_PREFIXES)
+        if request:
+            return Command("new_task", request)
         return Command("discuss", cleaned)
+    lowered = cleaned.lower()
     if any(lowered.startswith(word) for word in MERGE_WORDS):
         return Command("merge", cleaned)
     if any(lowered.startswith(word) for word in CANCEL_WORDS):
