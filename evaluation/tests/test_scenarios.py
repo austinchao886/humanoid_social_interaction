@@ -4,9 +4,10 @@ from pathlib import Path
 import tempfile
 import unittest
 
+import numpy as np
 import yaml
 
-from evaluation.scripts.scenarios import ROOT, load_settings, prepare_trial, visitor_position_keyframes
+from evaluation.scripts.scenarios import ROOT, load_settings, prepare_trial, review_mode, visitor_position_keyframes
 
 
 class ScenarioTests(unittest.TestCase):
@@ -72,6 +73,61 @@ class ScenarioTests(unittest.TestCase):
                     prepare_trial(invalid, None, None)
             finally:
                 os.chdir(previous)
+
+    def test_other_single_skill_demonstration_uses_generic_review(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            reference = root / "neutral.npz"
+            with np.load(ROOT / "evaluation/experiments/invite_rear_90_v1/left.npz") as source:
+                names = source["joint_names"]
+                pose = source["reference_joint_pos_rad"][0]
+            np.savez(reference, skill_id="wait_neutral", time_s=[0., .02], joint_names=names,
+                     reference_joint_pos_rad=np.stack([pose, pose]), reference_joint_vel_rad_s=np.zeros((2, len(names))),
+                     reference_root_quat_wxyz=np.tile([1., 0., 0., 0.], (2, 1)))
+            settings = dict(demonstration_reference=str(reference), scene="execution_backend/sim/scenes/g1_visitor.xml",
+                            skills=[{"time_s": 0, "skill": "wait_neutral"}], duration_s=.04,
+                            visitor={"position_xy_m": [1., 0.], "yaw_keyframes_deg": [[0, 180]]})
+            config = root / "neutral.yaml"
+            config.write_text(yaml.safe_dump(settings))
+            previous = Path.cwd()
+            try:
+                os.chdir(root)
+                out = prepare_trial(config, None, None)
+                saved = load_settings(out / "scenario.yaml")
+            finally:
+                os.chdir(previous)
+            self.assertEqual(settings, saved)
+            self.assertEqual(review_mode(saved), "demonstration")
+
+    def test_invitation_review_requires_side_and_footfalls(self):
+        settings = load_settings(ROOT / "evaluation/experiments/invite_rear_90_v1/left.yaml")
+        self.assertEqual(review_mode(settings), "invitation")
+        with tempfile.TemporaryDirectory() as folder:
+            config = Path(folder) / "invitation.yaml"
+            for missing in ("turn_side", "record_footfalls"):
+                with self.subTest(missing=missing):
+                    config.write_text(yaml.safe_dump({k: v for k, v in settings.items() if k != missing}))
+                    with self.assertRaisesRegex(ValueError, "turn side and a footfall recording"):
+                        prepare_trial(config, None, None)
+    def test_checkpoint_invitation_uses_invitation_review(self):
+        settings = {"invite_evaluation": {"station_deg": 0, "target_turn_deg": 90}, "standing_hand_policy": True,
+                    "skills": [{"time_s": 0, "skill": "invite_to_exhibit"}]}
+        self.assertEqual(review_mode(settings), "invitation")
+
+    def test_invitation_scoring_rejects_demonstration_or_gesture_sources(self):
+        case = load_settings(ROOT / "evaluation/experiments/invite_rear_90_v1/left.yaml")
+        case["invite_evaluation"] = {"station_deg": 0, "target_turn_deg": 90}
+        with tempfile.TemporaryDirectory() as folder:
+            config = Path(folder) / "case.yaml"
+            config.write_text(yaml.safe_dump(case))
+            with self.assertRaisesRegex(ValueError, "checkpoint-driven"):
+                prepare_trial(config, None, None)
+            case.pop("demonstration_reference")
+            case["standing_hand_policy"] = True
+            case["skills"] = [{"time_s": 0, "skill": "beckon"}]
+            config.write_text(yaml.safe_dump(case))
+            with self.assertRaisesRegex(ValueError, "single-skill invitation"):
+                prepare_trial(config, None, None)
 
     def test_unknown_scenario_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "Unknown scenario"):

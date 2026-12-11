@@ -54,6 +54,29 @@ def visitor_position_keyframes(visitor, duration):
     return frames
 
 
+def invite_review_mode(settings):
+    side = settings.get("turn_side", settings.get("exhibit_side"))
+    if side not in ("left", "right") or not settings.get("record_footfalls"):
+        raise ValueError("Invitation review requires a turn side and a footfall recording")
+    return "invitation"
+
+
+DEMONSTRATION_REVIEWS = {"invite_to_exhibit": invite_review_mode}
+
+
+def review_mode(settings):
+    if settings.get("capture_only"):
+        return "capture"
+    if settings.get("invite_evaluation"):
+        return "invitation"
+    if settings.get("demonstration_reference"):
+        review = DEMONSTRATION_REVIEWS.get(settings["skills"][0]["skill"])
+        return review(settings) if review else "demonstration"
+    if settings.get("standing_hand_policy"):
+        return "standing"
+    return "standard"
+
+
 def prepare_trial(path, scenario, checkpoint, pilot_route=None, yield_route=None, approach_feedback=False):
     settings = load_settings(path, scenario)
     if approach_feedback:
@@ -86,21 +109,30 @@ def prepare_trial(path, scenario, checkpoint, pilot_route=None, yield_route=None
     skills = settings["skills"]
     validate_timeline([entry["time_s"] for entry in skills], duration, "skills")
     demo = settings.get("demonstration_reference")
+    if settings.get("invite_evaluation") and (
+        not settings.get("standing_hand_policy") or demo or settings.get("capture_only")
+        or skills != [{"time_s": 0, "skill": "invite_to_exhibit"}]
+    ):
+        raise ValueError("Invitation scoring requires a checkpoint-driven, single-skill invitation")
     if demo:
         if (len(skills) != 1 or checkpoint is not None or "checkpoint" in settings
                 or not (ROOT / demo).is_file()
                 or any(settings.get(k) for k in ("standing_hand_policy", "handshake_demo", "paired_probe", "pilot"))):
             raise ValueError("Choose a single-skill demonstration file without a learned policy")
-        turn_side = settings.get("turn_side", settings.get("exhibit_side"))
-        if not settings.get("capture_only") and (
-            skills[0]["skill"] != "invite_to_exhibit" or turn_side not in ("left", "right")
-            or not settings.get("record_footfalls")
-        ):
-            raise ValueError("Invitation review requires a turn side and a footfall recording")
+        review_mode(settings)
     elif settings.get("standing_hand_policy"):
         if "handshake_demo" in settings or "paired_probe" in settings:
             raise ValueError("A learned standing trial must use the checkpoint alone")
-        if any(s["skill"] not in {"wave_greet","beckon","offer_handshake","retract_hand","wait_neutral"} for s in skills):
+        allowed = {"wave_greet","beckon","offer_handshake","retract_hand","wait_neutral"}
+        if settings.get("invite_evaluation"):
+            from evaluation.scripts.invite_semicircle import target_turn_deg
+
+            case = settings["invite_evaluation"]
+            expected = target_turn_deg(case["station_deg"], settings.get("turn_side"), case["radius_m"])
+            if not math.isclose(case["target_turn_deg"], expected) or not settings.get("record_footfalls"):
+                raise ValueError("Invitation trials require the station's target turn and measured footfalls")
+            allowed.add("invite_to_exhibit")
+        if any(s["skill"] not in allowed for s in skills):
             raise ValueError("Unsupported standing skill")
     elif "handshake_demo" in settings:
         expected = ("wait_neutral", "wave_greet", "offer_handshake", "retract_hand", "wait_neutral")
@@ -142,6 +174,7 @@ def prepare_trial(path, scenario, checkpoint, pilot_route=None, yield_route=None
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--review-mode", action="store_true", help="Print the review mode for the prepared settings")
     parser.add_argument("--list-scenarios", action="store_true", help="List available scenario names")
     parser.add_argument("--scenario", help="Override the default scenario")
     parser.add_argument("--config", type=Path, default=CONFIG, help="Evaluation settings YAML")
@@ -156,6 +189,9 @@ def main():
         print("\n".join(scenario_names()))
         return
     try:
+        if args.review_mode:
+            print(review_mode(load_settings(args.config, args.scenario)))
+            return
         print(prepare_trial(args.config, args.scenario, args.checkpoint, args.pilot_route, args.yield_route, args.approach_feedback))
     except (KeyError, OSError, TypeError, ValueError) as exc:
         parser.exit(2, f"{parser.prog}: {exc}\n")

@@ -1,0 +1,7 @@
+prior: motion_models/outputs/standing_visitor_mask_v3/checkpoint.pt
+collection: data_collection/data/processed/invite_to_exhibit/invite_semicircle_v1
+rehearsal: data_collection/data/datasets/standing_gesture_switches_v2
+development_holdout_group: fork-45
+seed: 26
+updates: 5500
+learning_rate: 0.0007

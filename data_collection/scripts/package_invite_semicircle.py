@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 
-from common.scripts.json_files import write_json
+from common.scripts.json_files import read_json, write_json
 from common.scripts.workspace import WORKSPACE_ROOT
 from data_collection.scripts.common.paths import DATA_COLLECTION_ROOT, DATASET_CONTRACT_PATH
 from data_collection.scripts.synchronized_fields import paired_fields
@@ -21,7 +21,7 @@ def source_record(path):
 
 
 def package(report, outputs, dest):
-    review = json.loads(report.read_text())
+    review = read_json(report)
     chosen = {}
     for row in review["trials"]:
         if not row["failures"]:
@@ -33,9 +33,9 @@ def package(report, outputs, dest):
         raise ValueError("No passing captures")
     if dest.exists():
         raise FileExistsError(dest)
-    contract = json.loads(DATASET_CONTRACT_PATH.read_text())
+    contract = read_json(DATASET_CONTRACT_PATH)
     registry_path = DATA_COLLECTION_ROOT / "data/skills.json"
-    registry = json.loads(registry_path.read_text())
+    registry = read_json(registry_path)
     dest.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=dest.parent) as tmp:
         stage = Path(tmp) / dest.name
@@ -47,10 +47,10 @@ def package(report, outputs, dest):
             case = row["case"]
             trial = outputs / row["trial"]
             capture = trial / "synchronized.npz"
-            info = json.loads((trial / "trial.json").read_text())
+            info = read_json(trial / "trial.json")
             if info["settings"]["invite_case"] != case or info["demonstration_sha256"] != row["reference_sha256"]:
                 raise ValueError(f"Review and trial disagree for {case_id}")
-            if json.loads((trial / "invite_metrics.json").read_text()) != row["metrics"]:
+            if read_json(trial / "invite_metrics.json") != row["metrics"]:
                 raise ValueError(f"Measurements differ from the reviewed trial for {case_id}")
             with np.load(capture, allow_pickle=False) as data:
                 times = data["physics_time_s"] - data["physics_time_s"][0]
