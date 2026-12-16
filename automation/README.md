@@ -42,11 +42,23 @@ a task thread go to that task:
 | `停止` | Stop the running agent. The branch and pull request are kept. |
 | `繼續` | Resume a task interrupted by a restart. |
 | `討論 …` | Read-only planning answer from Codex, even inside a task thread. |
+| `@Claude …` | Read-only answer from Claude, for example about code quality or a PR. Inside a task thread, `可以合併`, `停止` and `繼續` still act on the task. |
 
 Any other message outside a task thread is a discussion: Codex answers read-only, with the
 earlier messages of that thread as context, and changes nothing. A `任務：` message inside a
 discussion thread starts a task there. Messages from other people, bots and edits are ignored,
 as is everything outside the configured channel.
+
+A discussion or task-thread reply that mentions the Claude app goes to Claude instead: Claude
+Code answers with read-only tools (the reviewer's tool list) and the Claude app posts the answer.
+The Codex app still receives the message, so the Claude app needs no Socket Mode or events; the
+bot learns the Claude app's user ID from its bot token at start-up. Without that token, `@Claude`
+messages are discussions with Codex.
+
+Agents write GitHub Markdown, which Slack does not render. Every post is converted to Slack
+mrkdwn first (`automation/scripts/slack_format.py`): headings and `**bold**` become `*bold*`,
+`-` items become `•`, Markdown links become Slack links and pipe tables become one bullet per
+row. Code blocks, inline code and mentions are kept. The prompts also ask for Slack formatting.
 
 Two Slack apps post in the channel. The **Codex** app receives the owner's messages and posts
 development progress, pull requests and discussion answers; text Codex wrote is marked

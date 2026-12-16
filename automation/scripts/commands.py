@@ -12,12 +12,17 @@ TASK_PREFIXES = ("任務", "task")
 
 @dataclass(frozen=True)
 class Command:
-    kind: str  # new_task, discuss, merge, cancel, resume, follow_up, ignore
+    kind: str  # new_task, discuss, ask_claude, merge, cancel, resume, follow_up, ignore
     text: str
 
 
 def strip_mention(text, bot_user_id):
     return re.sub(rf"<@{re.escape(bot_user_id)}>", "", text).strip()
+
+
+def mentions(text, user_id):
+    """Return True when the Slack text mentions the user, for example <@U123>."""
+    return bool(user_id) and f"<@{user_id}>" in text
 
 
 def is_owner_message(event, owner_id, channel_id):
@@ -42,12 +47,21 @@ def without_prefix(text, prefixes):
     return None
 
 
-def parse(text, *, in_task_thread, in_thread=None):
+def parse(text, *, in_task_thread, in_thread=None, to_claude=False):
     """Classify an owner message.
 
     Only a message starting with 任務 (or "task") starts a task; every other message outside a
-    task thread is a discussion. A reply in a task thread continues that task.
+    task thread is a discussion. A reply in a task thread continues that task. A discussion or
+    reply addressed to Claude becomes a read-only question for Claude; task, merge, stop and
+    resume commands keep their meaning.
     """
+    command = classify(text, in_task_thread=in_task_thread, in_thread=in_thread)
+    if to_claude and command.kind in ("discuss", "follow_up"):
+        return Command("ask_claude", command.text)
+    return command
+
+
+def classify(text, *, in_task_thread, in_thread=None):
     if in_thread is None:
         in_thread = in_task_thread
     cleaned = text.strip()
