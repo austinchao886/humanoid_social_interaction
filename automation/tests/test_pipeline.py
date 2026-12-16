@@ -75,6 +75,7 @@ class PipelineTests(unittest.TestCase):
             run_request_patterns=(EVALUATE,), run_timeout_s=5, test_command="tests", test_timeout_s=5)
         self.messages = []
         self.broadcasts = []
+        self.speakers = []
         self.reports = []
         self.reviews = []
         self.prompts = []
@@ -91,8 +92,9 @@ class PipelineTests(unittest.TestCase):
         self.store.connection.close()
         self.folder.cleanup()
 
-    def fake_notify(self, task, text, broadcast=False):
+    def fake_notify(self, task, text, broadcast=False, speaker="codex"):
         self.messages.append(text)
+        self.speakers.append((speaker, text))
         if broadcast:
             self.broadcasts.append(text)
 
@@ -124,7 +126,10 @@ class PipelineTests(unittest.TestCase):
         self.assertIn(("pr", "Add x"), self.git.calls)
         self.assertIn("可以合併", self.messages[-1])
         self.assertTrue(any("開了 PR #12" in text and "🛠 Codex：完成" in text for text in self.broadcasts))
-        self.assertTrue(any(text.startswith("🔍 Claude：") for text in self.broadcasts))
+        claude_texts = [text for speaker, text in self.speakers if speaker == "claude"]
+        self.assertIn("好", claude_texts[0])
+        self.assertIn("可以合併", claude_texts[-1])
+        self.assertFalse(any(text.startswith("🔍 Claude：") for text in self.messages))
         self.assertFalse(any("開始處理" in text for text in self.broadcasts))
 
     def test_review_changes_loop_stops_at_the_limit(self):
@@ -189,6 +194,19 @@ class PipelineTests(unittest.TestCase):
 
         self.assertEqual(self.store.get(task.id).status, "merged")
         self.assertIn(("merge", 12), self.git.calls)
+        self.assertFalse(any(speaker == "claude" for speaker, _ in self.speakers))
+
+    def test_merge_without_an_approved_review_warns_then_merges(self):
+        task = self.store.update(self.task.id, pr_number=12, branch="codex/agent-1-add-x",
+                                 worktree=str(self.worktree), status="waiting_owner")
+        self.test_results = [0]
+
+        self.pipeline.merge(task)
+
+        self.assertEqual(self.speakers[0][0], "claude")
+        self.assertIn("審核沒有通過", self.speakers[0][1])
+        self.assertIn(self.speakers[0][1], self.broadcasts)
+        self.assertEqual(self.store.get(task.id).status, "merged")
 
     def test_merge_without_pr_does_nothing(self):
         self.pipeline.merge(self.task)

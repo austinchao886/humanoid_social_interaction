@@ -10,9 +10,13 @@ from typing import Callable
 
 from automation.scripts import commands, dev_agent, git_ops, media, reviewer, run_requests
 
-# Labels show who wrote a message; unlabeled messages are the bot's own fixed text.
+# Each message is posted by the Codex or the Claude Slack app. Codex's own words inside the
+# bot's fixed text keep a label; Claude's messages are labelled only when one app posts both.
+CODEX = "codex"
+CLAUDE = "claude"
 CODEX_LABEL = "🛠 Codex："
 CLAUDE_LABEL = "🔍 Claude："
+UNREVIEWED_MERGE_WARNING = "提醒：這個 PR 最近一次審核沒有通過（或還沒審核）。照你的指示繼續同步 main、測試並合併。"
 RUN_LIMIT_QUESTION = "模擬執行次數已達上限，要繼續跑嗎？"
 
 
@@ -33,8 +37,9 @@ class Tools:
 
 
 class TaskPipeline:
-    """notify(task, text, broadcast=False) posts in the task thread. Broadcast messages (a new
-    PR, a review verdict, a question for the owner, a merge) also appear in the channel.
+    """notify(task, text, broadcast=False, speaker=CODEX) posts in the task thread as the Codex or
+    Claude app. Broadcast messages (a new PR, a review verdict, a question for the owner, a merge)
+    also appear in the channel.
     share_files(task, paths, comment) uploads videos and figures to the task thread."""
 
     def __init__(self, settings, store, notify, owner_id, tools=None, share_files=None):
@@ -73,6 +78,8 @@ class TaskPipeline:
         if not task.pr_number:
             self.notify(task, "這個任務還沒有 PR，沒有東西可以合併。")
             return
+        if task.status != "review_passed":
+            self.notify(task, UNREVIEWED_MERGE_WARNING, broadcast=True, speaker=CLAUDE)
         task = self.store.update(task.id, status="running")
         worktree = Path(task.worktree)
         conflicted = self.tools.git.merge_main(worktree)
@@ -159,10 +166,11 @@ class TaskPipeline:
             self.publish(task, report)
             task = self.store.get(task_id)
             review = self.tools.review(self.settings, worktree, self.last_test_summary)
-            self.notify(task, CLAUDE_LABEL + reviewer.format_for_slack(review), broadcast=True)
+            self.notify(task, reviewer.format_for_slack(review), broadcast=True, speaker=CLAUDE)
             if review.verdict == "approve":
                 self.store.update(task.id, status="review_passed")
-                self.notify(task, f"<@{self.owner_id}> PR #{task.pr_number} 審核通過，回覆「可以合併」我就同步 main、測試後合併。", broadcast=True)
+                self.notify(task, f"<@{self.owner_id}> PR #{task.pr_number} 審核通過，回覆「可以合併」就會同步 main、測試後合併。",
+                            broadcast=True, speaker=CLAUDE)
                 return
             if task.review_rounds >= self.settings.max_review_rounds:
                 self.ask_owner(task, f"已來回修正 {task.review_rounds} 次仍未通過審核，需要你決定。")
