@@ -24,8 +24,10 @@ STRIKE = re.compile(r"~~(?=\S)(.+?)(?<=\S)~~")
 
 
 def needs_spacer(character):
-    """Slack only renders *bold* next to spaces or punctuation, not next to letters or CJK."""
-    return bool(character) and character.isalnum()
+    """Slack renders *bold* only next to spaces or ASCII punctuation, not next to CJK text."""
+    if not character or character.isspace():
+        return False
+    return not (character.isascii() and not character.isalnum())
 
 
 def emphasis(match, marker):

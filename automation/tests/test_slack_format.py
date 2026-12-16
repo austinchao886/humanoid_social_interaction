@@ -17,6 +17,9 @@ class HeadingAndBoldTests(unittest.TestCase):
         converted = to_mrkdwn("目前**全部**通過")
 
         self.assertEqual(converted, f"目前{ZERO_WIDTH_SPACE}*全部*{ZERO_WIDTH_SPACE}通過")
+        self.assertEqual(to_mrkdwn("Codex：**好**。"),
+                         f"Codex：{ZERO_WIDTH_SPACE}*好*{ZERO_WIDTH_SPACE}。")
+        self.assertEqual(to_mrkdwn("(**ok**)"), "(*ok*)")
 
     def test_strikethrough_and_links(self):
         self.assertEqual(to_mrkdwn("~~舊~~ 新"), "~舊~ 新")
