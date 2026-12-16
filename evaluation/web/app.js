@@ -4,9 +4,10 @@ const phases = {idle:"待命", starting:"載入模型與場景", initializing:"S
   running:"操作中", stopping:"結束並儲存中", saving:"產生影片中", completed:"已儲存", cancelled:"已取消",
   failed:"執行失敗", interrupted:"已中斷"};
 const labels = {"wave_beckon.mp4":"影片", "wrist_tracks.png":"手腕軌跡圖", "wrist_tracks.csv":"手腕 CSV",
+  "handshake_sequence.mp4":"影片", "handshake_scores.json":"技能切換評分 JSON",
   "wrist_scores.json":"評分 JSON", "executed_trajectory.npz":"全身軌跡"};
 let id = "", state = {}, current = "", view = "live", posting = false, sending = false, sent = "";
-let checkpointsReady = false, lastFrame = "", lastFiles = "";
+let checkpoints = [], lastFrame = "", lastFiles = "";
 
 async function api(path, data) {
   const options = data ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(data)} : {};
@@ -26,7 +27,8 @@ async function setup() {
   current = data.current || "";
   const chosen = $("checkpoint").value || data.default;
   $("checkpoint").replaceChildren();
-  for (const item of data.checkpoints) {
+  checkpoints = data.checkpoints;
+  for (const item of checkpoints) {
     const option = new Option(item.path.split("/").slice(2).join("/") + (item.compatible ? "" : "（格式不相容）"), item.path);
     option.disabled = !item.compatible;
     $("checkpoint").add(option);
@@ -40,7 +42,6 @@ async function setup() {
   }
   if (!id) id = current;
   history.value = id;
-  checkpointsReady = [...$("checkpoint").options].some(o => !o.disabled);
 }
 function drawMap(live) {
   const ctx = $("map").getContext("2d"), points = [live.robot, live.visitor];
@@ -71,13 +72,16 @@ function render() {
   $("phase").textContent = phases[phase] || phase;
   $("clock").textContent = (live?.time_s || 0).toFixed(2) + " s";
   $("dot").classList.toggle("live", enabled);
-  $("start").disabled = posting || active || Boolean(current && current !== id) || !checkpointsReady;
+  $("start").disabled = posting || active || Boolean(current && current !== id) || !$("checkpoint").value;
   if (active && state.checkpoint) $("checkpoint").value = state.checkpoint;
   $("checkpoint").disabled = active;
   $("stop").disabled = posting || !active || id !== current || ["saving","stopping"].includes(phase);
   $("apply").disabled = !enabled;
+  const selected = checkpoints.find(c => c.path === $("checkpoint").value);
+  const skills = (active && state.skills) || selected?.skills || [];
   document.querySelectorAll("[data-key],[data-skill]").forEach(b => {
-    b.disabled = !enabled;
+    if (b.dataset.skill) b.hidden = !skills.includes(b.dataset.skill);
+    b.disabled = !enabled || b.hidden;
     b.classList.toggle("active", b.dataset.skill && b.dataset.skill === live?.skill);
     b.classList.toggle("pressed", held.has(b.dataset.key));
   });
@@ -127,6 +131,7 @@ async function action(callback) {
   try { await callback(); } catch(error) { notice(error.message); }
   finally { posting=false; render(); }
 }
+$("checkpoint").onchange = render;
 $("start").onclick = () => action(async () => {
   const result=await api("/api/start",{checkpoint:$("checkpoint").value});
   id=current=result.id; state={phase:"starting"}; lastFrame=""; await setup();
@@ -160,7 +165,10 @@ window.addEventListener("keydown", e=>{
   if (!controllable() || e.target.closest("input,select,textarea") || e.ctrlKey || e.metaKey || e.altKey) return;
   const k=e.key.toLowerCase();
   if ("wasdqe".split("").includes(k)) {e.preventDefault();held.add(k);sendKeys();}
-  if (!e.repeat && ["1","2"].includes(k)) {e.preventDefault();skill(k==="1"?"wave_greet":"beckon");}
+  if (!e.repeat) {
+    const button = [...document.querySelectorAll("[data-skill]:enabled")].find(b => b.querySelector("kbd").textContent === k);
+    if (button) {e.preventDefault();button.click();}
+  }
 });
 window.addEventListener("keyup",e=>{held.delete(e.key.toLowerCase());sendKeys();});
 window.addEventListener("blur",release);
