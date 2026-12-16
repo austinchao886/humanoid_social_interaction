@@ -1,7 +1,11 @@
 """Build the discussion prompt and message text without Slack or Codex."""
+import json
+from pathlib import Path
+import subprocess
 import unittest
+from unittest import mock
 
-from automation.scripts.slack_bot import discussion_prompt, history_speaker, labelled
+from automation.scripts.slack_bot import ask_claude, claude_prompt, discussion_prompt, history_speaker, labelled
 
 
 class DiscussionPromptTests(unittest.TestCase):
@@ -14,6 +18,37 @@ class DiscussionPromptTests(unittest.TestCase):
 
     def test_prompt_without_history(self):
         self.assertIn("（無）", discussion_prompt("RULES", [], "你好"))
+
+
+class ClaudeQuestionTests(unittest.TestCase):
+    def test_prompt_is_read_only_and_keeps_history(self):
+        prompt = claude_prompt([("使用者", "先看 PR 48")], "有問題嗎？")
+
+        self.assertIn("只能讀", prompt)
+        self.assertIn("Slack mrkdwn", prompt)
+        self.assertLess(prompt.index("先看 PR 48"), prompt.index("有問題嗎？"))
+
+    def test_ask_claude_runs_read_only_tools_and_returns_the_result(self):
+        settings = mock.Mock(claude_bin=Path("/bin/claude"), repository=Path("/repo"))
+        reply = subprocess.CompletedProcess([], 0, stdout=json.dumps({"result": " 狀況良好 "}), stderr="")
+
+        with mock.patch("automation.scripts.slack_bot.subprocess.run", return_value=reply) as run:
+            answer = ask_claude(settings, "狀況如何？")
+
+        self.assertEqual(answer, "狀況良好")
+        command = run.call_args.args[0]
+        self.assertEqual(command[:2], ["/bin/claude", "-p"])
+        self.assertIn("Read", command)
+        self.assertNotIn("Edit", command)
+        self.assertEqual(run.call_args.kwargs["cwd"], Path("/repo"))
+
+    def test_ask_claude_reports_a_failed_run(self):
+        settings = mock.Mock(claude_bin=Path("/bin/claude"), repository=Path("/repo"))
+        reply = subprocess.CompletedProcess([], 1, stdout="", stderr="not logged in")
+
+        with mock.patch("automation.scripts.slack_bot.subprocess.run", return_value=reply):
+            with self.assertRaisesRegex(RuntimeError, "not logged in"):
+                ask_claude(settings, "狀況如何？")
 
 
 class SpeakerTests(unittest.TestCase):

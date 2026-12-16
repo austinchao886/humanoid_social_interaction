@@ -3,19 +3,23 @@
 Every message the owner posts in the task channel is handled; no mention is needed. The Codex
 Slack app receives the messages and posts development progress. When a Claude app token is saved,
 reviews and merge notes are posted by the Claude app; otherwise the Codex app posts them labelled.
+A discussion or task-thread reply that mentions the Claude app is answered by a read-only Claude
+Code turn. Every post is converted from GitHub Markdown to Slack mrkdwn.
 
 Run from the workspace root on the host:
     python3 -m automation.scripts.slack_bot
 """
 
+import json
 import logging
 import queue
 import subprocess
 import threading
 
-from automation.scripts import commands
+from automation.scripts import commands, reviewer
 from automation.scripts.pipeline import CLAUDE, CLAUDE_LABEL, CODEX, CODEX_LABEL, TaskPipeline
 from automation.scripts.settings import load_secrets, load_settings
+from automation.scripts.slack_format import SLACK_STYLE_HINT, to_mrkdwn
 from automation.scripts.task_store import TaskStore
 from common.scripts.workspace import WORKSPACE_ROOT
 
@@ -27,9 +31,21 @@ def discussion_prompt(docs, history, text):
     """Build the read-only planning prompt from the project docs and earlier thread messages."""
     lines = [f"{speaker}: {message}" for speaker, message in history]
     return ("你是開發 Agent Codex 的討論模式。只討論計畫、回答問題，不要修改檔案或宣稱已實作。"
-            "用繁體中文簡短回覆，講清楚建議和驗收條件。使用者要開始實作時，提醒他用「任務：」開頭發一則新訊息。\n"
+            "用繁體中文簡短回覆，講清楚建議和驗收條件。使用者要開始實作時，提醒他用「任務：」開頭發一則新訊息。"
+            + SLACK_STYLE_HINT + "\n"
             "專案規範：\n" + docs
             + "\n\n這個 thread 先前的對話：\n" + ("\n".join(lines) or "（無）")
+            + "\n\n使用者：" + text)
+
+
+def claude_prompt(history, text):
+    """Build the read-only prompt for a question addressed to Claude."""
+    lines = [f"{speaker}: {message}" for speaker, message in history]
+    return ("你是 Claude，負責維護這個 workspace 的 code base 品質和審核 PR；開發由 Codex 負責。"
+            "回答前需要時先讀 AGENTS.md、ARCHITECTURE.md 和相關程式，可以用 git log/diff/show 查歷史。"
+            "你只能讀，不要修改檔案或宣稱已實作。用繁體中文簡短回覆，先講結論，三到六點。"
+            + SLACK_STYLE_HINT + "\n"
+            "\n這個 thread 先前的對話：\n" + ("\n".join(lines) or "（無）")
             + "\n\n使用者：" + text)
 
 
@@ -43,6 +59,16 @@ def discuss(settings, text, history=()):
     if completed.returncode != 0:
         raise RuntimeError(completed.stderr.strip()[-400:])
     return completed.stdout.strip()[:3500]
+
+
+def ask_claude(settings, text, history=()):
+    """Answer a question addressed to Claude with a read-only Claude Code turn."""
+    completed = subprocess.run(
+        reviewer.build_command(settings, claude_prompt(history, text)), cwd=settings.repository,
+        capture_output=True, text=True, timeout=DISCUSS_TIMEOUT_S)
+    if completed.returncode != 0:
+        raise RuntimeError(completed.stderr.strip()[-400:])
+    return json.loads(completed.stdout).get("result", "").strip()[:3500]
 
 
 def labelled(text, speaker, claude_app_available):
@@ -71,6 +97,7 @@ class SlackBot:
         claude_token = secrets.get("claude_bot_token")
         self.claude_web = WebClient(token=claude_token, timeout=30) if claude_token else None
         self.bot_user_id = self.web.auth_test()["user_id"]
+        self.claude_user_id = self.claude_app_user_id()
         self.socket = SocketModeClient(app_token=secrets["app_token"], web_client=self.web)
         settings.state_file.parent.mkdir(parents=True, exist_ok=True)
         self.store = TaskStore(settings.state_file)
@@ -78,7 +105,18 @@ class SlackBot:
                                      share_files=self.upload_to_task)
         self.work = queue.Queue()
 
+    def claude_app_user_id(self):
+        """Return the Claude app's bot user, so mentions of it can be routed to Claude."""
+        if self.claude_web is None:
+            return None
+        try:
+            return self.claude_web.auth_test()["user_id"]
+        except Exception as error:  # A bad Claude token must not stop the Codex app.
+            LOG.warning("Claude app token rejected; @Claude goes to Codex: %s", error)
+            return None
+
     def post(self, channel, thread_ts, text, broadcast=False, speaker=CODEX):
+        text = to_mrkdwn(text)
         if speaker == CLAUDE and self.claude_web is not None:
             try:
                 self.claude_web.chat_postMessage(channel=channel, thread_ts=thread_ts, text=text[:3900],
@@ -100,7 +138,7 @@ class SlackBot:
         uploads = [{"file": str(path), "title": path.name} for path in paths]
         try:
             self.web.files_upload_v2(channel=task.channel, thread_ts=task.thread_ts, file_uploads=uploads,
-                                     initial_comment=f"[任務 {task.id}] {comment}")
+                                     initial_comment=to_mrkdwn(f"[任務 {task.id}] {comment}"))
         except Exception as error:  # A missing files:write scope must not stop the task.
             LOG.warning("Upload failed: %s", error)
             names = ", ".join(path.name for path in paths)
@@ -130,8 +168,13 @@ class SlackBot:
         channel = event["channel"]
         thread_ts = event.get("thread_ts") or event["ts"]
         task = self.store.find_by_thread(channel, thread_ts) if event.get("thread_ts") else None
-        text = commands.strip_mention(event.get("text", ""), self.bot_user_id)
-        command = commands.parse(text, in_task_thread=task is not None, in_thread="thread_ts" in event)
+        raw_text = event.get("text", "")
+        to_claude = commands.mentions(raw_text, self.claude_user_id)
+        text = commands.strip_mention(raw_text, self.bot_user_id)
+        if to_claude:
+            text = commands.strip_mention(text, self.claude_user_id)
+        command = commands.parse(text, in_task_thread=task is not None, in_thread="thread_ts" in event,
+                                 to_claude=to_claude)
         if command.kind == "ignore":
             return
         if command.kind == "cancel":
@@ -148,6 +191,9 @@ class SlackBot:
         if command.kind == "discuss":
             answer = discuss(self.settings, command.text, self.thread_history(channel, thread_ts))
             self.post(channel, thread_ts, CODEX_LABEL + answer, broadcast=True)
+        elif command.kind == "ask_claude":
+            answer = ask_claude(self.settings, command.text, self.thread_history(channel, thread_ts))
+            self.post(channel, thread_ts, answer, broadcast=True, speaker=CLAUDE)
         elif command.kind == "new_task":
             if self.store.get(task.id).status != "cancelled":
                 self.pipeline.start(task)
@@ -181,7 +227,7 @@ class SlackBot:
         self.socket.socket_mode_request_listeners.append(self.receive)
         self.socket.connect()
         LOG.info("Connected as %s; Claude app %s", self.bot_user_id,
-                 "configured" if self.claude_web is not None else "not configured")
+                 f"configured as {self.claude_user_id}" if self.claude_user_id else "not configured")
         threading.Event().wait()
 
 

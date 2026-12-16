@@ -40,6 +40,7 @@ Hard limits:
 
 Report (final message, JSON matching the schema):
 - summary: Traditional Chinese, three to six short points: what changed and the evidence.
+  Write it in Slack mrkdwn: *single asterisks* for bold, • bullets, no # headings or tables.
 - commit_subject: one English line in the repository's imperative style.
 - pr_title / pr_body: English, following recent pull requests (result, verification, limitations).
 """

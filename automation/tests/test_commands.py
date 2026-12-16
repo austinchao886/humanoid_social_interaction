@@ -1,7 +1,7 @@
 """Classify the owner's Slack messages and build branch names."""
 import unittest
 
-from automation.scripts.commands import branch_slug, is_owner_message, parse, strip_mention
+from automation.scripts.commands import branch_slug, is_owner_message, mentions, parse, strip_mention
 
 
 class CommandTests(unittest.TestCase):
@@ -33,6 +33,25 @@ class CommandTests(unittest.TestCase):
 
     def test_merge_words_outside_a_task_are_a_discussion(self):
         self.assertEqual(parse("可以合併", in_task_thread=False).kind, "discuss")
+
+    def test_messages_to_claude_become_questions_for_claude(self):
+        discussion = parse("目前 code base 狀況如何？", in_task_thread=False, to_claude=True)
+        reply = parse("這個 PR 有問題嗎？", in_task_thread=True, to_claude=True)
+
+        self.assertEqual(discussion.kind, "ask_claude")
+        self.assertEqual(discussion.text, "目前 code base 狀況如何？")
+        self.assertEqual(reply.kind, "ask_claude")
+
+    def test_commands_to_claude_keep_their_meaning(self):
+        self.assertEqual(parse("任務：加測試", in_task_thread=False, to_claude=True).kind, "new_task")
+        self.assertEqual(parse("可以合併", in_task_thread=True, to_claude=True).kind, "merge")
+        self.assertEqual(parse("停止", in_task_thread=True, to_claude=True).kind, "cancel")
+        self.assertEqual(parse("", in_task_thread=False, to_claude=True).kind, "ignore")
+
+    def test_mentions(self):
+        self.assertTrue(mentions("<@U2> 你好", "U2"))
+        self.assertFalse(mentions("<@U1> 你好", "U2"))
+        self.assertFalse(mentions("<@U1> 你好", None))
 
     def test_task_prefix_in_a_discussion_thread_starts_a_task(self):
         command = parse("任務：照這樣做", in_task_thread=False, in_thread=True)
