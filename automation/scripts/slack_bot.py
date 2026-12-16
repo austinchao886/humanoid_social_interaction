@@ -1,6 +1,8 @@
 """Slack Socket Mode bot: the owner posts tasks, Codex develops, Claude reviews.
 
-Every message the owner posts in the task channel is handled; no mention is needed.
+Every message the owner posts in the task channel is handled; no mention is needed. The Codex
+Slack app receives the messages and posts development progress. When a Claude app token is saved,
+reviews and merge notes are posted by the Claude app; otherwise the Codex app posts them labelled.
 
 Run from the workspace root on the host:
     python3 -m automation.scripts.slack_bot
@@ -12,7 +14,7 @@ import subprocess
 import threading
 
 from automation.scripts import commands
-from automation.scripts.pipeline import CODEX_LABEL, TaskPipeline
+from automation.scripts.pipeline import CLAUDE, CLAUDE_LABEL, CODEX, CODEX_LABEL, TaskPipeline
 from automation.scripts.settings import load_secrets, load_settings
 from automation.scripts.task_store import TaskStore
 from common.scripts.workspace import WORKSPACE_ROOT
@@ -24,7 +26,7 @@ DISCUSS_TIMEOUT_S = 300
 def discussion_prompt(docs, history, text):
     """Build the read-only planning prompt from the project docs and earlier thread messages."""
     lines = [f"{speaker}: {message}" for speaker, message in history]
-    return ("你是 Dispatch 的討論模式。只討論計畫、回答問題，不要修改檔案或宣稱已實作。"
+    return ("你是開發 Agent Codex 的討論模式。只討論計畫、回答問題，不要修改檔案或宣稱已實作。"
             "用繁體中文簡短回覆，講清楚建議和驗收條件。使用者要開始實作時，提醒他用「任務：」開頭發一則新訊息。\n"
             "專案規範：\n" + docs
             + "\n\n這個 thread 先前的對話：\n" + ("\n".join(lines) or "（無）")
@@ -43,6 +45,20 @@ def discuss(settings, text, history=()):
     return completed.stdout.strip()[:3500]
 
 
+def labelled(text, speaker, claude_app_available):
+    """Return the text to post; Claude's words get a label when the Codex app posts them."""
+    if speaker == CLAUDE and not claude_app_available:
+        return CLAUDE_LABEL + text
+    return text
+
+
+def history_speaker(message):
+    """Name the author of an earlier thread message for the discussion prompt."""
+    if not message.get("bot_id"):
+        return "使用者"
+    return message.get("bot_profile", {}).get("name") or "Bot"
+
+
 class SlackBot:
     def __init__(self, settings, secrets):
         from slack_sdk import WebClient
@@ -52,6 +68,8 @@ class SlackBot:
         self.owner_id = secrets["owner_id"]
         self.channel_id = secrets["channel_id"]
         self.web = WebClient(token=secrets["bot_token"], timeout=30)
+        claude_token = secrets.get("claude_bot_token")
+        self.claude_web = WebClient(token=claude_token, timeout=30) if claude_token else None
         self.bot_user_id = self.web.auth_test()["user_id"]
         self.socket = SocketModeClient(app_token=secrets["app_token"], web_client=self.web)
         settings.state_file.parent.mkdir(parents=True, exist_ok=True)
@@ -60,16 +78,22 @@ class SlackBot:
                                      share_files=self.upload_to_task)
         self.work = queue.Queue()
 
-    def post(self, channel, thread_ts, text, broadcast=False):
-        self.web.chat_postMessage(channel=channel, thread_ts=thread_ts, text=text[:3900],
-                                  reply_broadcast=broadcast)
+    def post(self, channel, thread_ts, text, broadcast=False, speaker=CODEX):
+        if speaker == CLAUDE and self.claude_web is not None:
+            try:
+                self.claude_web.chat_postMessage(channel=channel, thread_ts=thread_ts, text=text[:3900],
+                                                 reply_broadcast=broadcast)
+                return
+            except Exception as error:  # For example the Claude app is not in the channel yet.
+                LOG.warning("Claude app could not post, using the Codex app: %s", error)
+        self.web.chat_postMessage(channel=channel, thread_ts=thread_ts,
+                                  text=labelled(text, speaker, False)[:3900], reply_broadcast=broadcast)
 
     def thread_history(self, channel, thread_ts, limit=20):
         """Return (speaker, text) for earlier messages in a thread, without the newest one."""
         replies = self.web.conversations_replies(channel=channel, ts=thread_ts, limit=limit)
         messages = replies.get("messages", [])[:-1]
-        return [("Dispatch" if message.get("bot_id") else "使用者", message.get("text", ""))
-                for message in messages]
+        return [(history_speaker(message), message.get("text", "")) for message in messages]
 
     def upload_to_task(self, task, paths, comment):
         """Upload videos and figures to the task thread; report instead of failing the task."""
@@ -82,8 +106,8 @@ class SlackBot:
             names = ", ".join(path.name for path in paths)
             self.post_to_task(task, f"{comment}：{names}（上傳失敗，請確認 Slack app 有 files:write 權限）")
 
-    def post_to_task(self, task, text, broadcast=False):
-        self.post(task.channel, task.thread_ts, f"[任務 {task.id}] {text}", broadcast)
+    def post_to_task(self, task, text, broadcast=False, speaker=CODEX):
+        self.post(task.channel, task.thread_ts, f"[任務 {task.id}] {text}", broadcast, speaker)
 
     def receive(self, client, request):
         from slack_sdk.socket_mode.response import SocketModeResponse
@@ -156,7 +180,8 @@ class SlackBot:
         threading.Thread(target=self.worker, daemon=True).start()
         self.socket.socket_mode_request_listeners.append(self.receive)
         self.socket.connect()
-        LOG.info("Connected as %s", self.bot_user_id)
+        LOG.info("Connected as %s; Claude app %s", self.bot_user_id,
+                 "configured" if self.claude_web is not None else "not configured")
         threading.Event().wait()
 
 

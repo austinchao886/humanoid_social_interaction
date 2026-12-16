@@ -28,7 +28,8 @@ calls workspace commands as subprocesses.
    Claude Code reviews `origin/main...HEAD` with read-only tools and posts its verdict in the
    thread, in Traditional Chinese.
 5. **Merge on request.** When the owner replies `可以合併`, the bot merges `origin/main` into the
-   branch. Codex resolves any conflicts. The bot reruns the tests, merges the pull request and
+   branch. If Claude's latest review did not approve the PR, Claude posts a reminder first; the
+   merge still goes ahead. Codex resolves any conflicts. The bot reruns the tests, merges the pull request and
    removes the worktree and remote branch.
 
 The bot reads every message the owner posts in the channel; a mention is optional. Replies in
@@ -47,8 +48,12 @@ earlier messages of that thread as context, and changes nothing. A `任務：` m
 discussion thread starts a task there. Messages from other people, bots and edits are ignored,
 as is everything outside the configured channel.
 
-Messages written by the developer start with `🛠 Codex：` and the reviewer's verdicts with
-`🔍 Claude：`. Unlabelled messages are the bot's own fixed status text. Progress stays in the task thread. A new pull request, a review verdict, a question for the
+Two Slack apps post in the channel. The **Codex** app receives the owner's messages and posts
+development progress, pull requests and discussion answers; text Codex wrote is marked
+`🛠 Codex：` inside the bot's fixed status text. The **Claude** app posts review verdicts,
+merge readiness and merge reminders. It only posts, so it needs no Socket Mode or events. If its
+token is not saved, or it cannot post (for example it is not in the channel), the Codex app posts
+those messages instead, starting with `🔍 Claude：`. Progress stays in the task thread. A new pull request, a review verdict, a question for the
 owner, a failure and a merge are also sent to the channel, so they show without opening the
 thread. Videos and figures a simulation produces, and those committed in a new pull request,
 are uploaded to the task thread (up to six per step). Only one task runs at a time, because simulations share one GPU.
@@ -58,8 +63,8 @@ are uploaded to the task thread (up to six per step). Only one task runs at a ti
 Run these on the host as the user that owns the Codex and Claude Code logins, from the
 workspace root.
 
-1. **Create the Slack app.** In your own workspace, create an app at api.slack.com/apps
-   ("From scratch"), then:
+1. **Create the Codex Slack app.** In your own workspace, create an app at api.slack.com/apps
+   ("From scratch", for example named `Codex`), then:
    - **Socket Mode:** enable it and create an App-Level Token with `connections:write`
      (`xapp-...`).
    - **OAuth & Permissions, Bot Token Scopes:** `chat:write`, `files:write` (videos and
@@ -71,14 +76,27 @@ workspace root.
    - **Channel:** create the task channel and invite the bot with `/invite @<bot name>`. The
      channel ID is at the bottom of the channel details. Your member ID is under your profile,
      More, Copy member ID.
+
+   **Create the Claude Slack app** (optional) the same way, named for example `Claude`, with
+   only the Bot Token Scopes `chat:write` and `files:write`; it needs no Socket Mode and no
+   events. Install it, copy its Bot User OAuth Token and invite it to the channel.
 2. **Save the secrets.**
 
    ```bash
    python3 -m automation.scripts.save_secrets
    ```
 
-   It asks for the two tokens and two IDs without echoing them, checks their format and writes
-   `~/.config/humanoid-agents/slack.json` with mode 600. The file never enters Git.
+   It asks for the Codex app's two tokens, the two IDs and the Claude app's bot token (Enter
+   skips it) without echoing them, checks their format and writes
+   `~/.config/humanoid-agents/slack.json` with mode 600. The file never enters Git. To add or
+   replace one value and keep the others, for example after creating the Claude app:
+
+   ```bash
+   python3 -m automation.scripts.save_secrets --only claude_bot_token
+   ```
+
+   Restart the service afterwards; its log line `Connected as ...; Claude app configured`
+   confirms the token was read.
 3. **Check the host.**
 
    ```bash
