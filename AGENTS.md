@@ -12,6 +12,18 @@
 
 Within the agreed scope, the agent can choose internal function boundaries and names, debug failures, add focused tests, run agreed checks and commit to the task branch. Carry prior authorization forward for the operation and scope it covers.
 
+## Cleanup after a merge
+
+Claude, as the PR reviewer, removes the task's worktree, local branch and GitHub branch after confirming on GitHub that the PR is merged, whether it was merged from Slack or elsewhere.
+
+Developer agents do not delete their worktrees or branches, and do not clean up `data/` or `outputs/` folders, after a merge; they leave them for this step. When finishing a task, list in the PR description any uncommitted files in the worktree that are worth keeping, such as experiment outputs.
+
+1. **Protect local files.** List the worktree's modified, untracked and gitignored files. Copy any that are not identical in the main checkout to a dated folder under `~/Documents/worktree-backups/`, outside every repository. Verify each copy byte for byte before removing anything.
+2. **Remove.** Remove the worktree, delete the local branch with `git branch -d` and delete the GitHub branch.
+3. **Keep when in doubt.** Keep the worktree and tell the owner if the PR is not merged, a process or container uses the folder, its Slack task is still open, the backup check fails or anything else is unclear.
+
+This step never touches `main`, branches the owner created by hand, the Slack bot's runtime checkout or folders that belong to other repositories.
+
 ## When to propose a Skill
 
 Propose a Skill for discussion when a workflow recurs and the owner repeatedly needs to explain how to choose the verification method, what evidence to collect, or what counts as success. Cite concrete past tasks and summarize the acceptance criteria that have become stable enough to reuse.
@@ -72,6 +84,13 @@ Earlier experiment patches were moved into the source; the original files remain
   runs a model goes through Evaluation, which passes the model to Data Collection
   as a hook (see `evaluation/run_files/collect_with_model.sh`).
   `data_collection/tests/test_module_boundary.py` enforces the import rule.
+- Import another module only through the public interfaces and dependencies listed in
+  [ARCHITECTURE.md](ARCHITECTURE.md). No module imports Evaluation, and Execution
+  Backend imports no workspace module other than `common`. Agree on a new cross-module dependency
+  with the owner and record it in ARCHITECTURE.md in the same PR.
+- Do not add paths into the old `socialnav_humanoid_ws` workspace. Resolve inputs from
+  this workspace; mention the old workspace only in provenance records such as dataset
+  metadata and migration notes.
 - Keep user-facing Docker entry scripts under docker/run_files/ and shared image profiles
   in docker/config/config.yaml. Reuse the existing container management code.
   Execution Backend owns simulation and DDS settings. Robot Control owns SONIC
