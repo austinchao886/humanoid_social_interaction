@@ -108,8 +108,3 @@ def merge_pull_request(worktree, number):
     merged = gh(["pr", "view", str(number), "--json", "state", "-q", ".state"], worktree)
     if merged != "MERGED":
         raise GitError(f"PR #{number} is {merged} after the merge request")
-
-
-def remove_worktree(repository, worktree, branch):
-    git(["worktree", "remove", "--force", str(worktree)], repository, check=False)
-    git(["push", "-q", "origin", "--delete", branch], repository, check=False)

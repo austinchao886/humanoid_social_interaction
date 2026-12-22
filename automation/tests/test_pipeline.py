@@ -59,9 +59,6 @@ class FakeGit:
     def merge_pull_request(self, worktree, number):
         self.calls.append(("merge", number))
 
-    def remove_worktree(self, repository, worktree, branch):
-        self.calls.append(("remove", branch))
-
 
 class PipelineTests(unittest.TestCase):
     def setUp(self):
@@ -194,6 +191,7 @@ class PipelineTests(unittest.TestCase):
 
         self.assertEqual(self.store.get(task.id).status, "merged")
         self.assertIn(("merge", 12), self.git.calls)
+        self.assertNotIn("remove", [call[0] for call in self.git.calls])
         self.assertFalse(any(speaker == "claude" for speaker, _ in self.speakers))
 
     def test_merge_without_an_approved_review_warns_then_merges(self):
