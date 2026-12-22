@@ -32,6 +32,7 @@ Update the document whose answer changes, in the same change as the code or expe
 - **Module README.** Update it when a command, prerequisite, input, output or verification step changes. Give a runnable example, say where to run it and describe what success looks like.
 - **Design document.** Update it when an implementation decision or reproduction requirement changes. Record the reason and the settings or dependencies needed to reproduce the behavior.
 - **Experiment results.** Update the report when new evidence changes a conclusion, a known limitation or the choice of checkpoint. Identify the versions compared, test conditions, number of runs, metrics and failure cases. Link to the supporting artifacts and preserve the context of earlier results.
+- **Third-party dependencies.** Follow [the dependency register](third_party/README.md) for additions, upgrades and removals. Update it in the same PR. Keep revision pins in Git and avoid separate dependency metadata JSON files.
 - **ARCHITECTURE.md.** Update the public interface index and relevant data flow when module ownership, a cross-module API, a shared contract or a dependency between modules changes. Link to the contract or implementation for field-level details.
 - **AGENTS.md.** Update it when the project owner confirms a change to the development workflow, decision authority or project preferences.
 
