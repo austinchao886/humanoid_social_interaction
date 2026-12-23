@@ -2,10 +2,9 @@
 
 import argparse
 import os
-from pathlib import Path
 import sys
 
-ROOT = Path(__file__).resolve().parents[2]
+from common.scripts.workspace import WORKSPACE_ROOT
 
 
 def launch(root, args):
@@ -30,4 +29,4 @@ def parse_args(argv=None):
 
 
 if __name__ == "__main__":
-    launch(ROOT, parse_args())
+    launch(WORKSPACE_ROOT, parse_args())
