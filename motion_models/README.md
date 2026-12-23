@@ -193,3 +193,49 @@ bash motion_models/run_files/train_standing_hands.sh invite_direction_v1 --invit
 The trainer requires 28 distinct invitation episodes by default. A configuration for a smaller collection can set `expected_episodes` to its admitted count. The trainer selects the update count on a held-out source group, refits the same v3 decoder on all 28 invitations with three-skill rehearsal, and writes `checkpoint.pt` and `training.json` under `motion_models/outputs/invite_direction_v1/`. It checks every saved field outside the standing decoder against v3. The 86-slot gesture branch stays frozen.
 
 The invitation reuses all 158 slots. Indices 0–2 hold the invitation tag and the normalized planar exhibit direction in the **entry pelvis frame**. At inference, index 3 encodes the turn side derived from that direction (an exact rear tie turns right). The demonstrations supply the recorded turn side during fitting, including both valid choices directly behind G1. Slots 4–7 encode time since the skill switch. Slots 8–155 carry the existing measured joints, velocities, switch state and preceding reference with bounded standardized amplitudes. Slots 156–157 stay zero. The pelvis target yaw is learned relative to entry, so the step, waist and arm trajectories come from the decoder. See the [configuration](config/invite_direction_v1.yaml) and [closed-loop results](../evaluation/experiments/invite_direction_policy_v1/README.md).
+
+## ARDY interactive demo
+
+Run from the workspace root on the Linux host. The launcher is independent
+of the simulation runner and uses no motion_models config. Setup needs Git,
+Python 3 with venv, a C++17 toolchain, make, network access and an NVIDIA
+driver supporting CUDA 11.8. It uses a private uv installation to provision
+Python 3.11 and PyTorch under ~/.local/share/humanoid_motion_ws/ardy.
+Set ARDY_ENV to an absolute path for a different dedicated environment
+during both setup and launch.
+If the default Hugging Face hub is read-only, the launcher uses
+~/.cache/humanoid_motion_ws/hub under the default XDG settings. Set
+HF_HUB_CACHE explicitly to select another writable model cache.
+
+```bash
+bash motion_models/run_files/setup_ardy.sh
+bash motion_models/run_files/ardy_demo.sh --help
+```
+
+Obtain [Llama 3 access](https://huggingface.co/meta-llama/Meta-Llama-3-8B-Instruct)
+and sign in if the host has no authorized Hugging Face session.
+Choose a free GPU with room for the text encoder (about 16 GB) plus the
+motion model. Replace 0 below with its index.
+
+```bash
+"${ARDY_ENV:-$HOME/.local/share/humanoid_motion_ws/ardy}/bin/hf" auth login
+CUDA_VISIBLE_DEVICES=0 bash motion_models/run_files/ardy_demo.sh --no-compile
+```
+
+PyTorch is the default. Use --compile only after separately installing
+upstream TensorRT dependencies on a compatible system. The upstream server
+binds all interfaces on port 2333. Use a trusted network with restricted
+inbound access. SSH forwarding alone does not restrict the remote listener.
+On the Mac run the following with the workstation SSH alias.
+
+```bash
+ssh -N -L 2333:localhost:2333 adcspublicrobot-codex
+```
+
+Open http://localhost:2333. In Model, select ARDY-G1-RP-25FPS-Horizon52
+and click Load Model. Enter "A person waves their right hand repeatedly."
+in Prompt Text, click Update Text Prompt and press Space. Confirm playback
+advances, switch to "A person stands still." and inspect the transition.
+Use IO to export the motion and check that it reloads. Repeat with
+ARDY-G1-RP-25FPS-Horizon8. This checks generated motion only. Stop the
+server with Ctrl+C.

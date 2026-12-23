@@ -67,3 +67,22 @@ old absolute paths; they are not a portable build environment.
 Resolve mounts against this checkout without redirecting running services in
 the old workspace. See [Robot Control](../robot_control/README.md) and
 [Sim Backend](../execution_backend/sim/README.md) for runtime setup.
+
+## ARDY
+
+Motion Models launches the [NVIDIA interactive demo](https://github.com/nv-tlabs/ardy)
+from the unmodified upstream submodule. The host environment is separate from
+SONIC. The setup script installs the demo extra, including NVIDIA's pinned
+kimodo-viser fork. The text encoder needs gated Llama 3 access. G1 weights
+and text models live in the Hugging Face cache outside Git.
+
+From the workspace root on Linux, run the following commands. After an upstream
+update, rerun setup before checking the launcher.
+
+```bash
+bash motion_models/run_files/setup_ardy.sh
+bash motion_models/run_files/ardy_demo.sh --help
+```
+
+See [Motion Models](../motion_models/README.md#ardy-interactive-demo) for
+host prerequisites, remote access and the G1 playback check.
