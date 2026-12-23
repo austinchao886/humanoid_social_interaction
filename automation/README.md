@@ -29,8 +29,9 @@ calls workspace commands as subprocesses.
    thread, in Traditional Chinese.
 5. **Merge on request.** When the owner replies `可以合併`, the bot merges `origin/main` into the
    branch. If Claude's latest review did not approve the PR, Claude posts a reminder first; the
-   merge still goes ahead. Codex resolves any conflicts. The bot reruns the tests, merges the pull request and
-   removes the worktree and remote branch.
+   merge still goes ahead. Codex resolves any conflicts. The bot reruns the tests and merges the pull request.
+   It leaves the worktree and branches in place; Claude backs up and removes them as
+   described in [Cleanup after a merge](../AGENTS.md#cleanup-after-a-merge).
 
 The bot reads every message the owner posts in the channel; a mention is optional. Replies in
 a task thread go to that task:

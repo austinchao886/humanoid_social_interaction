@@ -97,7 +97,6 @@ class TaskPipeline:
             return
         self.tools.git.push(worktree, task.branch)
         self.tools.git.merge_pull_request(worktree, task.pr_number)
-        self.tools.git.remove_worktree(self.settings.repository, worktree, task.branch)
         self.store.update(task.id, status="merged")
         self.notify(task, f"PR #{task.pr_number} 已同步 main、測試通過並合併。", broadcast=True)
 
