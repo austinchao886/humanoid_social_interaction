@@ -33,6 +33,16 @@ def create_worktree(repository, worktree_root, branch):
     return path
 
 
+def fetch_main(repository):
+    """Update origin/main; keep the last fetched revision when the network is unavailable."""
+    git(["fetch", "-q", "origin", "main"], repository, check=False)
+
+
+def read_from_main(repository, path):
+    """Return a file's text on origin/main, or an empty string when main does not have it."""
+    return git(["show", f"origin/main:{path}"], repository, check=False)
+
+
 def has_changes(worktree):
     return bool(git(["status", "--porcelain"], worktree))
 

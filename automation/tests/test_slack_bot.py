@@ -5,7 +5,8 @@ import subprocess
 import unittest
 from unittest import mock
 
-from automation.scripts.slack_bot import ask_claude, claude_prompt, discussion_prompt, history_speaker, labelled
+from automation.scripts.slack_bot import (ask_claude, claude_prompt, discuss, discussion_prompt, history_speaker,
+                                          labelled, project_docs)
 
 
 class DiscussionPromptTests(unittest.TestCase):
@@ -18,6 +19,33 @@ class DiscussionPromptTests(unittest.TestCase):
 
     def test_prompt_without_history(self):
         self.assertIn("（無）", discussion_prompt("RULES", [], "你好"))
+
+
+class ProjectDocsTests(unittest.TestCase):
+    def test_rules_and_memory_come_from_main_and_missing_files_are_skipped(self):
+        on_main = {"AGENTS.md": "RULES", "ARCHITECTURE.md": "MODULES", "STATUS.md": "GOAL"}
+
+        with mock.patch("automation.scripts.slack_bot.git_ops") as git_ops:
+            git_ops.read_from_main.side_effect = lambda repository, name: on_main.get(name, "")
+            with self.assertLogs("humanoid-agents", "WARNING") as logs:
+                docs = project_docs(Path("/repo"))
+
+        git_ops.fetch_main.assert_called_once_with(Path("/repo"))
+        self.assertIn("--- STATUS.md ---\nGOAL", docs)
+        self.assertLess(docs.index("RULES"), docs.index("GOAL"))
+        self.assertNotIn("DECISIONS.md", docs)
+        self.assertIn("DECISIONS.md", logs.output[0])
+
+    def test_discuss_gives_codex_the_project_memory(self):
+        settings = mock.Mock(codex_bin=Path("/bin/codex"), repository=Path("/repo"))
+        reply = subprocess.CompletedProcess([], 0, stdout=" 建議先做轉身 ", stderr="")
+
+        with mock.patch("automation.scripts.slack_bot.project_docs", return_value="GOAL"):
+            with mock.patch("automation.scripts.slack_bot.subprocess.run", return_value=reply) as run:
+                answer = discuss(settings, "下一步？")
+
+        self.assertEqual(answer, "建議先做轉身")
+        self.assertIn("GOAL", run.call_args.kwargs["input"])
 
 
 class ClaudeQuestionTests(unittest.TestCase):

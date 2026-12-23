@@ -2,11 +2,32 @@
 
 ## Development workflow
 
-1. **Discuss and inspect.** For a request to review, explain or propose a change, inspect the relevant code and tests first. Use [ARCHITECTURE.md](ARCHITECTURE.md) to identify the owning module and its public interfaces. If an existing experiment can answer the question, propose that run.
+1. **Discuss and inspect.** Read [STATUS.md](STATUS.md) first, and check [DECISIONS.md](DECISIONS.md) before proposing an approach (see [Project memory](#project-memory)). For a request to review, explain or propose a change, inspect the relevant code and tests first. Use [ARCHITECTURE.md](ARCHITECTURE.md) to identify the owning module and its public interfaces. If an existing experiment can answer the question, propose that run.
 2. **Agree on scope.** State the goal, owning module, public interfaces involved and acceptance check. An explicit implementation request or the owner's approval of a proposal authorizes the agreed work through verification.
 3. **Implement.** Start code changes on a task branch from the latest main. Use existing public APIs and follow the owning module's conventions. If new findings require a change of scope, explain the impact and resolve that decision with the owner. Make every code change in the source files themselves, including changes made only to run an experiment; never store it as a `.patch` or `.diff` file (see [Experiment code changes](#experiment-code-changes)).
 4. **Verify.** Review the diff, run relevant tests and exercise the normal entry point. Match the evidence to the claim. For a renderer refactor, compare frames from identical input. For a behavior change, report the scenario, measured outcome and relevant video. State what remains unverified.
 5. **Deliver.** Prepare one independently reviewable PR per code task. Include the result, verification evidence and any remaining limitations. The owner decides whether to merge. For an experiment with no code changes, deliver the results directly.
+
+## Project memory
+
+Chats and agents do not share conversations. They share these two files, so anything a later chat
+needs must be written there.
+
+- **[STATUS.md](STATUS.md)** is the current state: goal, what works, known gaps, work in progress and
+  next steps. Rewrite outdated lines instead of appending, and keep it to one page.
+- **[DECISIONS.md](DECISIONS.md)** is the reasons: decisions the owner made and approaches that did
+  not work. Add a short dated entry with a link to the evidence. Mark a replaced entry as superseded
+  instead of deleting it.
+- **When to update.** Update them in the same PR when the work changes the status, settles a decision
+  or rules out an approach. Leave them alone for other changes.
+- **After a discussion without code changes.** When the owner says `記下來`, record the agreed
+  conclusions in a small documentation-only PR. A read-only agent replies with the proposed text
+  instead.
+- **What to write.** Record only what the owner decided or the evidence shows. Mark open questions as
+  open. The owner sets the current goal and next steps. Do not include secrets or private
+  conversations.
+- **If they disagree with the code or an experiment report,** trust the code or report and correct the
+  file.
 
 ## Agent authority
 
@@ -45,6 +66,7 @@ Update the document whose answer changes, in the same change as the code or expe
 - **Design document.** Update it when an implementation decision or reproduction requirement changes. Record the reason and the settings or dependencies needed to reproduce the behavior.
 - **Experiment results.** Update the report when new evidence changes a conclusion, a known limitation or the choice of checkpoint. Identify the versions compared, test conditions, number of runs, metrics and failure cases. Link to the supporting artifacts and preserve the context of earlier results.
 - **Third-party dependencies.** Follow [the dependency register](third_party/README.md) for additions, upgrades and removals. Update it in the same PR. Keep revision pins in Git and avoid separate dependency metadata JSON files.
+- **STATUS.md and DECISIONS.md.** Follow [Project memory](#project-memory).
 - **ARCHITECTURE.md.** Update the public interface index and relevant data flow when module ownership, a cross-module API, a shared contract or a dependency between modules changes. Link to the contract or implementation for field-level details.
 - **AGENTS.md.** Update it when the project owner confirms a change to the development workflow, decision authority or project preferences.
 

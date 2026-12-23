@@ -40,6 +40,21 @@ class GitOpsTests(unittest.TestCase):
         self.assertEqual(git_ops.changed_against_main(self.worktree), ["new.py"])
         self.assertEqual(git_ops.forbidden_files(["a.patch", "b.py", "c.diff"]), ["a.patch", "c.diff"])
 
+    def test_read_from_main_ignores_local_edits_and_missing_files(self):
+        (self.repository / "notes.txt").write_text("local draft\n")
+
+        git_ops.fetch_main(self.repository)
+
+        self.assertEqual(git_ops.read_from_main(self.repository, "notes.txt"), "one")
+        self.assertEqual(git_ops.read_from_main(self.repository, "missing.md"), "")
+
+    def test_fetch_main_keeps_the_last_revision_when_origin_is_unreachable(self):
+        run(["git", "remote", "set-url", "origin", str(self.origin) + "-gone"], self.repository)
+
+        git_ops.fetch_main(self.repository)
+
+        self.assertEqual(git_ops.read_from_main(self.repository, "notes.txt"), "one")
+
     def test_merge_main_reports_conflicts_and_markers(self):
         (self.worktree / "notes.txt").write_text("task\n")
         git_ops.commit_all(self.worktree, "Task edit")
