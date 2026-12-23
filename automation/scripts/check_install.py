@@ -17,8 +17,13 @@ def problems_with_host(settings):
         load_secrets(settings.secrets_file)
     except (OSError, ValueError) as error:
         problems.append(f"Slack secrets: {error}")
-    if not settings.codex_bin.is_file():
-        problems.append(f"Codex CLI not found at {settings.codex_bin}")
+    try:
+        codex_bin = settings.codex_bin
+    except ValueError as error:
+        problems.append(str(error))
+    else:
+        if not codex_bin.is_file():
+            problems.append(f"Codex CLI not found at {codex_bin}")
     if not settings.claude_bin.is_file():
         problems.append(f"Claude Code CLI not found at {settings.claude_bin}")
     for tool in ("git", "gh", "docker"):

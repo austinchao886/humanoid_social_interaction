@@ -19,7 +19,7 @@ class Settings:
     repository: Path
     worktree_root: Path
     branch_prefix: str
-    codex_bin: Path
+    codex_override: Path | None
     codex_sandbox: str
     codex_timeout_s: int
     claude_bin: Path
@@ -31,6 +31,17 @@ class Settings:
     run_timeout_s: int
     test_command: str
     test_timeout_s: int
+
+    @property
+    def codex_bin(self):
+        """Return the configured Codex CLI, or look up the newest one on every call.
+
+        VS Code extension updates delete the previous version's folder, so a path
+        found once at startup goes stale while the bot keeps running.
+        """
+        if self.codex_override:
+            return self.codex_override
+        return newest_codex_binary()
 
 
 def expand(value):
@@ -52,14 +63,14 @@ def load_settings(path=CONFIG_PATH):
     patterns = tuple(re.compile(pattern) for pattern in raw["run_request_patterns"])
     if raw["codex_sandbox"] not in ("read-only", "workspace-write"):
         raise ValueError("codex_sandbox must be read-only or workspace-write")
-    codex_bin = expand(raw["codex_bin"]) if raw.get("codex_bin") else newest_codex_binary()
+    codex_override = expand(raw["codex_bin"]) if raw.get("codex_bin") else None
     return Settings(
         secrets_file=expand(raw["secrets_file"]),
         state_file=expand(raw["state_file"]),
         repository=expand(raw["repository"]),
         worktree_root=expand(raw["worktree_root"]),
         branch_prefix=raw["branch_prefix"],
-        codex_bin=codex_bin,
+        codex_override=codex_override,
         codex_sandbox=raw["codex_sandbox"],
         codex_timeout_s=int(raw["codex_timeout_s"]),
         claude_bin=expand(raw["claude_bin"]),

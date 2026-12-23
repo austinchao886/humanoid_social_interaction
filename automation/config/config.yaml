@@ -9,7 +9,8 @@ repository: ~/Documents/humanoid_motion_ws
 worktree_root: ~/Documents/.worktrees/agent-tasks
 branch_prefix: codex/agent-
 
-# Developer agent (Codex CLI). An empty path picks the newest VS Code extension binary.
+# Developer agent (Codex CLI). An empty path picks the newest VS Code extension binary
+# each time Codex runs, so extension updates do not need a bot restart.
 codex_bin: ""
 codex_sandbox: workspace-write
 codex_timeout_s: 10800

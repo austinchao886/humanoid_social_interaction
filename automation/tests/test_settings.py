@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from automation.scripts.settings import CONFIG_PATH, load_secrets, load_settings, newest_codex_binary
 from common.scripts.json_files import write_json
@@ -55,6 +56,18 @@ class SettingsTests(unittest.TestCase):
         self.assertEqual(newest_codex_binary(self.root), newer)
         with self.assertRaises(ValueError):
             newest_codex_binary(self.root / "empty")
+
+    def test_codex_binary_is_looked_up_on_every_call(self):
+        settings = load_settings(self.write_config(codex_bin='""'))
+        first = Path("/ext/openai.chatgpt-1/codex")
+        second = Path("/ext/openai.chatgpt-2/codex")
+
+        with patch("automation.scripts.settings.newest_codex_binary", side_effect=[first, second]):
+            before_update = settings.codex_bin
+            after_update = settings.codex_bin
+
+        self.assertEqual(before_update, first)
+        self.assertEqual(after_update, second)
 
 
 if __name__ == "__main__":
