@@ -8,8 +8,7 @@ are left unchanged.
 
 import re
 
-SLACK_STYLE_HINT = ("格式用 Slack mrkdwn：粗體用 *單星號*，條列用 •，"
-                    "不要用 # 標題、**雙星號** 或表格。")
+SLACK_STYLE_HINT = "格式：粗體用 **雙星號**，條列用 •，不要用 # 標題或表格。"
 ZERO_WIDTH_SPACE = "​"
 
 FENCE = re.compile(r"^\s*```")
@@ -19,13 +18,15 @@ TABLE_ROW = re.compile(r"^\s*\|.*\|\s*$")
 TABLE_SEPARATOR = re.compile(r"^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$")
 PROTECTED = re.compile(r"`[^`\n]+`|<[^<>\n]+>")
 LINK = re.compile(r"\[([^\]\n]+)\]\((https?://[^)\s]+)\)")
+# Slack's own *bold*, written by an agent. It still needs spacers next to CJK text.
+SLACK_BOLD = re.compile(r"(?<!\*)\*(?=[^\s*])([^*\n]+?)(?<=[^\s*])\*(?!\*)")
 BOLD = re.compile(r"\*\*(?=\S)(.+?)(?<=\S)\*\*|__(?=\S)(.+?)(?<=\S)__")
 STRIKE = re.compile(r"~~(?=\S)(.+?)(?<=\S)~~")
 
 
 def needs_spacer(character):
     """Slack renders *bold* only next to spaces or ASCII punctuation, not next to CJK text."""
-    if not character or character.isspace():
+    if not character or character.isspace() or character == ZERO_WIDTH_SPACE:
         return False
     return not (character.isascii() and not character.isalnum())
 
@@ -54,6 +55,7 @@ def convert_inline(text):
 
 def convert_plain(text):
     text = LINK.sub(lambda match: f"<{match.group(2)}|{match.group(1)}>", text)
+    text = SLACK_BOLD.sub(lambda match: emphasis(match, "*"), text)
     text = BOLD.sub(lambda match: emphasis(match, "*"), text)
     return STRIKE.sub(lambda match: emphasis(match, "~"), text)
 

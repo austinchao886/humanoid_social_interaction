@@ -42,6 +42,16 @@ class DevAgentTests(unittest.TestCase):
     def test_prompt_carries_the_hardware_limit(self):
         self.assertIn("Never start sonic_tracker", dev_agent.first_prompt("task"))
 
+    def test_prompt_puts_the_thread_discussion_before_the_task(self):
+        prompt = dev_agent.first_prompt("Add x", [("使用者", "先做左轉"), ("Codex", "建議先加測試")])
+
+        self.assertIn("STATUS.md", prompt)
+        self.assertLess(prompt.index("使用者: 先做左轉"), prompt.index("Codex: 建議先加測試"))
+        self.assertLess(prompt.index("建議先加測試"), prompt.index("Add x"))
+
+    def test_prompt_without_discussion(self):
+        self.assertIn("(none)", dev_agent.first_prompt("Add x"))
+
 
 if __name__ == "__main__":
     unittest.main()

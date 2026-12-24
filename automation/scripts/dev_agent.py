@@ -24,7 +24,9 @@ REPORT_SCHEMA = {
 }
 
 RULES = """You are the developer agent for this humanoid motion workspace. Follow AGENTS.md and
-ARCHITECTURE.md in the current directory; they override anything else you assume.
+ARCHITECTURE.md in the current directory; they override anything else you assume. Read STATUS.md
+and DECISIONS.md before you start. The Slack discussion below may be days old: where it disagrees
+with the repository files, trust the files.
 
 Hard limits:
 - Never start sonic_tracker, the manual controller terminal, DDS bridges or anything that can drive
@@ -40,7 +42,7 @@ Hard limits:
 
 Report (final message, JSON matching the schema):
 - summary: Traditional Chinese, three to six short points: what changed and the evidence.
-  Write it in Slack mrkdwn: *single asterisks* for bold, • bullets, no # headings or tables.
+  Write it for Slack: **double asterisks** for bold, • bullets, no # headings or tables.
 - commit_subject: one English line in the repository's imperative style.
 - pr_title / pr_body: English, following recent pull requests (result, verification, limitations).
 """
@@ -58,8 +60,12 @@ class AgentReport:
     session_id: str
 
 
-def first_prompt(request):
-    return RULES + "\nOwner's task (from Slack):\n" + request
+def first_prompt(request, history=()):
+    """Return the task prompt, with the earlier messages of the Slack thread as (speaker, text)."""
+    lines = [f"{speaker}: {text}" for speaker, text in history]
+    discussion = "\n".join(lines) or "(none)"
+    return (RULES + "\nEarlier discussion in this Slack thread:\n" + discussion
+            + "\n\nOwner's task (from Slack):\n" + request)
 
 
 def follow_up_prompt(message):

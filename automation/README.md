@@ -12,8 +12,10 @@ calls workspace commands as subprocesses.
 ## What happens to a task
 
 1. **Post the task.** The owner posts a message starting with `任務：` in the configured
-   channel, for example `任務：Add a 30° rear-exhibit scenario to the invitation evaluation`.
-   No mention is needed. The bot creates the branch `codex/agent-<id>-<slug>` from
+   channel, for example `任務：Add a 30° rear-exhibit scenario to the invitation evaluation`, or
+   replies with one in the thread where the plan was discussed. No mention is needed. Codex
+   receives the thread's earlier messages with the request, and is told to read `STATUS.md` and
+   `DECISIONS.md` and trust the repository where an old message disagrees. The bot creates the branch `codex/agent-<id>-<slug>` from
    `origin/main` in `~/Documents/.worktrees/agent-tasks/`.
 2. **Develop.** Codex works in a `workspace-write` sandbox with no network and no Docker. It
    cannot commit, push or reach the robot. To run a simulation it asks for
@@ -41,15 +43,21 @@ a task thread go to that task:
 | any other text | Continue the task with this instruction. Starts a new review cycle. |
 | `可以合併` | Sync `main`, test and merge the pull request. |
 | `停止` | Stop the running agent. The branch and pull request are kept. |
-| `繼續` | Resume a task interrupted by a restart. |
+| `繼續` | Resume a task interrupted by a restart, or a stopped task. |
+| `任務：…` | Treated as an instruction for the open task; the bot says so. Merge or stop the task first to start a new one. |
 | `討論 …` | Read-only planning answer from Codex, even inside a task thread. |
 | `@Claude …` | Read-only answer from Claude, for example about code quality or a PR. Inside a task thread, `可以合併`, `停止` and `繼續` still act on the task. |
 
+A thread can hold several tasks, one after another. Once its latest task is merged (from Slack or
+on GitHub) or stopped, the thread is a discussion thread again, and a `任務：` reply starts a new
+task with a new branch from the latest `main` and a new pull request. The bot checks the pull
+request on GitHub before acting, so a PR merged outside Slack also frees the thread.
+
 Any other message outside a task thread is a discussion: Codex answers read-only and changes
-nothing. Its context is the thread's earlier messages plus `AGENTS.md`, `ARCHITECTURE.md`,
+nothing. Its context is the thread's first message and latest 29 messages plus `AGENTS.md`, `ARCHITECTURE.md`,
 `STATUS.md` and `DECISIONS.md` from the latest `origin/main`. To save a conclusion, say `記下來`:
-Codex replies with the text to record, which the owner posts as a `任務：` message. A `任務：` message inside a
-discussion thread starts a task there. Messages from other people, bots and edits are ignored,
+Codex replies with the text to record, which the owner sends back as a `任務：` reply in the same
+thread. Messages from other people, bots and edits are ignored,
 as is everything outside the configured channel.
 
 A discussion or task-thread reply that mentions the Claude app goes to Claude instead: Claude
@@ -60,6 +68,7 @@ messages are discussions with Codex.
 
 Agents write GitHub Markdown, which Slack does not render. Every post is converted to Slack
 mrkdwn first (`automation/scripts/slack_format.py`): headings and `**bold**` become `*bold*`,
+bold next to Chinese text gets zero-width spaces so Slack renders it,
 `-` items become `•`, Markdown links become Slack links and pipe tables become one bullet per
 row. Code blocks, inline code and mentions are kept. The prompts also ask for Slack formatting.
 
@@ -68,9 +77,9 @@ development progress, pull requests and discussion answers; text Codex wrote is 
 `🛠 Codex：` inside the bot's fixed status text. The **Claude** app posts review verdicts,
 merge readiness and merge reminders. It only posts, so it needs no Socket Mode or events. If its
 token is not saved, or it cannot post (for example it is not in the channel), the Codex app posts
-those messages instead, starting with `🔍 Claude：`. Progress stays in the task thread. A new pull request, a review verdict, a question for the
-owner, a failure and a merge are also sent to the channel, so they show without opening the
-thread. Videos and figures a simulation produces, and those committed in a new pull request,
+those messages instead, starting with `🔍 Claude：`. Every reply stays in the thread, so the channel shows one line per topic. A
+question for the owner, a failure and a passed review mention the owner, so Slack notifies them.
+If a thread's first message was deleted and a post fails, the bot logs it and keeps serving. Videos and figures a simulation produces, and those committed in a new pull request,
 are uploaded to the task thread (up to six per step). Only one task runs at a time, because simulations share one GPU.
 
 ## Install on the server
