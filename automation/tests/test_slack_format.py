@@ -56,9 +56,20 @@ class UnchangedTextTests(unittest.TestCase):
         self.assertEqual(to_mrkdwn(text), "```\n### not a heading\n| a | b |\n**x**\n```\n*y*")
 
     def test_slack_formatted_text_is_unchanged(self):
-        text = "*審核通過*：沒問題\n• `a.py:3` 小建議\n[任務 4] 收到"
+        text = "*審核通過*: 沒問題\n• `a.py:3` 小建議\n[任務 4] 收到"
 
         self.assertEqual(to_mrkdwn(text), text)
+
+    def test_single_asterisk_bold_next_to_cjk_gets_zero_width_spaces(self):
+        converted = to_mrkdwn("• *Git 狀態*：目前在*main*上")
+
+        self.assertEqual(converted, f"• *Git 狀態*{ZERO_WIDTH_SPACE}：目前在{ZERO_WIDTH_SPACE}*main*{ZERO_WIDTH_SPACE}上")
+
+    def test_conversion_is_idempotent_and_leaves_lone_asterisks(self):
+        once = to_mrkdwn("目前**粗體**。")
+
+        self.assertEqual(to_mrkdwn(once), once)
+        self.assertEqual(to_mrkdwn("a * b * c"), "a * b * c")
 
 
 if __name__ == "__main__":

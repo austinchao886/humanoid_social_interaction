@@ -4,12 +4,12 @@ Where the project stands now, for anyone starting a new chat or task. Rewrite th
 situation changes, and keep it to one page. Reasons and rejected approaches go in
 [DECISIONS.md](DECISIONS.md); measurements stay in the experiment READMEs.
 
-Last updated: 2026-12-23
+Last updated: 2026-12-24
 
 ## Current goal
 
-**Owner to fill in.** One or two sentences on the main goal right now. Agents: ask the owner instead
-of inferring the goal from recent commits.
+Finish the current 10 skills and evaluate each of them with the current Evaluation system (owner,
+2026-12-24).
 
 ## What works in simulation
 
@@ -39,4 +39,4 @@ None recorded.
 
 ## Next steps
 
-**Owner to confirm.** None recorded yet.
+**Open.** The owner has not set a next step yet. Agents: ask the owner instead of inferring one.

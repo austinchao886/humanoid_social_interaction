@@ -38,6 +38,10 @@ def is_owner_message(event, owner_id, channel_id):
             and event.get("channel") == channel_id)
 
 
+def is_resume(text):
+    return text.strip().lower() in RESUME_WORDS
+
+
 def without_prefix(text, prefixes):
     """Return the text after a leading prefix and separator, or None when no prefix matches."""
     lowered = text.lower()
@@ -51,7 +55,8 @@ def parse(text, *, in_task_thread, in_thread=None, to_claude=False):
     """Classify an owner message.
 
     Only a message starting with 任務 (or "task") starts a task; every other message outside a
-    task thread is a discussion. A reply in a task thread continues that task. A discussion or
+    task thread is a discussion. A thread whose latest task is merged or cancelled is not a task
+    thread, so it can hold a new task. A reply in a task thread continues that task. A discussion or
     reply addressed to Claude becomes a read-only question for Claude; task, merge, stop and
     resume commands keep their meaning.
     """
@@ -80,7 +85,7 @@ def classify(text, *, in_task_thread, in_thread=None):
         return Command("merge", cleaned)
     if any(lowered.startswith(word) for word in CANCEL_WORDS):
         return Command("cancel", cleaned)
-    if any(lowered == word for word in RESUME_WORDS):
+    if is_resume(cleaned):
         return Command("resume", cleaned)
     return Command("follow_up", cleaned)
 

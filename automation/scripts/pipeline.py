@@ -37,9 +37,9 @@ class Tools:
 
 
 class TaskPipeline:
-    """notify(task, text, broadcast=False, speaker=CODEX) posts in the task thread as the Codex or
-    Claude app. Broadcast messages (a new PR, a review verdict, a question for the owner, a merge)
-    also appear in the channel.
+    """notify(task, text, speaker=CODEX) posts in the task thread as the Codex or Claude app.
+    Every message stays in the thread, so the channel keeps only each topic's first message;
+    a message that needs the owner mentions them.
     share_files(task, paths, comment) uploads videos and figures to the task thread."""
 
     def __init__(self, settings, store, notify, owner_id, tools=None, share_files=None):
@@ -54,13 +54,14 @@ class TaskPipeline:
 
     # ----- entry points -------------------------------------------------------------------
 
-    def start(self, task):
+    def start(self, task, history=()):
+        """Develop a new task; history is the thread's earlier (speaker, text) messages."""
         slug = commands.branch_slug(task.request)
         branch = f"{self.settings.branch_prefix}{task.id}-{slug}"
         worktree = self.tools.git.create_worktree(self.settings.repository, self.settings.worktree_root, branch)
         task = self.store.update(task.id, branch=branch, worktree=str(worktree), status="running")
         self.notify(task, f"開始處理，branch `{branch}`。")
-        report = self.develop(task, dev_agent.first_prompt(task.request))
+        report = self.develop(task, dev_agent.first_prompt(task.request, history))
         self.deliver(task.id, report)
 
     def follow_up(self, task, message):
@@ -79,7 +80,7 @@ class TaskPipeline:
             self.notify(task, "這個任務還沒有 PR，沒有東西可以合併。")
             return
         if task.status != "review_passed":
-            self.notify(task, UNREVIEWED_MERGE_WARNING, broadcast=True, speaker=CLAUDE)
+            self.notify(task, UNREVIEWED_MERGE_WARNING, speaker=CLAUDE)
         task = self.store.update(task.id, status="running")
         worktree = Path(task.worktree)
         conflicted = self.tools.git.merge_main(worktree)
@@ -98,7 +99,7 @@ class TaskPipeline:
         self.tools.git.push(worktree, task.branch)
         self.tools.git.merge_pull_request(worktree, task.pr_number)
         self.store.update(task.id, status="merged")
-        self.notify(task, f"PR #{task.pr_number} 已同步 main、測試通過並合併。", broadcast=True)
+        self.notify(task, f"PR #{task.pr_number} 已同步 main、測試通過並合併。")
 
     # ----- steps --------------------------------------------------------------------------
 
@@ -165,11 +166,11 @@ class TaskPipeline:
             self.publish(task, report)
             task = self.store.get(task_id)
             review = self.tools.review(self.settings, worktree, self.last_test_summary)
-            self.notify(task, reviewer.format_for_slack(review), broadcast=True, speaker=CLAUDE)
+            self.notify(task, reviewer.format_for_slack(review), speaker=CLAUDE)
             if review.verdict == "approve":
                 self.store.update(task.id, status="review_passed")
                 self.notify(task, f"<@{self.owner_id}> PR #{task.pr_number} 審核通過，回覆「可以合併」就會同步 main、測試後合併。",
-                            broadcast=True, speaker=CLAUDE)
+                            speaker=CLAUDE)
                 return
             if task.review_rounds >= self.settings.max_review_rounds:
                 self.ask_owner(task, f"已來回修正 {task.review_rounds} 次仍未通過審核，需要你決定。")
@@ -209,7 +210,7 @@ class TaskPipeline:
         body = report.pr_body + f"\n\nOpened by the Slack developer agent for task {task.id}."
         number = self.tools.git.open_pull_request(worktree, task.branch, report.pr_title, body)
         self.store.update(task.id, pr_number=number)
-        self.notify(task, f"開了 PR #{number}，交給審核：\n{CODEX_LABEL}{report.summary}", broadcast=True)
+        self.notify(task, f"開了 PR #{number}，交給審核：\n{CODEX_LABEL}{report.summary}")
         changed = self.tools.git.changed_against_main(worktree)
         self.share(task, media.committed_media(worktree, changed), f"PR #{number} 裡的影片和圖")
 
@@ -219,7 +220,7 @@ class TaskPipeline:
 
     def ask_owner(self, task, text):
         self.store.update(task.id, status="waiting_owner")
-        self.notify(task, f"<@{self.owner_id}> {text}", broadcast=True)
+        self.notify(task, f"<@{self.owner_id}> {text}")
 
     def track(self, process):
         self.current_process = process

@@ -71,7 +71,6 @@ class PipelineTests(unittest.TestCase):
             max_review_rounds=2, max_run_rounds=2, max_test_fix_rounds=1,
             run_request_patterns=(EVALUATE,), run_timeout_s=5, test_command="tests", test_timeout_s=5)
         self.messages = []
-        self.broadcasts = []
         self.speakers = []
         self.reports = []
         self.reviews = []
@@ -89,11 +88,9 @@ class PipelineTests(unittest.TestCase):
         self.store.connection.close()
         self.folder.cleanup()
 
-    def fake_notify(self, task, text, broadcast=False, speaker="codex"):
+    def fake_notify(self, task, text, speaker="codex"):
         self.messages.append(text)
         self.speakers.append((speaker, text))
-        if broadcast:
-            self.broadcasts.append(text)
 
     def fake_develop(self, settings, worktree, prompt, session_id=None, register_process=None):
         self.prompts.append(prompt)
@@ -122,12 +119,22 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(task.branch, "codex/agent-1-add-x")
         self.assertIn(("pr", "Add x"), self.git.calls)
         self.assertIn("可以合併", self.messages[-1])
-        self.assertTrue(any("開了 PR #12" in text and "🛠 Codex：完成" in text for text in self.broadcasts))
+        self.assertTrue(any("開了 PR #12" in text and "🛠 Codex：完成" in text for text in self.messages))
         claude_texts = [text for speaker, text in self.speakers if speaker == "claude"]
         self.assertIn("好", claude_texts[0])
         self.assertIn("可以合併", claude_texts[-1])
         self.assertFalse(any(text.startswith("🔍 Claude：") for text in self.messages))
-        self.assertFalse(any("開始處理" in text for text in self.broadcasts))
+        self.assertIn("<@U1>", self.messages[-1])
+
+    def test_new_task_gives_codex_the_thread_discussion(self):
+        self.reports = [report()]
+        self.reviews = [Review("approve", "好", ())]
+        self.test_results = [0]
+
+        self.pipeline.start(self.task, [("使用者", "先做左轉")])
+
+        self.assertIn("使用者: 先做左轉", self.prompts[0])
+        self.assertLess(self.prompts[0].index("先做左轉"), self.prompts[0].index("Add x"))
 
     def test_review_changes_loop_stops_at_the_limit(self):
         self.reports = [report(), report(), report()]
@@ -203,7 +210,6 @@ class PipelineTests(unittest.TestCase):
 
         self.assertEqual(self.speakers[0][0], "claude")
         self.assertIn("審核沒有通過", self.speakers[0][1])
-        self.assertIn(self.speakers[0][1], self.broadcasts)
         self.assertEqual(self.store.get(task.id).status, "merged")
 
     def test_merge_without_pr_does_nothing(self):

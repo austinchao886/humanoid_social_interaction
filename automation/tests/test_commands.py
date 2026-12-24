@@ -1,7 +1,7 @@
 """Classify the owner's Slack messages and build branch names."""
 import unittest
 
-from automation.scripts.commands import branch_slug, is_owner_message, mentions, parse, strip_mention
+from automation.scripts.commands import branch_slug, is_owner_message, is_resume, mentions, parse, strip_mention
 
 
 class CommandTests(unittest.TestCase):
@@ -76,6 +76,10 @@ class CommandTests(unittest.TestCase):
 
     def test_empty_message_is_ignored(self):
         self.assertEqual(parse("   ", in_task_thread=True).kind, "ignore")
+
+    def test_resume_words_match_only_the_whole_message(self):
+        self.assertTrue(is_resume(" 繼續 "))
+        self.assertFalse(is_resume("繼續做右轉"))
 
     def test_strip_mention_removes_only_the_bot(self):
         self.assertEqual(strip_mention("<@B1> hi <@U2>", "B1"), "hi <@U2>")

@@ -108,6 +108,11 @@ def pull_request_state(worktree, number, attempts=12, wait_s=5):
     return is_draft, mergeable
 
 
+def pull_request_state_on_github(repository, number):
+    """Return OPEN, CLOSED or MERGED for a pull request."""
+    return gh(["pr", "view", str(number), "--json", "state", "-q", ".state"], repository)
+
+
 def merge_pull_request(worktree, number):
     is_draft, mergeable = pull_request_state(worktree, number)
     if is_draft == "true":

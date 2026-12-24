@@ -11,6 +11,14 @@ experiment reports, so they cover only what was written down there.
 
 ## Decisions
 
+### 2026-12-24: One Slack thread per topic, replies stay in the thread
+
+The owner discusses and develops a topic in one thread and may come back to it days later. The bot
+posts only in the thread, so the channel reads as a list of topics; messages that need the owner
+mention them. A thread can hold a new task after its last one is merged or stopped. Finished
+threads are marked with ✅ rather than deleted, because a deleted thread cannot be read by the bot
+and Slack's free plan hides messages after 90 days, so conclusions belong in this file.
+
 ### 2026-12-23: Keep shared project memory in the repository
 
 Codex chats, the Slack bot and the Claude reviewer share only this repository, not each other's
