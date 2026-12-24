@@ -45,8 +45,10 @@ a task thread go to that task:
 | `討論 …` | Read-only planning answer from Codex, even inside a task thread. |
 | `@Claude …` | Read-only answer from Claude, for example about code quality or a PR. Inside a task thread, `可以合併`, `停止` and `繼續` still act on the task. |
 
-Any other message outside a task thread is a discussion: Codex answers read-only, with the
-earlier messages of that thread as context, and changes nothing. A `任務：` message inside a
+Any other message outside a task thread is a discussion: Codex answers read-only and changes
+nothing. Its context is the thread's earlier messages plus `AGENTS.md`, `ARCHITECTURE.md`,
+`STATUS.md` and `DECISIONS.md` from the latest `origin/main`. To save a conclusion, say `記下來`:
+Codex replies with the text to record, which the owner posts as a `任務：` message. A `任務：` message inside a
 discussion thread starts a task there. Messages from other people, bots and edits are ignored,
 as is everything outside the configured channel.
 

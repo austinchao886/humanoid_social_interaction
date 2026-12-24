@@ -16,15 +16,28 @@ import queue
 import subprocess
 import threading
 
-from automation.scripts import commands, reviewer
+from automation.scripts import commands, git_ops, reviewer
 from automation.scripts.pipeline import CLAUDE, CLAUDE_LABEL, CODEX, CODEX_LABEL, TaskPipeline
 from automation.scripts.settings import load_secrets, load_settings
 from automation.scripts.slack_format import SLACK_STYLE_HINT, to_mrkdwn
 from automation.scripts.task_store import TaskStore
-from common.scripts.workspace import WORKSPACE_ROOT
 
 LOG = logging.getLogger("humanoid-agents")
 DISCUSS_TIMEOUT_S = 300
+PROJECT_DOCS = ("AGENTS.md", "ARCHITECTURE.md", "STATUS.md", "DECISIONS.md")
+
+
+def project_docs(repository):
+    """Return the project rules and shared memory as merged on origin/main."""
+    git_ops.fetch_main(repository)
+    sections = []
+    for name in PROJECT_DOCS:
+        text = git_ops.read_from_main(repository, name)
+        if text:
+            sections.append(f"--- {name} ---\n{text}")
+        else:
+            LOG.warning("%s is missing on origin/main", name)
+    return "\n\n".join(sections)
 
 
 def discussion_prompt(docs, history, text):
@@ -32,8 +45,9 @@ def discussion_prompt(docs, history, text):
     lines = [f"{speaker}: {message}" for speaker, message in history]
     return ("你是開發 Agent Codex 的討論模式。只討論計畫、回答問題，不要修改檔案或宣稱已實作。"
             "用繁體中文簡短回覆，講清楚建議和驗收條件。使用者要開始實作時，提醒他用「任務：」開頭發一則新訊息。"
+            "使用者說「記下來」時，列出要寫進 STATUS.md 或 DECISIONS.md 的文字，並提醒他用「任務：」發出來存檔。"
             + SLACK_STYLE_HINT + "\n"
-            "專案規範：\n" + docs
+            "專案規範、目前狀態與過去的決定：\n" + docs
             + "\n\n這個 thread 先前的對話：\n" + ("\n".join(lines) or "（無）")
             + "\n\n使用者：" + text)
 
@@ -43,6 +57,7 @@ def claude_prompt(history, text):
     lines = [f"{speaker}: {message}" for speaker, message in history]
     return ("你是 Claude，負責維護這個 workspace 的 code base 品質和審核 PR；開發由 Codex 負責。"
             "回答前需要時先讀 AGENTS.md、ARCHITECTURE.md 和相關程式，可以用 git log/diff/show 查歷史。"
+            "目前狀態和過去的決定用 git show origin/main:STATUS.md 和 git show origin/main:DECISIONS.md 讀。"
             "你只能讀，不要修改檔案或宣稱已實作。用繁體中文簡短回覆，先講結論，三到六點。"
             + SLACK_STYLE_HINT + "\n"
             "\n這個 thread 先前的對話：\n" + ("\n".join(lines) or "（無）")
@@ -51,7 +66,7 @@ def claude_prompt(history, text):
 
 def discuss(settings, text, history=()):
     """Answer a planning question with a read-only Codex turn."""
-    docs = "\n".join((WORKSPACE_ROOT / name).read_text() for name in ("AGENTS.md", "ARCHITECTURE.md"))
+    docs = project_docs(settings.repository)
     completed = subprocess.run(
         [str(settings.codex_bin), "exec", "--ephemeral", "-c", 'sandbox_mode="read-only"', "-"],
         cwd=settings.repository, input=discussion_prompt(docs, history, text), text=True,
@@ -63,6 +78,7 @@ def discuss(settings, text, history=()):
 
 def ask_claude(settings, text, history=()):
     """Answer a question addressed to Claude with a read-only Claude Code turn."""
+    git_ops.fetch_main(settings.repository)
     completed = subprocess.run(
         reviewer.build_command(settings, claude_prompt(history, text)), cwd=settings.repository,
         capture_output=True, text=True, timeout=DISCUSS_TIMEOUT_S)

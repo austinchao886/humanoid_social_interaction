@@ -22,4 +22,6 @@ The runner prints a trial directory under `evaluation/outputs/` containing the m
 | Start MuJoCo or operate SONIC manually | [Sim Backend](execution_backend/sim/README.md) · [Robot Control](robot_control/README.md) |
 | Understand the six modules, their APIs and data flow | [Architecture](ARCHITECTURE.md) |
 | Reuse a shared helper (workspace root, YAML, JSON, SONIC interpreter) | [Common](common/README.md) |
+| See the current goal, state and next steps | [Status](STATUS.md) |
+| Find out why something was decided, or what was tried | [Decisions](DECISIONS.md) |
 | Make a change and prepare it for review | [Agent workflow](AGENTS.md) |

@@ -16,6 +16,9 @@ first and enforce them, in particular:
 - no .patch or .diff files, no sys.path or importlib tricks, no references to socialnav_humanoid_ws;
 - JSON through common read_json/write_json, no long inline Python in run_files/*.sh, tests for every
   new scripts/*.py in the same change, generic settings not hard-coded to one skill;
+- project memory: when the change alters the project status, settles a decision or rules out an
+  approach, STATUS.md or DECISIONS.md is updated in the same change, matches the evidence and leaves
+  no outdated line; do not ask for an update otherwise;
 - correctness bugs and anything that could drive physical hardware.
 
 Container test results for this revision:
