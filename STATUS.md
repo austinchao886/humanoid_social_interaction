@@ -4,12 +4,13 @@ Where the project stands now, for anyone starting a new chat or task. Rewrite th
 situation changes, and keep it to one page. Reasons and rejected approaches go in
 [DECISIONS.md](DECISIONS.md); measurements stay in the experiment READMEs.
 
-Last updated: 2026-12-24
+Last updated: 2026-12-25
 
 ## Current goal
 
-Finish the current 10 skills and evaluate each of them with the current Evaluation system (owner,
-2026-12-24).
+Finish all ten skills and evaluate them with MuJoCo ground truth in a clear, roughly 10 × 10 m
+space with one poster stand, one G1 and one visitor. The [first evaluation plan](evaluation/TEN_SKILLS_V1.md)
+covers individual skills, interruptions and a continuous visit using multiple models and SONIC.
 
 ## What works in simulation
 
@@ -30,6 +31,9 @@ All results are MuJoCo with SONIC. Nothing here has been tested on the physical 
   visitor. See [DECISIONS.md](DECISIONS.md#approaches-that-did-not-work).
 - **Planner approach.** Only a stationary visitor directly in front has been tested. Moving
   visitors, other angles and final facing have not.
+- **Skill coverage.** Five gestures have trial evidence above. `wait_neutral` and
+  `approach_visitor` remain partial. `lead_to_exhibit`, `present_exhibit` and `wave_goodbye`
+  still need development. Cross-checkpoint switching and the full visit remain unverified.
 - **ARDY demo.** The official demo is installed and generates motion on the CPU. GPU speed and
   motion quality are not verified (#54).
 
@@ -39,4 +43,6 @@ None recorded.
 
 ## Next steps
 
-**Open.** The owner has not set a next step yet. Agents: ask the owner instead of inferring one.
+The [proposed sequence](evaluation/TEN_SKILLS_V1.md#proposed-sequence-of-work) covers scene and
+scoring, switching, eight standing skills, two walking skills and the continuous visit.
+Acceptance thresholds and the next implementation task await owner confirmation.

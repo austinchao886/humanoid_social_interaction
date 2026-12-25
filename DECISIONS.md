@@ -11,6 +11,20 @@ experiment reports, so they cover only what was written down there.
 
 ## Decisions
 
+### 2026-12-25: Evaluate the ten skills with MuJoCo ground truth first
+
+Use a semi-fixed, clear space with one poster stand, one G1 and one visitor. This isolates motion
+and switching from camera tracking errors. Defer perception to a later phase with an elevated,
+oblique exhibit camera and G1's ZED 2i. See the [scene plan](evaluation/TEN_SKILLS_V1.md#scene-and-observations).
+
+### 2026-12-25: Keep multiple motion models alongside the SONIC planner
+
+Preserve the existing gesture checkpoints and leave the model count open. The
+[planner handoff](evaluation/experiments/planner_handoff_v1/README.md) worked in a limited static
+case while [learned approaches](#learned-approach_visitor-policies) remain unreliable. This leaves
+the final approach policy open. Evaluation scripts trials today. A future Brain would choose the
+skill, target and switch time. See the [switching plan](evaluation/TEN_SKILLS_V1.md#motion-sources-and-switching).
+
 ### 2026-12-24: One Slack thread per topic, replies stay in the thread
 
 The owner discusses and develops a topic in one thread and may come back to it days later. The bot
