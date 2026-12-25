@@ -11,8 +11,8 @@ import numpy as np
 
 from execution_backend.sim.scripts.simulator import create_simulator, prepare_sim_config
 from execution_backend.sim.scripts.g1_simulation import G1Simulation
-from evaluation.scripts.poster_visit import POSTER_SCENE, VisitTrace
-from evaluation.scripts.scenarios import CONFIG, load_settings, visitor_position_keyframes
+from evaluation.scripts.poster_visit import POSTER_SCENES, VisitTrace
+from evaluation.scripts.scenarios import CONFIG, load_settings, review_mode, visitor_position_keyframes
 from evaluation.scripts.manual import ManualControls, StartupCancelled
 from common.scripts.json_files import write_json
 from robot_control.sonic.scripts.config import load_configuration
@@ -47,7 +47,11 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
     times, headings = np.array(settings["visitor"]["yaw_keyframes_deg"]).T
     invite_inputs = {}
     if settings.get("invite_evaluation"):
-        invite_inputs = dict(exhibit_xy=physics.data.body("invite_exhibit").xpos[:2].copy())
+        if settings["scene"] in POSTER_SCENES:
+            target = physics.model.site("poster_target").pos
+        else:
+            target = physics.data.body("invite_exhibit").xpos
+        invite_inputs = dict(exhibit_xy=target[:2].copy())
     rows = defaultdict(list)
     starts = []
     count = round(settings["duration_s"] * CONTROL_HZ)
@@ -91,7 +95,7 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
         raise ValueError("Cache comparison requires direct model yaw and a boolean publication mode")
     advance = physics.step if pair is None else pair.advance
 
-    visit = VisitTrace(physics) if settings.get("scene") == POSTER_SCENE else None
+    visit = VisitTrace(physics) if settings.get("scene") in POSTER_SCENES else None
     fell = False
 
     def advance_live():
@@ -331,7 +335,7 @@ def run(out, settings_path):
         manual.check_startup()
     demo = settings.get("demonstration_reference")
     source = ROOT / (demo or settings["checkpoint"])
-    if settings["scene"] == POSTER_SCENE and (out / "bootstrap/checkpoint.pt").is_file():
+    if not manual and review_mode(settings).startswith("poster_"):
         source = out / "bootstrap/checkpoint.pt"
     with ExitStack() as stack:
         sim = create_simulator(backend_path, gui=False)

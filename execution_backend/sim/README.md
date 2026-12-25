@@ -101,3 +101,9 @@ From the workspace root on the simulation host, run
 `bash evaluation/run_files/evaluate.sh --config evaluation/experiments/poster_visit_v1/planner.yaml`.
 Check the overhead view for the field and markers and compare the coordinates in
 `visit_metrics.json` with the [experiment](../../evaluation/experiments/poster_visit_v1/README.md).
+
+The [left](scenes/g1_poster_left.xml) and [right](scenes/g1_poster_right.xml) invitation
+variants rotate the stand, exclusion zone and presentation pose by ±90° around the origin.
+From the workspace root on the simulation host run
+`bash evaluation/run_files/evaluate.sh --config evaluation/experiments/poster_skills_v1/invite_left.yaml`.
+Check for target (0, 3.975, 1.4) m and presentation heading +90° in `visit_metrics.json`.

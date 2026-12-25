@@ -68,6 +68,13 @@ have not replaced it.
 
 ## Approaches that did not work
 
+### 2026-12-25: Planar invitation direction alone missed the side poster targets
+
+The unchanged invitation checkpoint turned correctly in all six [side poster trials](evaluation/experiments/poster_skills_v1/README.md)
+but missed the draft 15° forearm target by at least 8°. The earlier semicircle results
+do not establish pointing accuracy for targets 3.975 m away and 1.4 m high.
+The cause and any model changes remain open.
+
 ### Learned `approach_visitor` policies
 
 Fine-tuning on planner demonstrations and teacher takeovers was tried in several rounds. None met

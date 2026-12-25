@@ -1,0 +1,38 @@
+{
+  "samples": 350,
+  "reference_windows_sent": 53,
+  "nominal_hz": 50,
+  "fell": false,
+  "settings": {
+    "scene": "execution_backend/sim/scenes/g1_poster_left.xml",
+    "checkpoint": "motion_models/outputs/invite_direction_v1/checkpoint.pt",
+    "standing_hand_policy": true,
+    "turn_side": "left",
+    "invite_evaluation": {
+      "station_deg": 90,
+      "radius_m": 3.975,
+      "target_turn_deg": 45
+    },
+    "record_footfalls": true,
+    "duration_s": 7,
+    "skills": [
+      {
+        "time_s": 0,
+        "skill": "invite_to_exhibit"
+      }
+    ],
+    "visitor": {
+      "position_xy_m": [
+        0.9,
+        0
+      ],
+      "yaw_keyframes_deg": [
+        [
+          0,
+          180
+        ]
+      ]
+    }
+  },
+  "checkpoint_sha256": "d2f6108325eb345a82be051747c53e7ed63d940355d89e8d13d75edb91d1ca1a"
+}

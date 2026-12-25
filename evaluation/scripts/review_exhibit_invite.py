@@ -9,6 +9,7 @@ import numpy as np
 
 from common.scripts.json_files import read_json, write_json
 from common.scripts.workspace import WORKSPACE_ROOT
+from evaluation.scripts.poster_visit import POSTER_SCENES
 from evaluation.scripts.video_recording import VIDEO_FPS, load_recording, video_indices
 from execution_backend.sim.scripts.scene_renderer import CameraView
 
@@ -51,7 +52,10 @@ def measure(folder, side, scene):
     significant = [(round(float(t[i]), 3), round(float((j - i) * dt), 3)) for i, j in airborne_runs if (j - i) * dt >= .04]
     sole_yaw = np.unwrap(sole_yaw[:, pivot])
     visitor_side = sides[pivot]
-    exhibit = data.body("invite_exhibit").xpos.copy() + [0, 0, .89]
+    if scene in POSTER_SCENES:
+        exhibit = data.site("poster_target").xpos.copy()
+    else:
+        exhibit = data.body("invite_exhibit").xpos.copy() + [0, 0, .89]
     delta_xy = exhibit[:2] - poses[entry, :2].mean(axis=0)
     bearing = np.arctan2(delta_xy[1], delta_xy[0]) - yaw[entry].mean()
     initial_bearing_deg = float(np.degrees(np.arctan2(np.sin(bearing), np.cos(bearing))))

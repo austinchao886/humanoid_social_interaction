@@ -1,0 +1,15 @@
+<mujoco model="G1 poster visit">
+  <include file="g1_visitor.xml"/>
+  <worldbody>
+    <!-- Survey marks on the existing floor. Only the stand geoms collide. -->
+    <site name="visit_area" type="box" pos="0 0 0.001" size="5 5 0.001" rgba="0.1 0.6 0.7 0.18"/>
+    <site name="exclusion" type="box" pos="0 4 0.005" size="1.1 0.7 0.003" rgba="1 0.22 0.10 0.55"/>
+    <site name="presentation" type="cylinder" quat="1 0 0 1" pos="0 2.5 0.008" size="0.18 0.006" rgba="0.1 0.9 0.5 1"/>
+    <site name="presentation_forward" type="capsule" fromto="0 2.5 0.02 0 2.85 0.02"
+          size="0.025" rgba="1 1 1 1"/>
+    <geom name="stand_base" type="box" pos="0 4 0.04" size="0.6 0.2 0.04" rgba="0.18 0.22 0.28 1"/>
+    <geom name="stand_post" type="box" pos="0 4 0.37" size="0.05 0.05 0.29" rgba="0.3 0.35 0.4 1"/>
+    <geom name="stand_poster" type="box" pos="0 4 1.31" size="0.58 0.025 0.65" rgba="0.16 0.46 0.8 1"/>
+    <site name="poster_target" type="sphere" pos="0 3.975 1.4" size="0.09" rgba="1 0.85 0.3 1"/>
+  </worldbody>
+</mujoco>

@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from common.scripts.json_files import read_json
-from evaluation.scripts.poster_visit import POSTER_SCENE
+from evaluation.scripts.poster_visit import POSTER_SCENES
 from execution_backend.sim.scripts.scene_renderer import ReplayScene
 
 
@@ -87,7 +87,7 @@ def load_recording(folder):
             recording = Recording(
                 scene, title, data["time_s"], 1 / trial["nominal_hz"], data["qpos"],
                 data["visitor_xy_yaw"], data["requested_skill"], accepted,
-                data.get("collision"), settings.get("mode") == "manual", settings["scene"] == POSTER_SCENE,
+                data.get("collision"), settings.get("mode") == "manual", settings["scene"] in POSTER_SCENES,
             )
             if trial["samples"] != len(recording.times):
                 raise ValueError(f"Recorded sample count disagrees with trial.json: {folder}")
