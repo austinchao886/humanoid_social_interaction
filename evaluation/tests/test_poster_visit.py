@@ -17,14 +17,14 @@ from evaluation.scripts.scenarios import ROOT, load_settings, prepare_trial, rev
 EXPERIMENT = ROOT / "evaluation/experiments/poster_visit_v1"
 
 
-def fixture():
-    scene = ElementTree.parse(ROOT / POSTER_SCENE)
+def fixture(path=POSTER_SCENE):
+    scene = ElementTree.parse(ROOT / path)
 
     def site(name):
         marker = scene.find(f".//site[@name='{name}']")
         return SimpleNamespace(pos=list(map(float, marker.get("pos").split())),
                                size=list(map(float, marker.get("size").split())),
-                               quat=[1, 0, 0, 0])
+                               quat=list(map(float, marker.get("quat", "1 0 0 0").split())))
 
     names = ["evaluation_visitor_proxy", "stand_post", "stand_poster", "stand_base"]
     model = SimpleNamespace(site=site, geom=lambda name: SimpleNamespace(id=names.index(name)),
@@ -38,6 +38,39 @@ def state(x=0, y=0, yaw=0):
 
 
 class PosterVisitTests(unittest.TestCase):
+    def test_phase_two_preparation_and_side_geometry(self):
+        folder = EXPERIMENT.parent / "poster_skills_v1"
+        modes = {"beckon_left": "poster_single", "beckon_right": "poster_single",
+                 "hands": "poster_standing", "neutral": "poster_standing",
+                 "invite_left": "poster_invitation", "invite_right": "poster_invitation"}
+        with tempfile.TemporaryDirectory() as directory:
+            previous = Path.cwd()
+            try:
+                os.chdir(directory)
+                for name, mode in modes.items():
+                    output = prepare_trial(folder / f"{name}.yaml", None, None)
+                    settings = load_settings(output / "scenario.yaml")
+                    self.assertEqual(review_mode(settings), mode)
+                    trace = VisitTrace(fixture(settings["scene"]))
+                    if mode == "poster_invitation":
+                        sign = 1 if name == "invite_left" else -1
+                        self.assertEqual(trace.target, [0, sign * 3.975, 1.4])
+                        self.assertEqual(trace.center, [0, sign * 4])
+                        self.assertEqual(trace.half_size, [1.1, .7])
+                        self.assertEqual(trace.spot, [0, sign * 2.5])
+                        self.assertAlmostEqual(math.degrees(trace.heading), sign * 90)
+            finally:
+                os.chdir(previous)
+
+    def test_side_must_match_poster(self):
+        source = EXPERIMENT.parent / "poster_skills_v1/invite_left.yaml"
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory) / "wrong.yaml"
+            config.write_text(source.read_text().replace("turn_side: left", "turn_side: right"))
+
+            with self.assertRaisesRegex(ValueError, "side poster"):
+                prepare_trial(config, None, None)
+
     def test_prepared_trials_keep_planner_settings_and_wave_stops(self):
         with tempfile.TemporaryDirectory() as directory:
             previous = Path.cwd()

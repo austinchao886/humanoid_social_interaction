@@ -37,11 +37,15 @@ All results are MuJoCo with SONIC. Nothing here has been tested on the physical 
 - **ARDY demo.** The official demo is installed and generates motion on the CPU. GPU speed and
   motion quality are not verified (#54).
 
-## Phase one
+## Poster evaluation
 
 [Six poster trials](evaluation/experiments/poster_visit_v1/README.md) passed the shared safety checks.
 Each wave produced 11 cycles but exceeded 15° facing error at times. One planner run finished
-at 0.957 m, outside the original hold band.
+at 0.957 m, outside the original hold band. [Phase two](evaluation/experiments/poster_skills_v1/README.md)
+brings coverage to 7/10 skills. All 18 additional trials passed safety. Facing during
+beckoning and full offers each passed 6/6. Interrupted retractions continued forward
+10–12 cm. Neutral settled 15/18 times, missing all three rear beckon returns.
+Invitation turns passed 6/6 but poster pointing passed 0/6.
 
 ## Next steps
 

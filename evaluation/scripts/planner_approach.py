@@ -5,7 +5,7 @@ import math
 from pathlib import Path
 
 from common.scripts.json_files import write_json
-from evaluation.scripts.poster_visit import POSTER_SCENE, VisitTrace
+from evaluation.scripts.poster_visit import POSTER_SCENES, VisitTrace
 from data_collection.scripts.near_visitor_teacher import HandoverFrame
 
 
@@ -141,7 +141,7 @@ def measure(physics, tracker, out, settings, handoff=None):
     fell = False
     count = round(settings["duration_s"] / physics.dt)
 
-    visit = VisitTrace(physics) if settings.get("scene") == POSTER_SCENE else None
+    visit = VisitTrace(physics) if settings.get("scene") in POSTER_SCENES else None
     origin_s = initial.physics_time_s
 
     def observe():

@@ -26,6 +26,18 @@ uses the default checkpoint from the worktree or the read-only main checkout and
 the switch classifier and its dataset. See the [visit protocol](experiments/poster_visit_v1/README.md)
 for expected visitor motion, scoring limits and repeat counts.
 
+For [phase two](experiments/poster_skills_v1/README.md), use the same host setup.
+For example, run from the workspace root:
+
+```bash
+bash evaluation/run_files/evaluate.sh --config evaluation/experiments/poster_skills_v1/hands.yaml
+```
+
+The scripted standing and invitation trials mount the selected checkpoint read-only
+from the worktree or main checkout. Expect the same trace and dual-view video plus
+`handshake_scores.json` or `invite_metrics.json`. Standing scores include neutral
+heading drift from entry and right wrist reach at and after a retraction request.
+
 ## Open the Web console
 
 ```bash

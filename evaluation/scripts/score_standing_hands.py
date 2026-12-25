@@ -1,18 +1,17 @@
 """Score measured handoffs from a model-only standing trial."""
 
 import argparse
-import json
 from pathlib import Path
 
 import numpy as np
 
-from common.scripts.json_files import write_json
+from common.scripts.json_files import read_json, write_json
 from evaluation.scripts.inspect_trial import beckon_scores, wave_scores
 from evaluation.scripts.score_handshake import rise_latency
 
 
 def score(folder):
-    config = json.loads((folder / "trial.json").read_text())["settings"]
+    config = read_json(folder / "trial.json")["settings"]
     if not config.get("standing_hand_policy") or "handshake_demo" in config:
         raise ValueError("Expected a model-only standing trial")
     with np.load(folder / "synchronized.npz", allow_pickle=False) as a, np.load(
@@ -89,9 +88,15 @@ def score(folder):
                 segment["right_dip_below_entry_and_hold_m"] = max(0.0, float(lower_height - wrists[i:j, 0, 2].min()))
                 segment["right_dip_below_offer_m"] = max(0.0, float(center[0, 2] - wrists[i:j, 0, 2].min()))
             if i and skill[i] == "retract_hand":
+                segment["right_forward_at_switch_m"] = float(wrists[i - 1, 0, 0] - neutral[0, 0])
+                segment["peak_forward_after_switch_m"] = float(wrists[i:j, 0, 0].max() - neutral[0, 0])
                 old_center = wrists[max(0, i - 25) : i, 0].mean(axis=0)
                 segment["right_retraction_m"] = float(old_center[0] - center[0, 0])
             if skill[i] == "wait_neutral":
+                entry_delta = torso_yaw[i:j] - torso_yaw[i]
+                segment["peak_neutral_heading_drift_deg"] = float(
+                    np.abs(np.degrees(np.arctan2(np.sin(entry_delta), np.cos(entry_delta)))).max()
+                )
                 difference = joint_pos[max(i, j - 25) : j] - neutral_q
                 segment["whole_body_neutral_rms_rad"] = float(np.sqrt(np.mean(difference**2)))
                 segment["max_final_mean_joint_offset_rad"] = float(np.abs(difference.mean(axis=0)).max())

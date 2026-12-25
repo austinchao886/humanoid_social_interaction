@@ -12,7 +12,7 @@ from scipy.signal import find_peaks
 
 from common.scripts.json_files import read_json, write_json
 from evaluation.scripts.approach_scores import approach_scores
-from evaluation.scripts.poster_visit import POSTER_SCENE
+from evaluation.scripts.poster_visit import POSTER_SCENES
 from evaluation.scripts.posture_metrics import posture_examples, switch_latencies
 
 
@@ -108,7 +108,7 @@ def inspect(folder, posture_reference=None):
         gesture_pair = any(a["skill"] != "approach_visitor" and b["skill"] != "approach_visitor"
                           for a, b in zip(schedule, schedule[1:]))
         only_gestures = all(s["skill"] != "approach_visitor" for s in schedule)
-        single_visit = settings.get("scene") == POSTER_SCENE and len(schedule) == 1
+        single_visit = settings.get("scene") in POSTER_SCENES and len(schedule) == 1
         if single_visit or not (gesture_pair or only_gestures):
             midpoint = direction = accuracy = None
         elif posture_reference is None:

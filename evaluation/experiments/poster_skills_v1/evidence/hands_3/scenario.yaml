@@ -1,0 +1,56 @@
+scene: execution_backend/sim/scenes/g1_poster.xml
+checkpoint: motion_models/outputs/standing_visitor_mask_v3/checkpoint.pt
+standing_hand_policy: true
+duration_s: 30
+skills:
+- time_s: 0
+  skill: wait_neutral
+- time_s: 3.4
+  skill: offer_handshake
+- time_s: 7.4
+  skill: retract_hand
+- time_s: 10
+  skill: wait_neutral
+- time_s: 13.4
+  skill: offer_handshake
+- time_s: 17.4
+  skill: retract_hand
+- time_s: 20
+  skill: wait_neutral
+- time_s: 23.4
+  skill: offer_handshake
+- time_s: 24.32
+  skill: retract_hand
+- time_s: 27
+  skill: wait_neutral
+visitor:
+  position_xy_m:
+  - 0.84
+  - 0
+  position_keyframes_m:
+  - - 0
+    - 0.84
+    - 0
+  - - 10
+    - 0.84
+    - 0
+  - - 12
+    - 1.24
+    - 0.2
+  - - 20
+    - 1.24
+    - 0.2
+  - - 22
+    - 0.95
+    - -0.1
+  yaw_keyframes_deg:
+  - - 0
+    - 180
+  - - 10
+    - 180
+  - - 12
+    - 90
+  - - 20
+    - 90
+  - - 22
+    - 180

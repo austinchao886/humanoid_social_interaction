@@ -9,6 +9,13 @@ from common.scripts.json_files import write_json
 POSTER_SCENE = "execution_backend/sim/scenes/g1_poster.xml"
 
 
+SIDE_SCENES = {
+    side: f"execution_backend/sim/scenes/g1_poster_{side}.xml"
+    for side in ("left", "right")
+}
+POSTER_SCENES = {POSTER_SCENE, *SIDE_SCENES.values()}
+
+
 def clearance(x, y, center, half_size):
     """Signed distance from a ground point to an axis-aligned exclusion rectangle."""
     dx = abs(x - center[0]) - half_size[0]

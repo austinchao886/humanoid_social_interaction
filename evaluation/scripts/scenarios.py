@@ -6,7 +6,7 @@ from pathlib import Path
 
 import yaml
 
-from evaluation.scripts.poster_visit import POSTER_SCENE
+from evaluation.scripts.poster_visit import POSTER_SCENES, SIDE_SCENES
 from common.scripts.config import read_yaml_config
 from common.scripts.workspace import WORKSPACE_ROOT as ROOT
 
@@ -70,14 +70,15 @@ def review_mode(settings):
         return "planner_handoff" if settings.get("planner_handoff") else "planner_approach"
     if settings.get("capture_only"):
         return "capture"
+    poster = settings.get("scene") in POSTER_SCENES
     if settings.get("invite_evaluation"):
-        return "invitation"
+        return "poster_invitation" if poster else "invitation"
     if settings.get("demonstration_reference"):
         review = DEMONSTRATION_REVIEWS.get(settings["skills"][0]["skill"])
         return review(settings) if review else "demonstration"
     if settings.get("standing_hand_policy"):
-        return "standing"
-    if settings.get("scene") == POSTER_SCENE and len(settings["skills"]) == 1 and not settings.get("pilot"):
+        return "poster_standing" if poster else "standing"
+    if poster and len(settings["skills"]) == 1 and not settings.get("pilot"):
         return "poster_single"
     return "standard"
 
@@ -143,6 +144,11 @@ def prepare_trial(path, scenario, checkpoint, pilot_route=None, yield_route=None
             expected = target_turn_deg(case["station_deg"], settings.get("turn_side"), case["radius_m"])
             if not math.isclose(case["target_turn_deg"], expected) or not settings.get("record_footfalls"):
                 raise ValueError("Invitation trials require the station's target turn and measured footfalls")
+            if settings["scene"] in POSTER_SCENES and (
+                settings["scene"] != SIDE_SCENES[settings["turn_side"]]
+                or case["station_deg"] != 90 or case["radius_m"] != 3.975
+            ):
+                raise ValueError("Invitation geometry must match the side poster target")
             allowed.add("invite_to_exhibit")
         if any(s["skill"] not in allowed for s in skills):
             raise ValueError("Unsupported standing skill")
@@ -171,7 +177,7 @@ def prepare_trial(path, scenario, checkpoint, pilot_route=None, yield_route=None
     if checkpoint is not None:
         resolved = (ROOT / checkpoint).resolve(strict=True)
         settings["checkpoint"] = str(resolved.relative_to(ROOT))
-    mounted = review_mode(settings) == "poster_single"
+    mounted = review_mode(settings).startswith("poster_")
     if mounted:
         relative = Path(settings["checkpoint"])
         if relative.parts[:2] != ("motion_models", "outputs") or ".." in relative.parts:

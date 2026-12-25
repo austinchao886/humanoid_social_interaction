@@ -47,7 +47,7 @@ fi
 evaluation_mode="$(python3 -m evaluation.scripts.scenarios --review-mode --config "$2")"
 mkdir -p "$out/controller" "$out/bootstrap/stand"
 checkpoint_mount=()
-if [[ "$evaluation_mode" == "planner_handoff" || "$evaluation_mode" == "poster_single" ]]; then
+if [[ "$evaluation_mode" == "planner_handoff" || "$evaluation_mode" == poster_* ]]; then
     checkpoint="$(python3 -c 'import sys; from common.scripts.config import read_yaml_config; print(read_yaml_config(sys.argv[1])["checkpoint"])' "$2")"
     checkpoint_source="$workspace/$checkpoint"
     if [[ ! -f "$checkpoint_source" ]]; then
@@ -102,7 +102,9 @@ docker run --rm --pull=never --network=none --cpus 5 --gpus "device=${EVALUATION
       "$python_bin" -m evaluation.scripts.render_trial "$out" "$out/trial.capture.mp4"
       exit 0
     fi
-    if [[ "$EVALUATION_MODE" == "standing" ]]; then
+    if [[ "$EVALUATION_MODE" == "poster_invitation" ]]; then
+      "$python_bin" -m evaluation.scripts.review_exhibit_invite "$out"
+    elif [[ "$EVALUATION_MODE" == "standing" || "$EVALUATION_MODE" == "poster_standing" ]]; then
       "$python_bin" -m evaluation.scripts.score_standing_hands "$out"
     elif [[ "$EVALUATION_MODE" == "poster_single" ]]; then
       "$python_bin" -m evaluation.scripts.inspect_trial "$out"
@@ -119,7 +121,7 @@ docker run --rm --pull=never --network=none --cpus 5 --gpus "device=${EVALUATION
 if [[ "$evaluation_mode" == "capture" ]]; then exit 0; fi
 # Reuse the project's H.264 encoder for a browser-playable result.
 video=wave_beckon.mp4
-if [[ "$evaluation_mode" == "invitation" ]]; then video=invite_to_exhibit.mp4; fi
+if [[ "$evaluation_mode" == "invitation" || "$evaluation_mode" == "poster_invitation" ]]; then video=invite_to_exhibit.mp4; fi
 if [[ "$evaluation_mode" == "demonstration" ]]; then video=demonstration.mp4; fi
 if [[ "$evaluation_mode" == "planner_approach" ]]; then video=planner_approach.mp4; fi
 if [[ "$evaluation_mode" == "planner_handoff" ]]; then video=planner_handoff.mp4; fi
