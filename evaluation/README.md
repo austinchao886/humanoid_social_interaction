@@ -11,6 +11,21 @@ On the Linux workstation host, start from the workspace root. A manual or script
 
 When the default standing clip or SONIC vendor directory is absent from a task worktree, the launcher uses the corresponding files from `HUMANOID_MAIN_CHECKOUT` (default `~/Documents/humanoid_motion_ws`) as read-only mounts. Use a main checkout provisioned at the same SONIC gitlink, or explicitly set `EVALUATION_STAND_CLIP` and `APPROACH_VENDOR`.
 
+## Check the poster scene
+
+From the workspace root on the simulation host, run either scripted trial.
+
+```bash
+bash evaluation/run_files/evaluate.sh --config evaluation/experiments/poster_visit_v1/wave.yaml
+bash evaluation/run_files/evaluate.sh --config evaluation/experiments/poster_visit_v1/planner.yaml
+```
+
+Check the printed trial directory for `ground_truth.csv`, `visit_metrics.json`, skill scores
+and an H.264 video showing both the measured G1 and the field from above. The single wave
+uses the default checkpoint from the worktree or the read-only main checkout and skips
+the switch classifier and its dataset. See the [visit protocol](experiments/poster_visit_v1/README.md)
+for expected visitor motion, scoring limits and repeat counts.
+
 ## Open the Web console
 
 ```bash

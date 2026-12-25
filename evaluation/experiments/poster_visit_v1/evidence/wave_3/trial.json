@@ -1,0 +1,65 @@
+{
+  "samples": 800,
+  "reference_windows_sent": 98,
+  "nominal_hz": 50,
+  "fell": false,
+  "settings": {
+    "scene": "execution_backend/sim/scenes/g1_poster.xml",
+    "checkpoint": "motion_models/outputs/masked_wave_beckon_v1/checkpoint.pt",
+    "duration_s": 16,
+    "skills": [
+      {
+        "time_s": 0,
+        "skill": "wave_greet"
+      }
+    ],
+    "visitor": {
+      "position_xy_m": [
+        1.7,
+        0.85
+      ],
+      "position_keyframes_m": [
+        [
+          0,
+          1.7,
+          0.85
+        ],
+        [
+          5,
+          1.7,
+          0.85
+        ],
+        [
+          8,
+          1.7,
+          0
+        ],
+        [
+          11,
+          1.7,
+          0
+        ],
+        [
+          14,
+          1.7,
+          -0.85
+        ]
+      ],
+      "yaw_keyframes_deg": [
+        [
+          0,
+          180
+        ],
+        [
+          8,
+          180
+        ],
+        [
+          10,
+          0
+        ]
+      ]
+    }
+  },
+  "checkpoint_sha256": "15f345503c75213cd2cca09f8dc5446b896741e5e5edbd2413dfa2f6dcd6d1be"
+}

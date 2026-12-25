@@ -21,7 +21,7 @@ All results are MuJoCo with SONIC. Nothing here has been tested on the physical 
 | Wave and beckon while the visitor moves or turns | `masked_wave_beckon_v1` (default) | 8 of 9 scenarios passed. The close rear-side crossing contacted the visitor. [Results](motion_models/MASKED_FLOW_RESULTS.md) |
 | Offer a handshake, retract, return to neutral | `standing_visitor_mask_v3` | 9 of 9 offers and retractions with the visitor in front. Return to neutral can miss the 3 cm wrist target. [Results](evaluation/experiments/standing_visitor_mask_v3/README.md) |
 | Invite a visitor to an exhibit, by direction | `invite_direction_v1` | 8 of 8 unseen geometries. [Results](evaluation/experiments/invite_direction_policy_v1/README.md) |
-| Walk from 2 m and stop near a stationary visitor in front | Native SONIC planner | 3 of 3 runs, with thin stopping margins. [Results](evaluation/experiments/planner_approach_v1/README.md) |
+| Walk from 2 m and stop near a stationary visitor in front | Native SONIC planner | [3/3 on open floor](evaluation/experiments/planner_approach_v1/README.md), [2/3 in the poster scene](evaluation/experiments/poster_visit_v1/README.md#planner). |
 | Stand, approach with the planner, return to the model and wave | Planner and `standing_visitor_mask_v3` | 3 of 3 runs, same setup, with thin margins. [Results](evaluation/experiments/planner_handoff_v1/README.md) |
 | Select a checkpoint and switch its skills by hand | Evaluation web console | Merged in #51. [Results](evaluation/experiments/manual_standing_console/README.md) |
 
@@ -30,19 +30,20 @@ All results are MuJoCo with SONIC. Nothing here has been tested on the physical 
 - **Learned approach.** No learned checkpoint reliably reaches and holds 0.80–1.00 m from the
   visitor. See [DECISIONS.md](DECISIONS.md#approaches-that-did-not-work).
 - **Planner approach.** Only a stationary visitor directly in front has been tested. Moving
-  visitors, other angles and final facing have not.
+  visitors and other starting bearings remain untested. Final facing was measured in the poster scene.
 - **Skill coverage.** Five gestures have trial evidence above. `wait_neutral` and
   `approach_visitor` remain partial. `lead_to_exhibit`, `present_exhibit` and `wave_goodbye`
   still need development. Cross-checkpoint switching and the full visit remain unverified.
 - **ARDY demo.** The official demo is installed and generates motion on the CPU. GPU speed and
   motion quality are not verified (#54).
 
-## In progress
+## Phase one
 
-None recorded.
+[Six poster trials](evaluation/experiments/poster_visit_v1/README.md) passed the shared safety checks.
+Each wave produced 11 cycles but exceeded 15° facing error at times. One planner run finished
+at 0.957 m, outside the original hold band.
 
 ## Next steps
 
-The [proposed sequence](evaluation/TEN_SKILLS_V1.md#proposed-sequence-of-work) covers scene and
-scoring, switching, eight standing skills, two walking skills and the continuous visit.
-Acceptance thresholds and the next implementation task await owner confirmation.
+The remaining [sequence](evaluation/TEN_SKILLS_V1.md#proposed-sequence-of-work)
+and skill acceptance thresholds await owner confirmation.

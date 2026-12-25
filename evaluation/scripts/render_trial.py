@@ -29,11 +29,17 @@ class TrialView:
             self.front = CameraView([.06, -.05, 1.00], 132, -6, 1.90)
         self.wide = CameraView([.94, 0., .75], 102, -15, 3.55)
 
+        if recording.poster:
+            self.front = CameraView([0., 0., .85], 128, -14, 3.1)
+            self.wide = CameraView([0., 0., 0.], 90, -90, 14.)
+
     def update(self, index):
         qpos = self.recording.qpos[index]
         visitor = self.recording.visitor[index]
         self.renderer.set_pose(qpos, visitor)
-        if self.recording.manual:
+        if self.recording.poster:
+            self.front.lookat[:2] = qpos[:2]
+        elif self.recording.manual:
             delta = visitor[:2] - qpos[:2]
             self.front.lookat[:2] = qpos[:2]
             self.wide.lookat[:2] = qpos[:2] + delta / 2
@@ -60,7 +66,11 @@ def draw_panel(panel, view, index, *, title, world=False, comparison=False):
     panel[50:50 + HEIGHT] = view.picture(view.wide if world else view.front)
     caption(panel, title, (22, 33), .72)
     if world:
-        draw_heading(panel, recording.visitor[index], recording.qpos[index, :2])
+        if recording.poster:
+            distance = np.linalg.norm(recording.visitor[index, :2] - recording.qpos[index, :2])
+            caption(panel, f"G1 to visitor   {distance:.2f} m", (22, 577), .60)
+        else:
+            draw_heading(panel, recording.visitor[index], recording.qpos[index, :2])
         caption(panel, f"Visitor yaw {np.degrees(yaw):.0f} deg   |   x {x:.1f}   y {y:.1f} m", (22, 540), .67)
         return
 
@@ -100,7 +110,8 @@ def render(folder, output, *, start_s=None, end_s=None, compare=None, label=None
                 view.update(index)
             if compare is None:
                 draw_panel(frame[:, :WIDTH], views[0], index, title=label or "G1   /   measured motion")
-                draw_panel(frame[:, WIDTH:], views[0], index, title="Visitor   /   world view", world=True)
+                title = "Poster visit   /   overhead" if recordings[0].poster else "Visitor   /   world view"
+                draw_panel(frame[:, WIDTH:], views[0], index, title=title, world=True)
             else:
                 draw_panel(frame[:, :WIDTH], views[0], index, title=label or recordings[0].title, comparison=True)
                 draw_panel(frame[:, WIDTH:], views[1], index, title=compare_label or recordings[1].title, comparison=True)

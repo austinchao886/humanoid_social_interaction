@@ -5,6 +5,7 @@ import math
 from pathlib import Path
 
 from common.scripts.json_files import write_json
+from evaluation.scripts.poster_visit import POSTER_SCENE, VisitTrace
 from data_collection.scripts.near_visitor_teacher import HandoverFrame
 
 
@@ -140,6 +141,7 @@ def measure(physics, tracker, out, settings, handoff=None):
     fell = False
     count = round(settings["duration_s"] / physics.dt)
 
+    visit = VisitTrace(physics) if settings.get("scene") == POSTER_SCENE else None
     origin_s = initial.physics_time_s
 
     def observe():
@@ -149,6 +151,8 @@ def measure(physics, tracker, out, settings, handoff=None):
         if not np.isfinite(state.qpos).all() or not np.isfinite(state.root_velocity).all():
             fell = True
             return None, state
+        if visit is not None:
+            visit.observe(time_s, state)
         distance = math.hypot(*(xy - state.root_pose[:2]))
         floor_bodies = set()
         visitor_contact = False
@@ -217,6 +221,8 @@ def measure(physics, tracker, out, settings, handoff=None):
             fell = True
         sample, state = observe()
 
+    if visit is not None:
+        visit.save(out, fell=fell)
     np.savez_compressed(out / "executed_trajectory.npz", **rows, joint_names=physics.names)
     np.savetxt(out / "planner_commands.csv", np.asarray(commands).reshape(-1, 9), delimiter=",",
                header="time_s,mode,move_x,move_y,move_z,face_x,face_y,face_z,speed_m_s", comments="")
