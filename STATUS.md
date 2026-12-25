@@ -9,7 +9,7 @@ Last updated: 2026-12-25
 ## Current goal
 
 Finish all ten skills and evaluate them with MuJoCo ground truth in a clear, roughly 10 × 10 m
-space with one poster stand, one G1 and one visitor. The [first evaluation plan](evaluation/TEN_SKILLS_V1.md)
+space with [G1 facing the visitor and the stand behind G1](evaluation/experiments/reception_v1/README.md). The [first evaluation plan](evaluation/TEN_SKILLS_V1.md)
 covers individual skills, interruptions and a continuous visit using multiple models and SONIC.
 
 ## What works in simulation
@@ -31,19 +31,27 @@ All results are MuJoCo with SONIC. Nothing here has been tested on the physical 
   visitor. See [DECISIONS.md](DECISIONS.md#approaches-that-did-not-work).
 - **Planner approach.** Only a stationary visitor directly in front has been tested. Moving
   visitors and other starting bearings remain untested. Final facing was measured in the poster scene.
-- **Skill coverage.** Five gestures have trial evidence above. `wait_neutral` and
+- **Skill coverage.** Earlier layouts cover seven skills, with invitation pointing at 0/6 on side posters. `wait_neutral` and
   `approach_visitor` remain partial. `lead_to_exhibit`, `present_exhibit` and `wave_goodbye`
   still need development. Cross-checkpoint switching and the full visit remain unverified.
 - **ARDY demo.** The official demo is installed and generates motion on the CPU. GPU speed and
   motion quality are not verified (#54).
 
-## Poster evaluation
+## Reception evaluation
+
+[Six reception trials](evaluation/experiments/reception_v1/README.md) covered seven skills
+and passed safety. Wave covered twelve visitor poses but peaked at 18.04° facing error.
+The planner missed its hold at 0.956 m. Both invitations turned left (88.43–88.64°).
+Left forearm errors were 23.59–24.08°. The rear stand review now scores the measured
+turn side. Only pointing failed on the repeat.
+
+## Earlier front and side poster evaluations
 
 [Six poster trials](evaluation/experiments/poster_visit_v1/README.md) passed the shared safety checks.
 Each wave produced 11 cycles but exceeded 15° facing error at times. One planner run finished
 at 0.957 m, outside the original hold band. [Phase two](evaluation/experiments/poster_skills_v1/README.md)
-brings coverage to 7/10 skills. All 18 additional trials passed safety. Facing during
-beckoning and full offers each passed 6/6. Interrupted retractions continued forward
+brings coverage to 7/10 skills. All 18 additional trials passed safety. Beckon facing and full offer
+reach and stability each passed 6/6. Interrupted retractions continued forward
 10–12 cm. Neutral settled 15/18 times, missing all three rear beckon returns.
 Invitation turns passed 6/6 but poster pointing passed 0/6.
 

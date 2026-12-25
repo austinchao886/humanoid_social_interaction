@@ -7,12 +7,12 @@ The proposed checks and thresholds still need owner approval.
 
 ## Scene and observations
 
-Use a semi-fixed layout with one G1, one moving visitor and one small poster stand on an
-otherwise clear, level floor of roughly 10 × 10 m. After each setup, specify the stand footprint
-and surrounding exclusion zone, poster pointing target, and presentation position and heading.
-Keep the straight route to that position clear. Repeat with the stand relocated and the same
-checkpoints to test whether changing the layout requires retraining. Zone margin and exact
-geometry remain open. Autonomous routing and obstacle avoidance are outside this review.
+Use the [reception scene](experiments/reception_v1/README.md) for all ten skills. At entry,
+G1 faces +X toward the visitor with the stand directly behind it at (−4, 0) m. The poster
+faces +X. Visitors can face G1, turn either side toward it or face away. The 10 × 10 m
+floor stays clear between G1 and the presentation spot at (−2.5, 0) m facing the stand.
+Keep the front and side layouts for comparisons. Dimensions and clearance margins are
+provisional. Autonomous routing and obstacle avoidance are outside this review.
 
 Execution Backend owns the MuJoCo scene and measurements. Evaluation sets the visitor path and
 uses measured G1 pose, visitor pose and scene geometry to score motion. Render measured poses
@@ -52,7 +52,7 @@ sides of each switch.
 | `approach_visitor` | Approach and follow, braking with relative speed to hold distance and facing. | Repeat the [static 2 m start](experiments/planner_approach_v1/README.md), then vary bearing, speed and stops. Plot separation and facing through settling and following. |
 | `offer_handshake` | Extend the right hand naturally and hold it steady. | Vary visitor distance and orientation in front. Measure forward reach and wrist drift during the hold. |
 | `retract_hand` | Withdraw the offered hand smoothly and stay standing. | Switch from the offer during extension and during the hold. Inspect the return path and final stance. |
-| `invite_to_exhibit` | Turn partway toward the poster, keeping the visitor in view, and extend an inviting arm. | Place the stand on either side. Check torso orientation and arm direction against the target. |
+| `invite_to_exhibit` | Turn partway toward the poster, keeping the visitor in view, and extend an inviting arm. | Start with the stand behind G1. Compare with the earlier side stands. Check torso orientation and arm direction against the target. |
 | `lead_to_exhibit` | Lead straight to the presentation spot. Slow when the visitor lags, wait, turn partway back and beckon, then resume when they catch up. | Compare steady following with a pause and catch-up. Record the sequence, separation, speed, zone clearance and final position and heading. |
 | `present_exhibit` | Stand partly turned toward both visitor and poster and alternate explanatory gestures naturally. | Move the visitor during the presentation. Inspect orientation, gesture changes and pointing error during explicit points. |
 | `wave_goodbye` | Keep facing the departing visitor and wave gently. | Move the visitor away at changing bearings. Check facing and review the gesture alongside the greeting. |

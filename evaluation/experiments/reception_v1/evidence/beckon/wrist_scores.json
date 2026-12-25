@@ -1,0 +1,25 @@
+{
+  "segments": [
+    {
+      "skill": "beckon",
+      "window_s": [
+        5.0,
+        16
+      ],
+      "left_sweep_cm": 11.162536516573049,
+      "right_sweep_cm": 11.19915220307992,
+      "correlation": 0.9682734278271149,
+      "complete_cycles": 6,
+      "period_s": 1.5
+    }
+  ],
+  "switches": [],
+  "posture_validation_accuracy": null,
+  "max_xy_drift_m": 1.4080127840328722,
+  "sim_duration_s": 16,
+  "measured_samples": 800,
+  "root_height_range_m": [
+    0.7741730710284472,
+    0.7878412610289838
+  ]
+}

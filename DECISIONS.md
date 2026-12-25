@@ -11,6 +11,12 @@ experiment reports, so they cover only what was written down there.
 
 ## Decisions
 
+### 2026-12-25: Start the ten skills with G1 between the poster and visitor
+
+The owner chose a [reception layout](evaluation/experiments/reception_v1/README.md) so G1
+greets arrivals facing outward and invites them toward the exhibit behind it. The visitor
+can turn independently. Keep the earlier layouts as comparisons.
+
 ### 2026-12-25: Evaluate the ten skills with MuJoCo ground truth first
 
 Use a semi-fixed, clear space with one poster stand, one G1 and one visitor. This isolates motion

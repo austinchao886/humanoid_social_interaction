@@ -6,7 +6,7 @@ from pathlib import Path
 
 import yaml
 
-from evaluation.scripts.poster_visit import POSTER_SCENES, SIDE_SCENES
+from evaluation.scripts.poster_visit import POSTER_SCENES, RECEPTION_SCENE, SIDE_SCENES
 from common.scripts.config import read_yaml_config
 from common.scripts.workspace import WORKSPACE_ROOT as ROOT
 
@@ -144,11 +144,14 @@ def prepare_trial(path, scenario, checkpoint, pilot_route=None, yield_route=None
             expected = target_turn_deg(case["station_deg"], settings.get("turn_side"), case["radius_m"])
             if not math.isclose(case["target_turn_deg"], expected) or not settings.get("record_footfalls"):
                 raise ValueError("Invitation trials require the station's target turn and measured footfalls")
-            if settings["scene"] in POSTER_SCENES and (
-                settings["scene"] != SIDE_SCENES[settings["turn_side"]]
-                or case["station_deg"] != 90 or case["radius_m"] != 3.975
-            ):
-                raise ValueError("Invitation geometry must match the side poster target")
+            scene = settings["scene"]
+            if scene in POSTER_SCENES:
+                rear = scene == RECEPTION_SCENE
+                station = 0 if rear else 90
+                if not rear and scene != SIDE_SCENES.get(settings.get("turn_side")):
+                    raise ValueError("Choose the matching side poster or the rear reception scene")
+                if case["station_deg"] != station or case["radius_m"] != 3.975:
+                    raise ValueError(f"Poster invitation requires station {station} and radius 3.975 m")
             allowed.add("invite_to_exhibit")
         if any(s["skill"] not in allowed for s in skills):
             raise ValueError("Unsupported standing skill")

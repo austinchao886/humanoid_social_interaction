@@ -1,0 +1,40 @@
+{
+  "pivot": "right",
+  "rear_foot": "left",
+  "physics_samples": 1400,
+  "initial_exhibit_bearing_deg": 177.7664776865556,
+  "entry_torso_yaw_deg": 2.228752534201198,
+  "turn_deg": 88.63817088596473,
+  "pivot_max_travel_cm": 6.06556824821314,
+  "pivot_support_fraction": 0.9992857142857143,
+  "pivot_foot_turn_deg": 41.25988375712466,
+  "final_half_second_torso_range_deg": 0.10013848319585175,
+  "rear_step_cm": 20.220480499313783,
+  "rear_ankle_lift_cm": 3.3441665617258933,
+  "rear_airborne_intervals_s": [
+    [
+      2.985,
+      0.28
+    ]
+  ],
+  "hold_both_feet_supported": true,
+  "visitor_contact_ticks": 0,
+  "min_pelvis_height_m": 0.7610599388425086,
+  "final_arms": {
+    "left": {
+      "shoulder_wrist_m": 0.4034708774158875,
+      "elbow_open_deg": 161.65521837991693,
+      "shoulder_wrist_to_exhibit_deg": 17.841327098053547,
+      "forearm_to_exhibit_deg": 24.077286009081448
+    },
+    "right": {
+      "shoulder_wrist_m": 0.23786388294841757,
+      "elbow_open_deg": 77.56752992457758,
+      "shoulder_wrist_to_exhibit_deg": 68.30555381269595,
+      "forearm_to_exhibit_deg": 33.793552355002696
+    }
+  },
+  "failures": [
+    "pointing"
+  ]
+}
