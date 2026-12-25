@@ -12,6 +12,7 @@ from scipy.signal import find_peaks
 
 from common.scripts.json_files import read_json, write_json
 from evaluation.scripts.approach_scores import approach_scores
+from evaluation.scripts.poster_visit import POSTER_SCENE
 from evaluation.scripts.posture_metrics import posture_examples, switch_latencies
 
 
@@ -85,6 +86,7 @@ def inspect(folder, posture_reference=None):
         first_wave_turn = (
             settings.get("mode") != "manual" and schedule[0]["skill"] == "wave_greet"
             and "peak_times_s" in scores[0]
+            and not report.get("fell", False)
             and any(start < edges[1] and angle != next_angle
                     for (start, angle), (_, next_angle) in zip(keyframes, keyframes[1:]))
         )
@@ -106,7 +108,8 @@ def inspect(folder, posture_reference=None):
         gesture_pair = any(a["skill"] != "approach_visitor" and b["skill"] != "approach_visitor"
                           for a, b in zip(schedule, schedule[1:]))
         only_gestures = all(s["skill"] != "approach_visitor" for s in schedule)
-        if not (gesture_pair or only_gestures):
+        single_visit = settings.get("scene") == POSTER_SCENE and len(schedule) == 1
+        if single_visit or not (gesture_pair or only_gestures):
             midpoint = direction = accuracy = None
         elif posture_reference is None:
             midpoint, direction, accuracy = posture_examples()
@@ -122,6 +125,8 @@ def inspect(folder, posture_reference=None):
                       max_xy_drift_m=float(np.linalg.norm(visitor[:, :2]-visitor[0, :2], axis=1).max()),
                       sim_duration_s=report["settings"]["duration_s"], measured_samples=len(t),
                       root_height_range_m=[float(data["qpos"][:, 2].min()), float(data["qpos"][:, 2].max())])
+        if single_visit:
+            print("Gesture scores", scores)
         write_json(folder / "wrist_scores.json", result, indent=2)
         with (folder / "wrist_tracks.csv").open("w", newline="") as handle:
             writer = csv.writer(handle)

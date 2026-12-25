@@ -87,3 +87,17 @@ try:
 finally:
     simulator.close()
 ```
+
+## Poster visit scene
+
+The optional [poster scene](scenes/g1_poster.xml) includes the original G1 and visitor.
+World +X is forward and +Y is left. A translucent 10 × 10 m square centered on the origin
+marks the review area on the existing floor. It has no perimeter walls. The physical
+stand has a 0.4 × 1.2 m base centered at (4, 0) m. The red rectangle adds a provisional
+0.5 m margin on every side. The green spot at (2.5, 0) m faces +X. The yellow poster
+target is at (3.975, 0, 1.4) m. Only the base, post and poster add collision geometry.
+
+From the workspace root on the simulation host, run
+`bash evaluation/run_files/evaluate.sh --config evaluation/experiments/poster_visit_v1/planner.yaml`.
+Check the overhead view for the field and markers and compare the coordinates in
+`visit_metrics.json` with the [experiment](../../evaluation/experiments/poster_visit_v1/README.md).

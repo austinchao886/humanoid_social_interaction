@@ -42,3 +42,22 @@ class SimVisitorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.visitor.set_pose(x_m=2.0, y_m=float("nan"), yaw_rad=0.0)
         self.assertEqual(self.visitor.read_pose(), before)
+
+
+class PosterSceneTests(unittest.TestCase):
+    def test_world_markers_and_physical_stand_preserve_the_visitor_scene_layout(self):
+        base = mujoco.MjModel.from_xml_path(str(SCENE))
+        model = mujoco.MjModel.from_xml_path(str(SCENE.with_name("g1_poster.xml")))
+
+        self.assertEqual((model.nq, model.nv, model.nmocap), (base.nq, base.nv, base.nmocap))
+        self.assertEqual(list(model.site("visit_area").size[:2]), [5, 5])
+        self.assertEqual(list(model.site("presentation").pos[:2]), [2.5, 0])
+        self.assertEqual(list(model.site("presentation").quat), [1, 0, 0, 0])
+        self.assertEqual(list(model.site("poster_target").pos), [3.975, 0, 1.4])
+        zone = model.site("exclusion")
+        base_geom = model.geom("stand_base")
+        for axis in (0, 1):
+            self.assertEqual(zone.pos[axis], base_geom.pos[axis])
+            self.assertAlmostEqual(zone.size[axis] - base_geom.size[axis], .5)
+        for name in ("stand_base", "stand_post", "stand_poster"):
+            self.assertNotEqual(model.geom(name).contype[0], 0)

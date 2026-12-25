@@ -47,14 +47,14 @@ fi
 evaluation_mode="$(python3 -m evaluation.scripts.scenarios --review-mode --config "$2")"
 mkdir -p "$out/controller" "$out/bootstrap/stand"
 checkpoint_mount=()
-if [[ "$evaluation_mode" == "planner_handoff" ]]; then
+if [[ "$evaluation_mode" == "planner_handoff" || "$evaluation_mode" == "poster_single" ]]; then
     checkpoint="$(python3 -c 'import sys; from common.scripts.config import read_yaml_config; print(read_yaml_config(sys.argv[1])["checkpoint"])' "$2")"
     checkpoint_source="$workspace/$checkpoint"
     if [[ ! -f "$checkpoint_source" ]]; then
         checkpoint_source="$main_checkout/$checkpoint"
     fi
     if [[ ! -f "$checkpoint_source" ]]; then
-        printf 'Missing handoff checkpoint: %s\n' "$checkpoint_source" >&2
+        printf 'Missing simulation checkpoint: %s\n' "$checkpoint_source" >&2
         exit 1
     fi
     checkpoint_mount=(-v "$checkpoint_source:$container_root/$out/bootstrap/checkpoint.pt:ro")
@@ -104,6 +104,8 @@ docker run --rm --pull=never --network=none --cpus 5 --gpus "device=${EVALUATION
     fi
     if [[ "$EVALUATION_MODE" == "standing" ]]; then
       "$python_bin" -m evaluation.scripts.score_standing_hands "$out"
+    elif [[ "$EVALUATION_MODE" == "poster_single" ]]; then
+      "$python_bin" -m evaluation.scripts.inspect_trial "$out"
     elif [[ -f "$out/synchronized.npz" ]]; then
       "$python_bin" -m evaluation.scripts.score_handshake "$out"
     elif [[ ! -f "$out/pilot_metrics.json" ]]; then

@@ -11,6 +11,7 @@ import numpy as np
 
 from execution_backend.sim.scripts.simulator import create_simulator, prepare_sim_config
 from execution_backend.sim.scripts.g1_simulation import G1Simulation
+from evaluation.scripts.poster_visit import POSTER_SCENE, VisitTrace
 from evaluation.scripts.scenarios import CONFIG, load_settings, visitor_position_keyframes
 from evaluation.scripts.manual import ManualControls, StartupCancelled
 from common.scripts.json_files import write_json
@@ -90,13 +91,25 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
         raise ValueError("Cache comparison requires direct model yaw and a boolean publication mode")
     advance = physics.step if pair is None else pair.advance
 
+    visit = VisitTrace(physics) if settings.get("scene") == POSTER_SCENE else None
+    fell = False
+
+    def advance_live():
+        advance()
+        if visit is not None:
+            state = physics.read_state()
+            visit.observe(round(state.physics_time_s - origin_time, 9), state)
+
     def send_and_advance(window, live=False):
         if window is not None:
             tracker.send_reference(window)
             starts.append(window["first_frame"])
         if not live or (geometry is None and not record_footfalls):
             for _ in range(physics.substeps):
-                advance()
+                if live:
+                    advance_live()
+                else:
+                    advance()
             return
         for _ in range(physics.substeps):
             state = physics.read_state()
@@ -111,7 +124,7 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
             trace["visitor_xy_yaw"].append([pose.x_m,pose.y_m,pose.yaw_rad])
             trace["contact"].append(any(visitor_geom in (c.geom1,c.geom2) for c in physics.data.contact))
             try:
-                advance()
+                advance_live()
             except RuntimeError as exc:
                 if record_footfalls:
                     np.savez_compressed(out / "footfall_trace.npz", **trace)
@@ -129,7 +142,7 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
         state = physics.read_state()
         send_and_advance(policy.warmup(tick, state.root_pose, state.joints).trajectory_window(physics.names))
 
-    if pilot or record_footfalls:
+    if pilot or record_footfalls or visit is not None:
         initial = physics.read_state()
         origin_time = initial.physics_time_s
         visitor_geom = physics.model.geom("evaluation_visitor_proxy").id
@@ -193,7 +206,15 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
         if capture is not None:
             capture.command(tick, policy.active_skill, getattr(policy, "observation", None), tick + policy.warmup_ticks,
                             state, window, getattr(policy, "wave_observation", None))
-        send_and_advance(window, live=True)
+        if visit is not None and tick == 0:
+            visit.observe(0.0, state)
+        try:
+            send_and_advance(window, live=True)
+        except RuntimeError as error:
+            if visit is None or not str(error).startswith("Unstable simulated robot at "):
+                raise
+            fell = True
+            break
         if policy.yaw_trace is not None:
             policy.yaw_trace.publication(tick, policy.warmup_ticks, window)
         state = physics.read_state()
@@ -210,6 +231,10 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
         if tick % 300 == 0:
             print(f"{seconds:.1f}s  {skill}", flush=True)
 
+    if visit is not None:
+        visit.save(out, fell=fell)
+        if not rows["time_s"]:
+            raise RuntimeError("Unstable simulated robot before the first recorded control tick")
     if capture is not None:
         capture.save(out, physics.names)
     np.savez_compressed(out / "executed_trajectory.npz", **rows, joint_names=physics.names,
@@ -240,7 +265,10 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
     if manual:
         settings["skills"] = manual.schedule
         settings["duration_s"] = count / CONTROL_HZ
-    return {"samples": count, "reference_windows_sent": len(starts), "nominal_hz": CONTROL_HZ}
+    summary = {"samples": count, "reference_windows_sent": len(starts), "nominal_hz": CONTROL_HZ}
+    if visit is not None:
+        summary["fell"] = fell
+    return summary
 
 
 def run(out, settings_path):
@@ -303,6 +331,8 @@ def run(out, settings_path):
         manual.check_startup()
     demo = settings.get("demonstration_reference")
     source = ROOT / (demo or settings["checkpoint"])
+    if settings["scene"] == POSTER_SCENE and (out / "bootstrap/checkpoint.pt").is_file():
+        source = out / "bootstrap/checkpoint.pt"
     with ExitStack() as stack:
         sim = create_simulator(backend_path, gui=False)
         stack.callback(sim.close)

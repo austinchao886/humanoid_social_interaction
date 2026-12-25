@@ -1,0 +1,74 @@
+{
+  "segments": [
+    {
+      "skill": "wave_greet",
+      "window_s": [
+        5.0,
+        16
+      ],
+      "sweep_cm": 25.9655511480842,
+      "complete_cycles": 11,
+      "median_cycle_cm": 23.413709825703116,
+      "period_s": 0.8599999999999994,
+      "peak_times_s": [
+        5.76,
+        6.62,
+        7.48,
+        8.34,
+        9.18,
+        10.08,
+        10.92,
+        11.78,
+        12.66,
+        13.52,
+        14.36,
+        15.24
+      ],
+      "raised_fraction": 1.0
+    }
+  ],
+  "switches": [],
+  "posture_validation_accuracy": null,
+  "visitor_turn_s": [
+    8.0,
+    10.0
+  ],
+  "yaw_deg": [
+    180.0,
+    0.0
+  ],
+  "turn": {
+    "sweep_cm": 23.542466093820696,
+    "complete_cycles": 1,
+    "median_cycle_cm": 23.542466093820696,
+    "period_s": 0.8399999999999999,
+    "peak_times_s": [
+      8.34,
+      9.18
+    ],
+    "raised_fraction": 1.0
+  },
+  "max_wave_peak_gap_across_turn_s": 0.9000000000000004,
+  "facing_away": {
+    "sweep_cm": 24.18906832703805,
+    "complete_cycles": 5,
+    "median_cycle_cm": 23.413709825703116,
+    "period_s": 0.8599999999999994,
+    "peak_times_s": [
+      10.92,
+      11.78,
+      12.66,
+      13.52,
+      14.36,
+      15.24
+    ],
+    "raised_fraction": 1.0
+  },
+  "max_xy_drift_m": 1.7,
+  "sim_duration_s": 16,
+  "measured_samples": 800,
+  "root_height_range_m": [
+    0.7729538550418582,
+    0.7877870149488869
+  ]
+}

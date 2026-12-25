@@ -6,6 +6,7 @@ from pathlib import Path
 
 import yaml
 
+from evaluation.scripts.poster_visit import POSTER_SCENE
 from common.scripts.config import read_yaml_config
 from common.scripts.workspace import WORKSPACE_ROOT as ROOT
 
@@ -76,6 +77,8 @@ def review_mode(settings):
         return review(settings) if review else "demonstration"
     if settings.get("standing_hand_policy"):
         return "standing"
+    if settings.get("scene") == POSTER_SCENE and len(settings["skills"]) == 1 and not settings.get("pilot"):
+        return "poster_single"
     return "standard"
 
 
@@ -168,7 +171,12 @@ def prepare_trial(path, scenario, checkpoint, pilot_route=None, yield_route=None
     if checkpoint is not None:
         resolved = (ROOT / checkpoint).resolve(strict=True)
         settings["checkpoint"] = str(resolved.relative_to(ROOT))
-    for key in (("scene",) if demo or planner else ("checkpoint", "scene")):
+    mounted = review_mode(settings) == "poster_single"
+    if mounted:
+        relative = Path(settings["checkpoint"])
+        if relative.parts[:2] != ("motion_models", "outputs") or ".." in relative.parts:
+            raise ValueError("Poster checkpoint must be under motion_models/outputs")
+    for key in (("scene",) if demo or planner or mounted else ("checkpoint", "scene")):
         if not (ROOT / settings[key]).is_file():
             raise ValueError(f"Missing {key}: {settings[key]}")
 

@@ -1,0 +1,39 @@
+{
+  "max_joint_step_rad": 0.024074669859291974,
+  "joint_peak_s": 3.96,
+  "max_pelvis_step_m": 0.0012150024233235168,
+  "pelvis_peak_s": 3.845,
+  "samples": 3201,
+  "last_time_s": 16.0,
+  "exclusion_center_m": [
+    4.0,
+    0.0
+  ],
+  "exclusion_half_size_m": [
+    0.7,
+    1.1
+  ],
+  "target_xyz_m": [
+    3.975,
+    0.0,
+    1.4
+  ],
+  "presentation_xy_m": [
+    2.5,
+    0.0
+  ],
+  "presentation_heading_deg": 0.0,
+  "fell": false,
+  "first_event_s": {},
+  "safety_passed": true,
+  "visitor_path_m": 1.6999999999999926,
+  "visitor_turn_deg": 180.0,
+  "mean_abs_facing_error_deg": 8.438390224792846,
+  "min_clearance_m": 3.217661794090989,
+  "min_visitor_clearance_m": 1.5999999999999999,
+  "min_distance_m": 1.6198586333087115,
+  "final_distance_m": 1.8647006389554133,
+  "final_facing_error_deg": -14.984289523894583,
+  "max_abs_facing_error_deg": 24.941343708908146,
+  "final_presentation_error_m": 2.4513559454745466
+}
