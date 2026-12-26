@@ -1,4 +1,4 @@
-"""Offline checks of the two visit inputs and shared event scoring."""
+"""Offline checks of poster visit inputs and shared event scoring."""
 
 import csv
 import math
@@ -10,11 +10,14 @@ import unittest
 from xml.etree import ElementTree
 
 from common.scripts.json_files import read_json
-from evaluation.scripts.poster_visit import POSTER_SCENE, VisitTrace, clearance
+from evaluation.scripts.poster_visit import (
+    POSTER_SCENE, RECEPTION_SCENE, SIDE_SCENES, VisitTrace, clearance, invitation_review_side,
+)
 from evaluation.scripts.scenarios import ROOT, load_settings, prepare_trial, review_mode
 
 
 EXPERIMENT = ROOT / "evaluation/experiments/poster_visit_v1"
+RECEPTION = EXPERIMENT.parent / "reception_v1"
 
 
 def fixture(path=POSTER_SCENE):
@@ -38,6 +41,72 @@ def state(x=0, y=0, yaw=0):
 
 
 class PosterVisitTests(unittest.TestCase):
+    def test_only_rear_poster_follows_measured_turn_for_arm_and_foot_review(self):
+        self.assertEqual(invitation_review_side(RECEPTION_SCENE, "right", 88.43), "left")
+        self.assertEqual(invitation_review_side(RECEPTION_SCENE, "left", -89), "right")
+        self.assertEqual(invitation_review_side(RECEPTION_SCENE, "right", 0), "right")
+        self.assertEqual(invitation_review_side(SIDE_SCENES["right"], "right", 45), "right")
+
+    def test_reception_prepares_all_seven_supported_skills_in_one_scene(self):
+        modes = {"wave": "poster_single", "beckon": "poster_single", "hands": "poster_standing",
+                 "planner": "planner_approach", "invite": "poster_invitation"}
+        skills = set()
+        with tempfile.TemporaryDirectory() as directory:
+            previous = Path.cwd()
+            try:
+                os.chdir(directory)
+                for name, mode in modes.items():
+                    output = prepare_trial(RECEPTION / f"{name}.yaml", None, None)
+                    settings = load_settings(output / "scenario.yaml")
+
+                    self.assertEqual(settings["scene"], RECEPTION_SCENE)
+                    self.assertEqual(review_mode(settings), mode)
+                    if "visitor" in settings:
+                        self.assertGreater(settings["visitor"]["position_xy_m"][0], 0)
+                    skills.update(row["skill"] for row in settings["skills"])
+            finally:
+                os.chdir(previous)
+        self.assertEqual(len(skills), 7)
+
+    def test_reception_starts_facing_visitor_with_target_behind(self):
+        trace = VisitTrace(fixture(RECEPTION_SCENE))
+        trace.observe(0, state())
+
+        self.assertEqual(trace.target, [-3.975, 0, 1.4])
+        self.assertEqual(trace.center, [-4, 0])
+        self.assertEqual(trace.spot, [-2.5, 0])
+        self.assertAlmostEqual(trace.heading, math.pi)
+        self.assertEqual(trace.rows[0]["facing_error_deg"], 0)
+        self.assertEqual(abs(trace.rows[0]["target_bearing_deg"]), 180)
+
+    def test_reception_wave_holds_four_relative_headings_at_each_stop(self):
+        visitor = load_settings(RECEPTION / "wave.yaml")["visitor"]
+        positions = visitor["position_keyframes_m"]
+        headings = dict(visitor["yaw_keyframes_deg"])
+
+        for index, (start, y) in enumerate([(0, 0), (10, .85), (21, -.85)]):
+            self.assertEqual(positions[2 * index], [start, 1.7, y])
+            if index < 2:
+                self.assertEqual(positions[2 * index + 1], [start + 7, 1.7, y])
+            facing = math.degrees(math.atan2(-y, -1.7))
+            for offset in range(4):
+                time = start + 2 * offset
+                error = math.remainder(headings[time] - facing - 90 * offset, 360)
+                self.assertAlmostEqual(error, 0, places=5)
+                if time < 27:
+                    self.assertEqual(headings[time + 1], headings[time])
+
+    def test_reception_rejects_side_station_and_wrong_radius(self):
+        source = (RECEPTION / "invite.yaml").read_text()
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory) / "wrong.yaml"
+            side = source.replace("station_deg: 0", "station_deg: 90")
+            side = side.replace("target_turn_deg: 90", "target_turn_deg: 45")
+            for invalid in (source.replace("3.975", "1.16"), side):
+                config.write_text(invalid)
+                with self.assertRaisesRegex(ValueError, "station 0"):
+                    prepare_trial(config, None, None)
+
     def test_phase_two_preparation_and_side_geometry(self):
         folder = EXPERIMENT.parent / "poster_skills_v1"
         modes = {"beckon_left": "poster_single", "beckon_right": "poster_single",

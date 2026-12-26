@@ -7,13 +7,20 @@ from common.scripts.json_files import write_json
 
 
 POSTER_SCENE = "execution_backend/sim/scenes/g1_poster.xml"
-
+RECEPTION_SCENE = "execution_backend/sim/scenes/g1_reception.xml"
 
 SIDE_SCENES = {
     side: f"execution_backend/sim/scenes/g1_poster_{side}.xml"
     for side in ("left", "right")
 }
-POSTER_SCENES = {POSTER_SCENE, *SIDE_SCENES.values()}
+POSTER_SCENES = {POSTER_SCENE, RECEPTION_SCENE, *SIDE_SCENES.values()}
+
+
+def invitation_review_side(scene, configured_side, turn_deg):
+    """Either turn can face the rear stand. Side stands require a specific turn."""
+    if scene == RECEPTION_SCENE and turn_deg != 0:
+        return "left" if turn_deg > 0 else "right"
+    return configured_side
 
 
 def clearance(x, y, center, half_size):

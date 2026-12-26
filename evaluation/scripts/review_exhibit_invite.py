@@ -9,7 +9,7 @@ import numpy as np
 
 from common.scripts.json_files import read_json, write_json
 from common.scripts.workspace import WORKSPACE_ROOT
-from evaluation.scripts.poster_visit import POSTER_SCENES
+from evaluation.scripts.poster_visit import POSTER_SCENES, invitation_review_side
 from evaluation.scripts.video_recording import VIDEO_FPS, load_recording, video_indices
 from execution_backend.sim.scripts.scene_renderer import CameraView
 
@@ -18,7 +18,7 @@ def angle(a, b):
     return np.degrees(np.arccos(np.clip(a @ b / (np.linalg.norm(a) * np.linalg.norm(b)), -1, 1)))
 
 
-def measure(folder, side, scene):
+def measure(folder, side, scene, *, override_side=None):
     model = mujoco.MjModel.from_xml_path(str(WORKSPACE_ROOT / scene))
     data = mujoco.MjData(model)
     sides = ["left", "right"]
@@ -39,12 +39,14 @@ def measure(folder, side, scene):
                 body = model.geom_bodyid[c.geom2 if c.geom1 == floor else c.geom1]
                 if body in ankles:
                     contacts[i, ankles.index(body)] = True
-    swing = sides.index(side)
-    pivot = 1 - swing
     tail = t >= t[-1] - .5
     entry = t <= .40
     delta = feet - feet[entry].mean(axis=0)
     yaw = np.unwrap(yaws)
+    turn_deg = float(np.degrees(yaw[tail].mean() - yaw[entry].mean()))
+    side = override_side or invitation_review_side(scene, side, turn_deg)
+    swing = sides.index(side)
+    pivot = 1 - swing
     forward = np.array([np.cos(yaw[entry].mean()), np.sin(yaw[entry].mean())])
     air = ~contacts[:, swing]
     airborne_runs = np.flatnonzero(np.diff(np.r_[False, air, False])).reshape(-1, 2)
@@ -71,7 +73,7 @@ def measure(folder, side, scene):
     metrics = dict(pivot=sides[pivot], rear_foot=side, physics_samples=len(t),
                    initial_exhibit_bearing_deg=initial_bearing_deg,
                    entry_torso_yaw_deg=float(np.degrees(yaw[entry].mean())),
-                   turn_deg=float(np.degrees(yaw[tail].mean() - yaw[entry].mean())),
+                   turn_deg=turn_deg,
                    pivot_max_travel_cm=float(100 * np.linalg.norm(delta[:, pivot, :2], axis=1).max()),
                    pivot_support_fraction=float(contacts[:, pivot].mean()),
                    pivot_foot_turn_deg=float(np.degrees(sole_yaw[tail].mean() - sole_yaw[entry].mean())),
@@ -133,7 +135,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     settings = read_json(args.trial / "trial.json")["settings"]
     side = args.side or settings.get("turn_side") or settings["exhibit_side"]
-    metrics = measure(args.trial, side, settings["scene"])
+    metrics = measure(args.trial, side, settings["scene"], override_side=args.side)
+    side = metrics["rear_foot"]
     if settings.get("invite_evaluation"):
         from evaluation.scripts.score_invite_semicircle import failures
 

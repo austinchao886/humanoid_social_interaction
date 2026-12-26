@@ -61,3 +61,22 @@ class PosterSceneTests(unittest.TestCase):
             self.assertAlmostEqual(zone.size[axis] - base_geom.size[axis], .5)
         for name in ("stand_base", "stand_post", "stand_poster"):
             self.assertNotEqual(model.geom(name).contype[0], 0)
+
+    def test_reception_target_faces_the_visitor_and_spot_faces_the_stand(self):
+        model = mujoco.MjModel.from_xml_path(str(SCENE.with_name("g1_reception.xml")))
+        poster = model.geom("stand_poster")
+        target = model.site("poster_target")
+        zone = model.site("exclusion")
+        spot = model.site("presentation")
+
+        self.assertEqual(list(poster.pos[:2]), [-4, 0])
+        self.assertAlmostEqual(target.pos[0], poster.pos[0] + poster.size[0])
+        self.assertEqual(list(target.pos[1:]), [0, 1.4])
+        self.assertEqual(list(spot.quat), [0, 0, 0, 1])
+        self.assertLess(zone.pos[0] + zone.size[0], spot.pos[0])
+        self.assertLess(spot.pos[0], model.qpos0[0])
+        self.assertLess(model.qpos0[0], model.body("evaluation_visitor").pos[0])
+        for name in ("stand_base", "stand_post", "stand_poster"):
+            geom = model.geom(name)
+            self.assertEqual(list(geom.pos[:2]), list(zone.pos[:2]))
+            self.assertNotEqual(geom.contype[0], 0)

@@ -90,6 +90,13 @@ finally:
 
 ## Poster visit scene
 
+The [ten-skill reception scene](scenes/g1_reception.xml) places the stand at (−4, 0) m
+behind G1. Its target is on the +X face at (−3.975, 0, 1.4) m. The presentation spot
+at (−2.5, 0) m faces −X. The stand retains the 0.5 m exclusion margin. From the workspace
+root on the simulation host, run
+`bash evaluation/run_files/evaluate.sh --config evaluation/experiments/reception_v1/wave.yaml`.
+Check the [visitor stops and safety trace](../../evaluation/experiments/reception_v1/README.md).
+
 The optional [poster scene](scenes/g1_poster.xml) includes the original G1 and visitor.
 World +X is forward and +Y is left. A translucent 10 × 10 m square centered on the origin
 marks the review area on the existing floor. It has no perimeter walls. The physical

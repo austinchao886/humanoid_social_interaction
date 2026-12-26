@@ -13,7 +13,18 @@ When the default standing clip or SONIC vendor directory is absent from a task w
 
 ## Check the poster scene
 
-From the workspace root on the simulation host, run either scripted trial.
+For the [shared ten-skill reception layout](experiments/reception_v1/README.md), run on the
+simulation host from the workspace root.
+
+```bash
+bash evaluation/run_files/evaluate.sh --config evaluation/experiments/reception_v1/wave.yaml
+```
+
+In the overhead video, check that G1 starts between the stand and the visitor.
+The visitor turns through four orientations at each of three stops in front of G1.
+Expect a target of [−3.975, 0, 1.4] m in `visit_metrics.json` and inspect `safety_passed`.
+
+For the earlier front stand comparison, run either scripted trial.
 
 ```bash
 bash evaluation/run_files/evaluate.sh --config evaluation/experiments/poster_visit_v1/wave.yaml
