@@ -10,6 +10,46 @@ DISTANCE_BAND_M = (0.80, 1.00)
 MAX_FACING_DEG = 15.0
 
 
+def score_tracking(rows, start_s, *, safe, target_m):
+    """Score every physics sample after acquisition, including stops and reversals."""
+    times = np.asarray(rows["time_s"])
+    distance = np.asarray(rows["distance_m"])
+    angle = np.abs(rows["facing_error_deg"])
+    mask = times >= start_s
+    in_range = (distance >= DISTANCE_BAND_M[0]) & (distance <= DISTANCE_BAND_M[1])
+    aligned = angle <= MAX_FACING_DEG
+    hits = np.flatnonzero(in_range & aligned)
+    failures = [] if safe else ["safety"]
+    result = {
+        "tracking_start_s": start_s,
+        "initial_distance_m": float(distance[0]),
+        "minimum_distance_m": float(distance.min()),
+        "final_distance_m": float(distance[-1]),
+        "first_on_target_s": float(times[hits[0]]) if hits.size else None,
+        "tracking_samples": int(mask.sum()),
+        "failures": failures,
+    }
+    if mask.any():
+        result.update(
+            min_m=float(distance[mask].min()),
+            max_m=float(distance[mask].max()),
+            max_error_deg=float(angle[mask].max()),
+            mean_abs_distance_error_m=float(np.mean(np.abs(distance[mask] - target_m))),
+            mean_abs_facing_error_deg=float(angle[mask].mean()),
+            distance_fraction=float(in_range[mask].mean()),
+            facing_fraction=float(aligned[mask].mean()),
+            joint_fraction=float((in_range[mask] & aligned[mask]).mean()),
+        )
+        if not in_range[mask].all():
+            failures.append("distance")
+        if not aligned[mask].all():
+            failures.append("facing")
+    else:
+        failures.append("no_tracking_samples")
+    result["passed"] = not failures
+    return result
+
+
 def measure_hold(trace, start, end, sample_hz):
     """Use a half-open command interval. The next intention owns the boundary sample."""
     times = trace["time_s"]

@@ -33,6 +33,7 @@ class Recording:
     collision: np.ndarray | None
     manual: bool
     poster: bool = False
+    facing_error_deg: np.ndarray | None = None
 
 
 def archived_recording(folder, data):
@@ -88,6 +89,7 @@ def load_recording(folder):
                 scene, title, data["time_s"], 1 / trial["nominal_hz"], data["qpos"],
                 data["visitor_xy_yaw"], data["requested_skill"], accepted,
                 data.get("collision"), settings.get("mode") == "manual", settings["scene"] in POSTER_SCENES,
+                data["facing_error_deg"] if "tracking_start_s" in settings else None,
             )
             if trial["samples"] != len(recording.times):
                 raise ValueError(f"Recorded sample count disagrees with trial.json: {folder}")

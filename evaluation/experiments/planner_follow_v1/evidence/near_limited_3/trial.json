@@ -1,0 +1,109 @@
+{
+  "samples": 7201,
+  "nominal_hz": 200.0,
+  "tracking_start_s": 0,
+  "initial_distance_m": 0.884205669122121,
+  "minimum_distance_m": 0.773707943530698,
+  "final_distance_m": 0.9049299364527716,
+  "first_on_target_s": 0.0,
+  "tracking_samples": 7201,
+  "failures": [
+    "distance"
+  ],
+  "min_m": 0.773707943530698,
+  "max_m": 1.017759313636725,
+  "max_error_deg": 8.542740057856197,
+  "mean_abs_distance_error_m": 0.0362790349057108,
+  "mean_abs_facing_error_deg": 2.7166512732147186,
+  "distance_fraction": 0.9490348562699625,
+  "facing_fraction": 1.0,
+  "joint_fraction": 0.9490348562699625,
+  "passed": false,
+  "settings": {
+    "scene": "execution_backend/sim/scenes/g1_reception.xml",
+    "duration_s": 36,
+    "skills": [
+      {
+        "time_s": 0,
+        "skill": "approach_visitor"
+      }
+    ],
+    "planner_approach": {
+      "max_speed_m_s": 0.22,
+      "min_speed_m_s": 0.18,
+      "distance_gain_s_inv": 1.45,
+      "braking_horizon_s": 0.33,
+      "stop_buffer_m": 0.036
+    },
+    "tracking_start_s": 0,
+    "visitor": {
+      "position_xy_m": [
+        0.93,
+        0.0
+      ],
+      "yaw_keyframes_deg": [
+        [
+          0,
+          180
+        ]
+      ],
+      "position_keyframes_m": [
+        [
+          0,
+          0.93,
+          0.0
+        ],
+        [
+          3,
+          0.93,
+          0.0
+        ],
+        [
+          7,
+          1.33,
+          0.0
+        ],
+        [
+          10,
+          1.33,
+          0.0
+        ],
+        [
+          14,
+          1.73,
+          0.0
+        ],
+        [
+          17,
+          1.73,
+          0.0
+        ],
+        [
+          21,
+          1.33,
+          0.0
+        ],
+        [
+          24,
+          1.33,
+          0.0
+        ],
+        [
+          27,
+          1.33,
+          -0.42
+        ],
+        [
+          33,
+          1.33,
+          0.42
+        ],
+        [
+          36,
+          1.33,
+          0.42
+        ]
+      ]
+    }
+  }
+}
