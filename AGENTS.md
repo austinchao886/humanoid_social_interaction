@@ -85,7 +85,7 @@ An experiment that needs different code must change the code in the same PR, so 
 - Edit the owning module's source, behind a setting or an explicit argument when the default behavior must stay unchanged. Add or update its tests.
 - Never commit `runtime.patch`, `*.patch` or `*.diff` files, and never ask a reader to apply one before running an experiment. A change to another module's code follows that module's public interface and conventions, as any other change does.
 - A change to `third_party/` sources is out of scope for an experiment PR. Propose it to the owner first.
-- Experiment folders under `evaluation/experiments/` hold settings, results, evidence and a README that names the commit and command that produced them.
+- Store experiment videos and NPZ evidence only on the simulation server under `~/Documents/humanoid_experiment_evidence/<experiment_name>/`. Keep the settings, text summaries, metrics and server paths in Git. The experiment README must name the source commit and reproduction command.
 - If an experiment needs code that is not merged yet, base the PR on that PR's branch and say so, rather than copying the change.
 
 Earlier experiment patches were moved into the source; the original files remain in Git history. The remaining `approach_cached_heading_v1/sonic.patch` predates this rule and changes the third-party SONIC vendor tree.

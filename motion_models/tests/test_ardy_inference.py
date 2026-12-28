@@ -37,7 +37,7 @@ class CaseTests(unittest.TestCase):
 
         settings = dict(duration_s=1, prompt="wave", checkpoint="G1", seed=42)
         with TemporaryDirectory() as directory, patch(
-            "motion_models.scripts.ardy_inference.generate", return_value={"joint_pos_rad": np.zeros((25, 29))}
+            "motion_models.scripts.ardy_inference.generate", return_value=({"joint_pos_rad": np.zeros((25, 29))}, None)
         ) as generate, patch("subprocess.check_output", return_value="upstream"):
             out = Path(directory)
             run_case(None, settings, out / "free")

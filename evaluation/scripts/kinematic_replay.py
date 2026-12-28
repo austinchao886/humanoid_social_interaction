@@ -7,6 +7,7 @@ import numpy as np
 
 from common.scripts.json_files import read_json, write_json
 from evaluation.scripts.inspect_trial import wave_scores
+from evaluation.scripts.visitor_tracking_metrics import draw_compass, tracking
 from execution_backend.sim.scripts.scene_renderer import CameraView, ReplayScene
 
 
@@ -42,6 +43,8 @@ def snapshot(renderer):
     return dict(left_wrist_torso_m=rotation.T @ (left_wrist - torso),
                 left_wrist_above_shoulder_m=left_wrist[2] - left_shoulder[2],
                 root_m=pelvis, pelvis_deg=yaw(base), torso_deg=yaw(rotation),
+                torso_roll_deg=np.degrees(np.arctan2(rotation[2, 1], rotation[2, 2])),
+                torso_pitch_deg=np.degrees(np.arcsin(np.clip(-rotation[2, 0], -1, 1))),
                 right_wrist_torso_m=rotation.T @ (wrist - torso),
                 wrist_above_shoulder_m=wrist[2] - shoulder[2],
                 ankle_m=np.stack([renderer.body_pose(side + "_ankle_roll_link")[0]
@@ -86,14 +89,21 @@ def replay(path, out):
         )
     constraints = path.with_name("constraints.json")
     target = None
+    visitor = None
     if constraints.exists():
         schedule = read_json(constraints, reject_nonfinite=True)
         target = np.asarray(schedule["heading_deg"])
         if target.shape != times.shape or not np.allclose(schedule["time_s"], times):
             raise ValueError("Heading schedule does not match trajectory")
+        if "visitor_xy_m" in schedule:
+            visitor = np.asarray(schedule["visitor_xy_m"], dtype=float)
+            if visitor.shape != (len(times), 2) or not np.isfinite(visitor).all():
+                raise ValueError("Expected a finite visitor XY pair per frame")
     out.mkdir(parents=True, exist_ok=False)
     front = CameraView([0, 0, .74], 158, -8, 2.3)
     top = CameraView([0, 0, .8], 0, -89, 2.6)
+    if visitor is not None:
+        top = CameraView([1, 0, .7], 0, -89, 5.6)
     writer = cv2.VideoWriter(str(out / "preview.mp4"), cv2.VideoWriter_fourcc(*"mp4v"),
                              1 / (times[1] - times[0]), (1280, 512))
     if not writer.isOpened():
@@ -105,7 +115,15 @@ def replay(path, out):
                 renderer.set_pose(pose, (50., 50., 0.))
                 row = snapshot(renderer)
                 rows.append(row)
-                image = np.hstack([renderer.render(front), renderer.render(top)])
+                # Keep the visitor out of the close-up to avoid occluding the hands.
+                closeup = renderer.render(front)
+                if visitor is not None:
+                    x, y = visitor[i]
+                    renderer.set_pose(pose, (x, y, np.arctan2(-y, -x)))
+                overhead = renderer.render(top)
+                if visitor is not None:
+                    draw_compass(overhead, target[i], row["torso_deg"])
+                image = np.hstack([closeup, overhead])
                 frame = cv2.copyMakeBorder(image, 64, 0, 0, 0, cv2.BORDER_CONSTANT, value=(18, 27, 40))
                 label = f"{times[i]:.2f} s     Pelvis {row['pelvis_deg']:+.1f} deg     Torso {row['torso_deg']:+.1f} deg"
                 if target is not None:
@@ -116,8 +134,12 @@ def replay(path, out):
     finally:
         writer.release()
     frames = {key: np.stack([row[key] for row in rows]) for key in rows[0]}
+    metrics = score(times, frames, target)
+    if visitor is not None:
+        metrics["visitor"] = tracking(times, frames, visitor)
+        frames.update(visitor_xy_m=visitor, target_deg=target)
     np.savez_compressed(out / "kinematics.npz", time_s=times, **frames)
-    write_json(out / "metrics.json", score(times, frames, target), indent=2)
+    write_json(out / "metrics.json", metrics, indent=2)
     print(out)
 
 

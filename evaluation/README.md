@@ -133,6 +133,38 @@ The same clip options apply to a comparison. Completed open-floor G1 runs from t
 
 From the root of the materialized terminal-approach workspace on the simulation host, run `bash evaluation/run_files/test_teacher_turn.sh torso30_replay paced left 1`. The launcher creates a fresh output directory. Use `right` for the other placement, `baseline` for the current Teacher and a new repeat number for each fresh simulation. In the pinned SONIC environment run `python -m evaluation.scripts.assess_torso_turn_probe evaluation/outputs/torso30_replay` to score the completed runs. Acceptance requires 2 s of uninterrupted torso alignment within 15°, horizontal distance in 0.80–1.00 m throughout, and zero visitor contact. See the [runtime prerequisites, replay and results](experiments/torso30_teacher_v1/README.md).
 
+## Following a moving visitor with the SONIC planner
+
+Run either command from the workspace root on the simulation host. Each launches a fresh isolated MuJoCo trial.
+
+```bash
+bash evaluation/run_files/evaluate.sh --config evaluation/experiments/planner_follow_v1/visit.yaml
+bash evaluation/run_files/evaluate.sh --config evaluation/experiments/planner_follow_v1/near.yaml
+```
+
+The first trial starts near 2 m. The second starts close to the 0.90 m target. Setting both
+`visitor` and `tracking_start_s` in a single-skill `planner_approach` trial enables feedback
+through stops and restarts. The scenario drives the visitor. Only measured state reaches the controller.
+Scoring starts at the configured time, with safety monitored from the start of the trial.
+Open `planner_approach.mp4` for the synchronized views and `planner_metrics.json` for coverage and
+excursions. The [experiment report](experiments/planner_follow_v1/README.md) explains the tracking
+criteria. Omit both fields for the original static approach. Planner handoff still uses the static route.
+
+### Changing bearing at the first 0.90 m crossing
+
+From the workspace root on the simulation host, run a visitor arriving from G1's left rear.
+
+```bash
+bash evaluation/run_files/evaluate.sh --config evaluation/experiments/planner_bearing_v1/left135.yaml
+```
+
+The `visitor.approach_arc` scenario starts relative to the measured torso and pelvis. It supplies
+its own visitor poses and tracking start, so omit visitor keyframes and `tracking_start_s`.
+The visitor walks toward G1's initial position, then moves around the pelvis position measured
+at the first 0.90 m crossing. The pivot stays fixed. See the `arc` and `hold` sections of
+`planner_metrics.json` for separate results and the [six-bearing report](experiments/planner_bearing_v1/README.md)
+for the remaining commands and paired videos.
+
 ## Terminal approach from 2 m
 
 For the native SONIC planner without a checkpoint, run this from the workstation host at the workspace root. Use the pinned SONIC image and standing clip described above. Gesture datasets are not required.
@@ -512,3 +544,55 @@ read `left_wave` and `commanded_turn_left_wave`. The scorer mirrors the
 left lateral coordinate to compare peaks in the same anatomical direction.
 The saved torso-frame wrist coordinates retain their physical signs. Compare
 both arms before interpreting a score as compliance with a hand instruction.
+
+When constraints.json includes visitor_xy_m, the overhead view shows the visitor
+and the close-up omits it to keep the hands visible. The compass shows commanded
+heading in gold and torso heading in cyan. See [K/L/M](experiments/ardy_dynamic_visitor_v1/README.md)
+for motion scores, reproduction commands and limitations.
+
+### Compare causal visitor replay
+
+Follow the [L/O commands](experiments/ardy_online_visitor_v1/README.md) from the
+host workspace root. Kinematic replay also saves torso_roll_deg and torso_pitch_deg
+in kinematics.npz. With both replay directories present, run the comparison
+with the existing ARDY Python environment.
+
+```bash
+~/.local/share/humanoid_motion_ws/ardy/bin/python -m evaluation.scripts.compare_ardy_online \
+  --motion motion_models/outputs/ardy_online_visitor_v1/run03 \
+  --replay evaluation/outputs/ardy_online_visitor_v1/run03
+```
+
+The command checks the visitor samples, update coverage and command bearings
+and writes comparison.json in the replay directory.
+
+### Compare velocity prediction
+
+After [generating and replaying L/O/P](experiments/ardy_velocity_visitor_v1/README.md),
+run from the Linux host workspace root with the ARDY environment.
+
+```bash
+~/.local/share/humanoid_motion_ws/ardy/bin/python -m evaluation.scripts.compare_ardy_online \
+  --motion motion_models/outputs/ardy_velocity_visitor_v1/run02 \
+  --replay evaluation/outputs/ardy_velocity_visitor_v1/run02 --include-prediction
+```
+
+This checks that P updates on the same frames as O and reconstructs every
+logged forecast from sampled visitor positions. In comparison.json, timing
+refers to O and prediction_timing refers to P.
+
+### Compare partial velocity forecasts
+
+After [generating and replaying the five runs](experiments/ardy_partial_velocity_v1/README.md),
+run from the Linux host workspace root using the ARDY environment.
+
+```bash
+~/.local/share/humanoid_motion_ws/ardy/bin/python -m evaluation.scripts.compare_ardy_online \
+  --motion motion_models/outputs/ardy_partial_velocity_v1/run02 \
+  --replay evaluation/outputs/ardy_partial_velocity_v1/run02 --partial
+```
+
+The partial mode uses O as the reference timeline. It audits Q25, Q50, Q75
+and P against the specified velocity fractions and writes comparison.json,
+including pelvis MAE and final torso heading. Timing keys are timing for O,
+Q25_timing, Q50_timing, Q75_timing and prediction_timing for P.

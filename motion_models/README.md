@@ -275,3 +275,61 @@ No constraints.json is written in that case. Pass several YAML paths after
 `--config` to reuse one checkpoint and reset the seed for each case. Use
 distinct file stems. Each stem becomes a subdirectory of the output path.
 See [the three wave cases](../evaluation/experiments/ardy_wave_controls_v1/README.md).
+
+For [moving-visitor trials](../evaluation/experiments/ardy_dynamic_visitor_v1/README.md),
+replace fixed_root_heading with visitor_xy_m, a list of [seconds, world X meters,
+world Y meters] from time zero. Interpolate positions at 25 Hz and compute yaw
+from the fixed origin (+X forward, +Y left). The entire path is known offline.
+The sampled XY pairs are saved alongside heading_deg in constraints.json.
+
+### Causal visitor generation
+
+From the Linux host workspace root with the ARDY environment and cached weights,
+run the [L/O comparison](../evaluation/experiments/ardy_online_visitor_v1/README.md)
+or generate O alone into a fresh directory.
+
+```bash
+CUDA_VISIBLE_DEVICES=0 HF_HUB_OFFLINE=1 LOCAL_CACHE=true bash motion_models/run_files/ardy_inference.sh \
+  --config evaluation/experiments/ardy_online_visitor_v1/O.yaml \
+  --output motion_models/outputs/ardy_online_visitor_v1/single
+```
+
+With visitor_xy_m, optional online_stride_frames commits a positive token multiple
+up to the model horizon. Each update holds the current bearing constant. The
+simulator samples the visitor trace and saves the reference in constraints.json.
+The planner gets one observation per update. Its commands and synchronized
+generation costs are in updates.json. O produces 250 poses and 21 updates.
+Without the stride the original full-path inference is unchanged.
+
+### Velocity prediction
+
+For the same online sampling interval, set `predict_velocity: true` to
+extrapolate world XY from the latest two observations. The initial window
+holds the measured position. No future stop or speed change is supplied.
+The default remains a constant bearing. A predicted point at the fixed root
+has no bearing and raises an error.
+
+From the Linux host workspace root with cached weights, run into a fresh path.
+
+```bash
+CUDA_VISIBLE_DEVICES=0 HF_HUB_OFFLINE=1 LOCAL_CACHE=true bash motion_models/run_files/ardy_inference.sh \
+  --config evaluation/experiments/ardy_velocity_visitor_v1/P.yaml \
+  --output motion_models/outputs/ardy_velocity_visitor_v1/single
+```
+
+Expect 250 poses and 21 updates in updates.json. Each forecast_deg contains
+52 headings from the current frame through 51 frames ahead.
+
+With `predict_velocity: true`, optional `velocity_scale` in [0, 1] multiplies
+world XY velocity before conversion to bearings. The default is 1. From the
+Linux host workspace root with cached weights, run a half-speed forecast into
+a fresh output directory.
+
+```bash
+CUDA_VISIBLE_DEVICES=0 HF_HUB_OFFLINE=1 LOCAL_CACHE=true bash motion_models/run_files/ardy_inference.sh \
+  --config evaluation/experiments/ardy_partial_velocity_v1/Q50.yaml \
+  --output motion_models/outputs/ardy_partial_velocity_v1/single
+```
+
+Expect 21 updates with 52 predicted headings each. The simulated visitor
+continues at the original speed regardless of this scale.

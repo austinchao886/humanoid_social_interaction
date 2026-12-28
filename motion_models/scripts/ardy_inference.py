@@ -9,7 +9,7 @@ import yaml
 from common.scripts.config import read_yaml_config
 from common.scripts.json_files import write_json
 from common.scripts.workspace import WORKSPACE_ROOT
-from motion_models.scripts.ardy_constraints import fixed_root_conditions, heading_targets
+from motion_models.scripts.ardy_constraints import fixed_root_conditions, heading_targets, visitor_targets
 
 FPS = 25
 
@@ -23,7 +23,7 @@ def trajectory(qpos, names, times):
                 joint_pos_rad=qpos[:, 7:], joint_vel_rad_s=np.gradient(qpos[:, 7:], times, axis=0))
 
 
-def generate(model, settings, times, degrees):
+def generate(model, settings, times, degrees, observe=None):
     import torch
     from ardy.exports.mujoco import MujocoQposConverter
 
@@ -33,6 +33,16 @@ def generate(model, settings, times, degrees):
              for name in converter._mujoco_joint_including_root_list[1:]]
     torch.manual_seed(settings["seed"])
     with torch.inference_mode():
+        if observe is not None:
+            from motion_models.scripts.ardy_online import generate_online
+
+            qpos, updates = generate_online(
+                model, converter, settings["prompt"], settings["denoising_steps"],
+                settings["guidance"], len(times), settings["online_stride_frames"], observe,
+                predict_velocity=settings.get("predict_velocity", False),
+                velocity_scale=settings.get("velocity_scale", 1.0),
+            )
+            return trajectory(qpos, names, times), updates
         observed, mask = (None, None) if degrees is None else fixed_root_conditions(model, degrees)
         motion = model(
             texts=[settings["prompt"]], num_frames=len(times),
@@ -44,7 +54,7 @@ def generate(model, settings, times, degrees):
         )
         decoded = model.motion_rep.inverse(motion, is_normalized=True)
         qpos = converter.dict_to_qpos(decoded, device=model.device)[0]
-    return trajectory(qpos, names, times)
+    return trajectory(qpos, names, times), None
 
 
 def run_case(model, settings, out):
@@ -52,14 +62,35 @@ def run_case(model, settings, out):
     if len(times) < 2 or not settings["prompt"].strip():
         raise ValueError("Provide at least two frames and a text prompt")
     schedule = settings.get("fixed_root_heading")
-    degrees = None if schedule is None else heading_targets(times, schedule)
+    visitor = settings.get("visitor_xy_m")
+    visitor_xy = None
+    if visitor is not None:
+        if schedule is not None:
+            raise ValueError("Choose visitor tracking or an explicit heading schedule")
+        visitor_xy, degrees = visitor_targets(times, visitor)
+    else:
+        degrees = None if schedule is None else heading_targets(times, schedule)
+    online = "online_stride_frames" in settings
+    if "predict_velocity" in settings and (not online or type(settings["predict_velocity"]) is not bool):
+        raise ValueError("predict_velocity requires online tracking and a boolean value")
+    if "velocity_scale" in settings:
+        from motion_models.scripts.ardy_online import validate_scale
+
+        validate_scale(settings["velocity_scale"], settings.get("predict_velocity", False))
+    if online and visitor_xy is None:
+        raise ValueError("Online tracking requires visitor_xy_m")
     out.mkdir(parents=True, exist_ok=False)
-    arrays = generate(model, settings, times, degrees)
+    observe = visitor_xy.__getitem__ if online else None
+    arrays, updates = generate(model, settings, times, None if online else degrees, observe=observe)
+    if online:
+        write_json(out / "updates.json", updates, indent=2)
     np.savez_compressed(out / "motion.npz", **arrays)
     (out / "resolved_config.yaml").write_text(yaml.safe_dump(settings))
     if degrees is not None:
-        write_json(out / "constraints.json", dict(time_s=times.tolist(), heading_deg=degrees.tolist(),
-                                                   root_xy_m=[0, 0]))
+        conditions = dict(time_s=times.tolist(), heading_deg=degrees.tolist(), root_xy_m=[0, 0])
+        if visitor_xy is not None:
+            conditions["visitor_xy_m"] = visitor_xy.tolist()
+        write_json(out / "constraints.json", conditions)
     upstream = WORKSPACE_ROOT / "third_party/ardy"
     revision = subprocess.check_output(["git", "-C", upstream, "rev-parse", "HEAD"], text=True)
     write_json(out / "model_manifest.json", dict(checkpoint=settings["checkpoint"], fps=FPS,

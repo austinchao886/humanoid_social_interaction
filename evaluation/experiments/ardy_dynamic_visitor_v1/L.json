@@ -1,0 +1,68 @@
+{
+  "left_wave": {
+    "sweep_cm": 2.7173525956547455,
+    "complete_cycles": 0,
+    "median_cycle_cm": null,
+    "period_s": null,
+    "peak_times_s": [],
+    "raised_fraction": 0.0
+  },
+  "max_drift_m": 0.007956962436426785,
+  "wave": {
+    "sweep_cm": 22.216967380833776,
+    "complete_cycles": 4,
+    "median_cycle_cm": 8.867346750267918,
+    "period_s": 0.6400000000000001,
+    "peak_times_s": [
+      3.32,
+      3.92,
+      4.6,
+      5.24,
+      5.88
+    ],
+    "raised_fraction": 0.668
+  },
+  "pelvis_deg": {
+    "initial": 43.070982311745766,
+    "final": -45.01370586138669,
+    "change": -88.08468817313246,
+    "final_error": 0.013705861386682727,
+    "mae": 1.0037668371521629
+  },
+  "torso_deg": {
+    "initial": 48.732653907037495,
+    "final": -50.59084573520161,
+    "change": -99.32349964223911,
+    "final_error": 5.590845735201611,
+    "mae": 2.9482244366434833
+  },
+  "commanded_turn_wave": {
+    "sweep_cm": 18.85649940509422,
+    "complete_cycles": 4,
+    "median_cycle_cm": 8.867346750267918,
+    "period_s": 0.6400000000000001,
+    "peak_times_s": [
+      3.32,
+      3.92,
+      4.6,
+      5.24,
+      5.88
+    ],
+    "raised_fraction": 0.7064676616915423
+  },
+  "commanded_turn_left_wave": {
+    "sweep_cm": 2.7173525956547455,
+    "complete_cycles": 0,
+    "median_cycle_cm": null,
+    "period_s": null,
+    "peak_times_s": [],
+    "raised_fraction": 0.0
+  },
+  "visitor": {
+    "mae_deg": 2.919532033859052,
+    "p95_deg": 6.560534888729631,
+    "best_offset_s": 0.1200000000000001,
+    "left_activity": 0.0,
+    "right_activity": 0.492
+  }
+}

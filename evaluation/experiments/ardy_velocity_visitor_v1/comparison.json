@@ -1,0 +1,58 @@
+{
+  "timing": {
+    "updates": 21,
+    "missed_budgets": 0,
+    "mean_ms": 124.37645842631657,
+    "p95_ms": 144.17249709367752,
+    "max_ms": 149.2075566202402
+  },
+  "prediction_timing": {
+    "updates": 21,
+    "missed_budgets": 0,
+    "mean_ms": 135.1185159846431,
+    "p95_ms": 181.00042641162872,
+    "max_ms": 257.596617564559
+  },
+  "L": {
+    "mae_deg": 2.919532033859052,
+    "p95_deg": 6.560534888729631,
+    "best_offset_s": 0.1200000000000001,
+    "left_activity": 0.0,
+    "right_activity": 0.492,
+    "cycles": 4,
+    "raised_fraction": 0.668,
+    "mean_abs_roll_deg": 2.052963898900628,
+    "mean_abs_pitch_deg": 6.321576118087567,
+    "peak_abs_roll_deg": 4.664845691326837,
+    "peak_speed_rad_s": 5.705098062753672,
+    "rms_jerk_rad_s3": 244.30123117579754
+  },
+  "O": {
+    "mae_deg": 11.778465707853986,
+    "p95_deg": 21.103117391328976,
+    "best_offset_s": 0.8000000000000007,
+    "left_activity": 0.0,
+    "right_activity": 0.232,
+    "cycles": 0,
+    "raised_fraction": 0.412,
+    "mean_abs_roll_deg": 2.8479491502368854,
+    "mean_abs_pitch_deg": 4.683478557191505,
+    "peak_abs_roll_deg": 8.612119527099352,
+    "peak_speed_rad_s": 15.828619897365908,
+    "rms_jerk_rad_s3": 595.2735737211478
+  },
+  "P": {
+    "mae_deg": 8.800364506836518,
+    "p95_deg": 26.79314363751553,
+    "best_offset_s": -0.4400000000000004,
+    "left_activity": 0.0,
+    "right_activity": 0.096,
+    "cycles": 1,
+    "raised_fraction": 0.416,
+    "mean_abs_roll_deg": 6.3840504592253176,
+    "mean_abs_pitch_deg": 5.42136944393472,
+    "peak_abs_roll_deg": 16.400307610913696,
+    "peak_speed_rad_s": 12.727017700672139,
+    "rms_jerk_rad_s3": 495.63082312783666
+  }
+}
