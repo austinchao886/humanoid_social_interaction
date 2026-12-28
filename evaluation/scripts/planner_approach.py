@@ -1,4 +1,4 @@
-"""Evaluate a free, planner-only approach to a fixed visitor."""
+"""Evaluate a native planner approach to a fixed or moving visitor."""
 
 from collections import defaultdict
 import math
@@ -6,11 +6,12 @@ from pathlib import Path
 
 from common.scripts.json_files import write_json
 from evaluation.scripts.poster_visit import POSTER_SCENES, VisitTrace
+from evaluation.scripts.visitor_arc import VisitorArc, validate_arc
+from evaluation.scripts.visitor_following import TARGET_M, VisitorFollower
 from data_collection.scripts.near_visitor_teacher import HandoverFrame
 
 
 START_M = 2.00
-TARGET_M = 0.90
 LOW_M = 0.85
 HIGH_M = 0.95
 HOLD_S = 2.0
@@ -31,9 +32,24 @@ def validate_settings(settings, *, handoff=False):
         settings.get("mode", "scripted") != "scripted"
         or any(key in settings for key in incompatible)
         or settings.get("skills") != [{"time_s": 0, "skill": "approach_visitor"}]
-        or "visitor" in settings
     ):
-        raise ValueError("Planner approach requires one scripted approach_visitor and no visitor override or incompatible policy")
+        raise ValueError("Planner approach requires one scripted approach_visitor and no incompatible policy")
+    if "tracking_start_s" in settings or "visitor" in settings:
+        from evaluation.scripts.scenarios import validate_visitor
+
+        visitor = settings.get("visitor")
+        if handoff or not isinstance(visitor, dict):
+            raise ValueError("Following requires a visitor without a handoff")
+        if "approach_arc" in visitor:
+            if set(visitor) != {"approach_arc"} or "tracking_start_s" in settings:
+                raise ValueError("Visitor arc cannot override keyframes or tracking start")
+            validate_arc(visitor["approach_arc"], settings["duration_s"])
+        else:
+            start = settings.get("tracking_start_s", -1)
+            if ("position_xy_m" not in visitor or type(start) not in (int, float)
+                    or not 0 <= start < settings["duration_s"]):
+                raise ValueError("Following requires a visitor position and tracking_start_s")
+            validate_visitor(visitor, settings["duration_s"])
     if handoff:
         checkpoint = settings.get("checkpoint", "")
         relative = Path(checkpoint)
@@ -63,6 +79,10 @@ class Approach:
         self.facing = [math.cos(yaw), math.sin(yaw), 0.0]
         self.cfg = cfg
         self.stop_s = None
+
+    @property
+    def walking(self):
+        return self.stop_s is None
 
     def command(self, time_s, xy, velocity):
         dx, dy = (target - actual for target, actual in zip(self.visitor, xy))
@@ -128,9 +148,32 @@ def measure(physics, tracker, out, settings, handoff=None):
 
     initial = physics.read_state()
     yaw = pelvis_yaw(initial.root_pose[3:7])
-    xy = initial.root_pose[:2] + START_M * np.array([math.cos(yaw), math.sin(yaw)])
-    physics.visitor.set_pose(x_m=xy[0], y_m=xy[1], yaw_rad=0.0)
-    approach = Approach(xy, yaw, settings["planner_approach"])
+    visitor = settings.get("visitor")
+    arc = None
+    if visitor and "approach_arc" in visitor:
+        arc = VisitorArc(visitor["approach_arc"], initial.root_pose[:2], initial.torso_yaw)
+
+        def set_visitor(t):
+            x, y, heading = arc.pose(t)
+            physics.visitor.set_pose(x_m=x, y_m=y, yaw_rad=heading)
+
+    elif visitor:
+        from evaluation.scripts.scenarios import visitor_position_keyframes
+
+        times, xs, ys = np.asarray(visitor_position_keyframes(visitor, settings["duration_s"])).T
+        yaw_times, angles = np.asarray(visitor["yaw_keyframes_deg"]).T
+
+        def set_visitor(t):
+            physics.visitor.set_pose(x_m=np.interp(t, times, xs), y_m=np.interp(t, times, ys),
+                                     yaw_rad=math.radians(np.interp(t, yaw_times, angles)))
+
+    if visitor:
+        set_visitor(0.)
+        approach = VisitorFollower(yaw, settings["planner_approach"])
+    else:
+        xy = initial.root_pose[:2] + START_M * np.array([math.cos(yaw), math.sin(yaw)])
+        physics.visitor.set_pose(x_m=xy[0], y_m=xy[1], yaw_rad=0.0)
+        approach = Approach(xy, yaw, settings["planner_approach"])
     visitor_geom = physics.model.geom("evaluation_visitor_proxy").id
     foot_bodies = set(physics.feet)
     for body in range(1, physics.model.nbody):
@@ -153,7 +196,11 @@ def measure(physics, tracker, out, settings, handoff=None):
             return None, state
         if visit is not None:
             visit.observe(time_s, state)
-        distance = math.hypot(*(xy - state.root_pose[:2]))
+        target = (state.visitor.x_m, state.visitor.y_m) if visitor else xy
+        dx, dy = target - state.root_pose[:2]
+        distance = math.hypot(dx, dy)
+        if arc is not None:
+            arc.observe(time_s, state.root_pose[:2], target)
         floor_bodies = set()
         visitor_contact = False
         for contact in physics.data.contact:
@@ -174,8 +221,10 @@ def measure(physics, tracker, out, settings, handoff=None):
             "pelvis_speed_m_s": math.hypot(*state.root_velocity[:2]),
             "both_feet_supported": physics.feet <= floor_bodies,
             "collision": contact_seen,
-            "requested_skill": "planner_walk" if approach.stop_s is None else "planner_idle",
+            "requested_skill": "planner_walk" if approach.walking else "planner_idle",
         }
+        if visitor:
+            sample["facing_error_deg"] = math.degrees(math.remainder(math.atan2(dy, dx) - state.torso_yaw, math.tau))
         if handoff is not None:
             sample["requested_skill"] = handoff.skill(time_s)
             handoff.observe(sample, state, approach.stop_s is not None)
@@ -202,14 +251,19 @@ def measure(physics, tracker, out, settings, handoff=None):
                         tracker.request_planner()
                     if handoff is not None and not commands:
                         approach = Approach(xy, pelvis_yaw(state.root_pose[3:7]), settings["planner_approach"])
-                    mode, movement, facing, speed = approach.command(
-                        time_s, state.root_pose[:2], state.root_velocity[:2]
-                    )
+                    args = (time_s, state.root_pose[:2], state.root_velocity[:2])
+                    if visitor:
+                        measured = (state.visitor.x_m, state.visitor.y_m)
+                        mode, movement, facing, speed = approach.command(*args, measured, state.torso_yaw)
+                    else:
+                        mode, movement, facing, speed = approach.command(*args)
                     sample["requested_skill"] = rows["requested_skill"][-1] = (
                         "planner_walk" if mode else "planner_idle"
                     )
                     commands.append([time_s, mode, *movement, *facing, speed])
                     tracker.send_planner_command(mode, movement, facing, speed)
+            if visitor:
+                set_visitor((index + 1) * physics.dt)
             physics.step()
         except TimeoutError:
             if handoff is None:
@@ -221,8 +275,7 @@ def measure(physics, tracker, out, settings, handoff=None):
             fell = True
         sample, state = observe()
 
-    if visit is not None:
-        visit.save(out, fell=fell)
+    visit_metrics = visit.save(out, fell=fell) if visit is not None else None
     np.savez_compressed(out / "executed_trajectory.npz", **rows, joint_names=physics.names)
     np.savetxt(out / "planner_commands.csv", np.asarray(commands).reshape(-1, 9), delimiter=",",
                header="time_s,mode,move_x,move_y,move_z,face_x,face_y,face_z,speed_m_s", comments="")
@@ -233,7 +286,20 @@ def measure(physics, tracker, out, settings, handoff=None):
         first = round(handoff.planner_s / physics.dt)
         last = len(rows["time_s"]) if handoff.return_s is None else round(handoff.return_s / physics.dt) + 1
         planner_rows = {key: values[first:last] for key, values in rows.items()}
-    metrics = assess(planner_rows, approach.stop_s, fell=fell)
+    if visitor:
+        from evaluation.scripts.approach_scores import score_tracking
+
+        safe = not fell and not any(rows["collision"])
+        if visit_metrics is not None:
+            safe = safe and visit_metrics["safety_passed"]
+        if arc is not None:
+            from evaluation.scripts.approach_scores import score_arc
+
+            metrics = score_arc(rows, arc.start_s, arc.duration, safe=safe, target_m=TARGET_M)
+        else:
+            metrics = score_tracking(rows, settings["tracking_start_s"], safe=safe, target_m=TARGET_M)
+    else:
+        metrics = assess(planner_rows, approach.stop_s, fell=fell)
     if any(rows["collision"]) and "collision" not in metrics["failures"]:
         metrics["failures"].append("collision")
         metrics["passed"] = False
@@ -249,11 +315,16 @@ def plot_distance(out, rows, metrics):
     figure = Figure(figsize=(8, 4))
     FigureCanvasAgg(figure)
     axis = figure.subplots()
-    axis.axhspan(LOW_M, HIGH_M, color="tab:green", alpha=0.17, label="Acceptance band")
+    from evaluation.scripts.approach_scores import DISTANCE_BAND_M
+
+    low, high = DISTANCE_BAND_M if "tracking_start_s" in metrics else (LOW_M, HIGH_M)
+    axis.axhspan(low, high, color="tab:green", alpha=0.17, label="Acceptance band")
     axis.plot(rows["time_s"], rows["distance_m"], label="Measured pelvis distance")
-    if metrics["stop_command_s"] is not None:
+    if metrics.get("tracking_start_s") is not None:
+        axis.axvline(metrics["tracking_start_s"], color="tab:blue", linestyle="--", label="Tracking starts")
+    if metrics.get("stop_command_s") is not None:
         axis.axvline(metrics["stop_command_s"], color="tab:red", linestyle="--", label="First idle command")
-    if metrics["settled_interval_s"] is not None:
+    if metrics.get("settled_interval_s") is not None:
         axis.axvspan(*metrics["settled_interval_s"], color="tab:blue", alpha=0.12, label="Terminal settled interval")
     axis.set(xlabel="Simulation time (s)", ylabel="Horizontal distance (m)")
     axis.legend()
