@@ -10,11 +10,19 @@ def windows(count, stride, token, horizon, observe):
     if type(stride) is not int or not 0 < stride <= horizon or stride % token:
         raise ValueError("Stride must be a positive token multiple within the horizon")
     for start in range(0, count, stride):
-        x, y = observe(start)
-        yield start, min(stride, count - start), float(np.degrees(np.arctan2(y, x)))
+        yield start, min(stride, count - start), np.array(observe(start), dtype=float)
 
 
-def generate_online(model, converter, prompt, steps, guidance, count, stride, observe):
+def forecast(xy, previous, stride, horizon):
+    """Extrapolate sampled XY in metres per frame, without knowing stop times."""
+    velocity = np.zeros(2) if previous is None else (xy - previous) / stride
+    positions = xy + np.arange(horizon)[:, None] * velocity
+    if np.any(np.linalg.norm(positions, axis=1) < 1e-6):
+        raise ValueError("Predicted visitor bearing is undefined at the origin")
+    return np.degrees(np.arctan2(positions[:, 1], positions[:, 0]))
+
+
+def generate_online(model, converter, prompt, steps, guidance, count, stride, observe, predict_velocity=False):
     import torch
 
     horizon = model.gen_horizon_len
@@ -25,11 +33,16 @@ def generate_online(model, converter, prompt, steps, guidance, count, stride, ob
     history = None
     chunks = []
     updates = []
-    for start, take, bearing in windows(count, stride, model.num_frames_per_token, horizon, observe):
+    previous = None
+    for start, take, xy in windows(count, stride, model.num_frames_per_token, horizon, observe):
         before = perf_counter()
         past = 0 if history is None else history.shape[1]
-        # Upstream masks history internally. Hold the current bearing over the new window.
-        observed, mask = fixed_root_conditions(model, np.full(past + horizon, bearing))
+        headings = forecast(xy, previous, stride, horizon)
+        bearing = float(headings[0])
+        if predict_velocity:
+            previous = xy
+        # ARDY masks history internally. Constraints start at the first new frame.
+        observed, mask = fixed_root_conditions(model, np.pad(headings, (past, 0), mode="edge"))
         samples = model.autoregressive_step(
             num_frames=past + horizon, num_denoising_steps=steps,
             motion_mask=mask, observed_motion=observed, cfg_weight=tuple(guidance),
@@ -45,4 +58,6 @@ def generate_online(model, converter, prompt, steps, guidance, count, stride, ob
         torch.cuda.synchronize(model.device)
         updates.append(dict(frame=start, frames=take, heading_deg=bearing, history_frames=past,
                             compute_s=perf_counter() - before))
+        if predict_velocity:
+            updates[-1]["forecast_deg"] = headings.tolist()
     return np.concatenate(chunks), updates
