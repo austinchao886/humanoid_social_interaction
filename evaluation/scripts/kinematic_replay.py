@@ -43,6 +43,8 @@ def snapshot(renderer):
     return dict(left_wrist_torso_m=rotation.T @ (left_wrist - torso),
                 left_wrist_above_shoulder_m=left_wrist[2] - left_shoulder[2],
                 root_m=pelvis, pelvis_deg=yaw(base), torso_deg=yaw(rotation),
+                torso_roll_deg=np.degrees(np.arctan2(rotation[2, 1], rotation[2, 2])),
+                torso_pitch_deg=np.degrees(np.arcsin(np.clip(-rotation[2, 0], -1, 1))),
                 right_wrist_torso_m=rotation.T @ (wrist - torso),
                 wrist_above_shoulder_m=wrist[2] - shoulder[2],
                 ankle_m=np.stack([renderer.body_pose(side + "_ankle_roll_link")[0]
