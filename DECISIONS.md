@@ -11,6 +11,12 @@ experiment reports, so they cover only what was written down there.
 
 ## Decisions
 
+### 2026-12-28: Hold seed 42 fixed for the first causal ARDY comparison
+
+The owner selected [L](evaluation/experiments/ardy_dynamic_visitor_v1/README.md)
+as the visual baseline. [O](evaluation/experiments/ardy_online_visitor_v1/README.md)
+keeps its seed and prompt to compare planning methods. Seed robustness remains open.
+
 ### 2026-12-25: Start the ten skills with G1 between the poster and visitor
 
 The owner chose a [reception layout](evaluation/experiments/reception_v1/README.md) so G1

@@ -275,3 +275,22 @@ replace fixed_root_heading with visitor_xy_m, a list of [seconds, world X meters
 world Y meters] from time zero. Interpolate positions at 25 Hz and compute yaw
 from the fixed origin (+X forward, +Y left). The entire path is known offline.
 The sampled XY pairs are saved alongside heading_deg in constraints.json.
+
+### Causal visitor generation
+
+From the Linux host workspace root with the ARDY environment and cached weights,
+run the [L/O comparison](../evaluation/experiments/ardy_online_visitor_v1/README.md)
+or generate O alone into a fresh directory.
+
+```bash
+CUDA_VISIBLE_DEVICES=0 HF_HUB_OFFLINE=1 LOCAL_CACHE=true bash motion_models/run_files/ardy_inference.sh \
+  --config evaluation/experiments/ardy_online_visitor_v1/O.yaml \
+  --output motion_models/outputs/ardy_online_visitor_v1/single
+```
+
+With visitor_xy_m, optional online_stride_frames commits a positive token multiple
+up to the model horizon. Each update holds the current bearing constant. The
+simulator samples the visitor trace and saves the reference in constraints.json.
+The planner gets one observation per update. Its commands and synchronized
+generation costs are in updates.json. O produces 250 poses and 21 updates.
+Without the stride the original full-path inference is unchanged.
