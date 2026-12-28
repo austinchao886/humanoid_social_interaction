@@ -60,18 +60,19 @@ def score_arc(rows, start_s, arc_s, *, safe, target_m):
 
     result = score_tracking(rows, start_s, safe=safe, target_m=target_m)
     times = np.asarray(rows["time_s"])
-    end_s = start_s + arc_s
-    arc = (times >= start_s) & (times < end_s)
+    # Match the simulation timestamps, rounded to nanoseconds in measure().
+    end_s = round(start_s + arc_s, 9)
     result["arc_end_s"] = end_s
     if times[-1] < end_s:
         result["failures"].append("incomplete_arc")
         result["passed"] = False
         return result
 
-    motion = {key: np.asarray(rows[key])[arc]
-              for key in ("time_s", "distance_m", "facing_error_deg")}
-    result["arc"] = score_tracking(motion, start_s, safe=safe, target_m=target_m)
-    result["hold"] = score_tracking(rows, end_s, safe=safe, target_m=target_m)
+    for name, start, mask in (("arc", start_s, (times >= start_s) & (times < end_s)),
+                              ("hold", end_s, times >= end_s)):
+        window = {key: np.asarray(rows[key])[mask]
+                  for key in ("time_s", "distance_m", "facing_error_deg")}
+        result[name] = score_tracking(window, start, safe=safe, target_m=target_m)
     return result
 
 

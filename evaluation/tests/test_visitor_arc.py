@@ -67,6 +67,19 @@ class VisitorArcTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_settings(self.settings, handoff=True)
 
+    def test_timestamp_rounding_keeps_the_boundary_sample_in_hold(self):
+        rows = dict(time_s=[3.245, 12.240, 12.245, 12.250],
+                    distance_m=[.9, .88, .79, .87], facing_error_deg=[0.] * 4)
+
+        result = score_arc(rows, 3.245, 9., safe=True, target_m=.9)
+
+        self.assertEqual(result["arc_end_s"], 12.245)
+        self.assertEqual(result["arc"]["tracking_samples"], 2)
+        self.assertTrue(result["arc"]["passed"])
+        self.assertEqual(result["hold"]["initial_distance_m"], .79)
+        self.assertEqual(result["hold"]["first_on_target_s"], 12.250)
+        self.assertFalse(result["hold"]["passed"])
+
     def test_moving_window_excludes_hold_and_retains_transient_misses(self):
         rows = dict(time_s=[0., 1., 2., 3., 4.], distance_m=[2., .9, .78, .9, .9],
                     facing_error_deg=[90., 10., 16., 3., 1.])
