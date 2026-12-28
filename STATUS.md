@@ -30,8 +30,10 @@ All results are MuJoCo with SONIC. Nothing here has been tested on the physical 
 
 - **Learned approach.** No learned checkpoint reliably reaches and holds 0.80–1.00 m from the
   visitor. See [DECISIONS.md](DECISIONS.md#approaches-that-did-not-work).
-- **Planner approach.** Distance briefly left 0.80–1.00 m in all twelve moving trials, reaching
-  0.72 m after a sudden stop. Other initial bearings, speeds above 0.16 m/s and moving handoffs remain untested.
+- **Planner approach.** The [six-bearing trial](evaluation/experiments/planner_bearing_v1/README.md) passed
+  the distance and facing checks through 18/18 slow 90° arcs and stops. The initial 135° turn can
+  be abrupt. All twelve earlier stop/restart trials briefly left the band, reaching 0.72 m.
+  Speeds above 0.16 m/s and moving handoffs remain untested.
 - **Skill coverage.** Earlier layouts cover seven skills, with invitation pointing at 0/6 on side posters. `wait_neutral` and
   `approach_visitor` remain partial. `lead_to_exhibit`, `present_exhibit` and `wave_goodbye`
   still need development. Cross-checkpoint switching and the full visit remain unverified.

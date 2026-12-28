@@ -137,6 +137,21 @@ Open `planner_approach.mp4` for the synchronized views and `planner_metrics.json
 excursions. The [experiment report](experiments/planner_follow_v1/README.md) explains the tracking
 criteria. Omit both fields for the original static approach. Planner handoff still uses the static route.
 
+### Changing bearing at the first 0.90 m crossing
+
+From the workspace root on the simulation host, run a visitor arriving from G1's left rear.
+
+```bash
+bash evaluation/run_files/evaluate.sh --config evaluation/experiments/planner_bearing_v1/left135.yaml
+```
+
+The `visitor.approach_arc` scenario starts relative to the measured torso and pelvis. It supplies
+its own visitor poses and tracking start, so omit visitor keyframes and `tracking_start_s`.
+The visitor walks toward G1's initial position, then moves around the pelvis position measured
+at the first 0.90 m crossing. The pivot stays fixed. See the `arc` and `hold` sections of
+`planner_metrics.json` for separate results and the [six-bearing report](experiments/planner_bearing_v1/README.md)
+for the remaining commands and paired videos.
+
 ## Terminal approach from 2 m
 
 For the native SONIC planner without a checkpoint, run this from the workstation host at the workspace root. Use the pinned SONIC image and standing clip described above. Gesture datasets are not required.
