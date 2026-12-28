@@ -120,6 +120,23 @@ The same clip options apply to a comparison. Completed open-floor G1 runs from t
 
 From the root of the materialized terminal-approach workspace on the simulation host, run `bash evaluation/run_files/test_teacher_turn.sh torso30_replay paced left 1`. The launcher creates a fresh output directory. Use `right` for the other placement, `baseline` for the current Teacher and a new repeat number for each fresh simulation. In the pinned SONIC environment run `python -m evaluation.scripts.assess_torso_turn_probe evaluation/outputs/torso30_replay` to score the completed runs. Acceptance requires 2 s of uninterrupted torso alignment within 15°, horizontal distance in 0.80–1.00 m throughout, and zero visitor contact. See the [runtime prerequisites, replay and results](experiments/torso30_teacher_v1/README.md).
 
+## Following a moving visitor with the SONIC planner
+
+Run either command from the workspace root on the simulation host. Each launches a fresh isolated MuJoCo trial.
+
+```bash
+bash evaluation/run_files/evaluate.sh --config evaluation/experiments/planner_follow_v1/visit.yaml
+bash evaluation/run_files/evaluate.sh --config evaluation/experiments/planner_follow_v1/near.yaml
+```
+
+The first trial starts near 2 m. The second starts close to the 0.90 m target. Setting both
+`visitor` and `tracking_start_s` in a single-skill `planner_approach` trial enables feedback
+through stops and restarts. The scenario drives the visitor. Only measured state reaches the controller.
+Scoring starts at the configured time, with safety monitored from the start of the trial.
+Open `planner_approach.mp4` for the synchronized views and `planner_metrics.json` for coverage and
+excursions. The [experiment report](experiments/planner_follow_v1/README.md) explains the tracking
+criteria. Omit both fields for the original static approach. Planner handoff still uses the static route.
+
 ## Terminal approach from 2 m
 
 For the native SONIC planner without a checkpoint, run this from the workstation host at the workspace root. Use the pinned SONIC image and standing clip described above. Gesture datasets are not required.

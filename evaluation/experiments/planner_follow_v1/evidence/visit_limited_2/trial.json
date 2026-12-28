@@ -1,0 +1,114 @@
+{
+  "samples": 8601,
+  "nominal_hz": 200.0,
+  "tracking_start_s": 9,
+  "initial_distance_m": 1.9726357570164816,
+  "minimum_distance_m": 0.7777943348985312,
+  "final_distance_m": 0.8634082520715786,
+  "first_on_target_s": 4.64,
+  "tracking_samples": 6801,
+  "failures": [
+    "distance"
+  ],
+  "min_m": 0.7777943348985312,
+  "max_m": 1.0444715476608326,
+  "max_error_deg": 12.051014516700764,
+  "mean_abs_distance_error_m": 0.035442837075324314,
+  "mean_abs_facing_error_deg": 3.1423089165890907,
+  "distance_fraction": 0.9570651374797824,
+  "facing_fraction": 1.0,
+  "joint_fraction": 0.9570651374797824,
+  "passed": false,
+  "settings": {
+    "scene": "execution_backend/sim/scenes/g1_reception.xml",
+    "duration_s": 43,
+    "skills": [
+      {
+        "time_s": 0,
+        "skill": "approach_visitor"
+      }
+    ],
+    "planner_approach": {
+      "max_speed_m_s": 0.22,
+      "min_speed_m_s": 0.18,
+      "distance_gain_s_inv": 1.45,
+      "braking_horizon_s": 0.33,
+      "stop_buffer_m": 0.036
+    },
+    "tracking_start_s": 9,
+    "visitor": {
+      "position_xy_m": [
+        2.0,
+        0.0
+      ],
+      "yaw_keyframes_deg": [
+        [
+          0,
+          180
+        ]
+      ],
+      "position_keyframes_m": [
+        [
+          0,
+          2.0,
+          0.0
+        ],
+        [
+          9,
+          2.0,
+          0.0
+        ],
+        [
+          13,
+          1.5,
+          0.0
+        ],
+        [
+          16,
+          1.5,
+          0.0
+        ],
+        [
+          20,
+          2.1,
+          0.0
+        ],
+        [
+          23,
+          2.1,
+          0.0
+        ],
+        [
+          26,
+          2.55,
+          0.0
+        ],
+        [
+          29,
+          2.55,
+          0.0
+        ],
+        [
+          32,
+          2.55,
+          0.48
+        ],
+        [
+          38,
+          2.55,
+          -0.48
+        ],
+        [
+          40,
+          2.55,
+          -0.48
+        ],
+        [
+          43,
+          2.55,
+          0.0
+        ]
+      ]
+    }
+  }
+}

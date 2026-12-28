@@ -11,6 +11,13 @@ experiment reports, so they cover only what was written down there.
 
 ## Decisions
 
+### 2026-12-28 — Follow a moving visitor with rules and the native planner
+
+For this stage of `approach_visitor`, the owner chose a rule-based controller and the SONIC
+planner to keep facing a visitor at about 0.90 m. The static approach latches its first stop,
+so the [tracking trial](evaluation/experiments/planner_follow_v1/README.md) continues measuring
+relative motion and can resume or reverse steps. The choice of a final deployment policy remains open.
+
 ### 2026-12-25: Start the ten skills with G1 between the poster and visitor
 
 The owner chose a [reception layout](evaluation/experiments/reception_v1/README.md) so G1

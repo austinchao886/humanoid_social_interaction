@@ -30,6 +30,29 @@ class VisitorFollowingTests(unittest.TestCase):
                 os.chdir(previous)
         self.assertEqual(review_mode(self.settings), "planner_approach")
 
+    def test_scenarios_change_only_the_requested_speed_limit(self):
+        for name in ("visit", "near"):
+            base = load_settings(SCENARIO.with_name(f"{name}.yaml"))
+            limited = load_settings(SCENARIO.with_name(f"{name}_limited.yaml"))
+
+            validate_settings(base)
+            validate_settings(limited)
+            self.assertLess(limited["planner_approach"]["max_speed_m_s"],
+                            base["planner_approach"]["max_speed_m_s"])
+            base["planner_approach"]["max_speed_m_s"] = limited["planner_approach"]["max_speed_m_s"]
+            self.assertEqual(base, limited)
+
+    def test_following_requires_a_complete_scenario_and_excludes_handoff(self):
+        for missing in ("visitor", "tracking_start_s"):
+            incomplete = self.settings.copy()
+            del incomplete[missing]
+            with self.subTest(missing=missing), self.assertRaises(ValueError):
+                validate_settings(incomplete)
+
+        handoff = dict(self.settings, planner_handoff=True, checkpoint="motion_models/outputs/test")
+        with self.assertRaisesRegex(ValueError, "without a handoff"):
+            validate_settings(handoff, handoff=True)
+
     def test_moving_visitor_changes_direction_before_leaving_band(self):
         def first_step(delta):
             follower = VisitorFollower(0., self.cfg)

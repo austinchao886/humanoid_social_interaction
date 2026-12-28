@@ -4,7 +4,7 @@ Where the project stands now, for anyone starting a new chat or task. Rewrite th
 situation changes, and keep it to one page. Reasons and rejected approaches go in
 [DECISIONS.md](DECISIONS.md); measurements stay in the experiment READMEs.
 
-Last updated: 2026-12-25
+Last updated: 2026-12-28
 
 ## Current goal
 
@@ -22,6 +22,7 @@ All results are MuJoCo with SONIC. Nothing here has been tested on the physical 
 | Offer a handshake, retract, return to neutral | `standing_visitor_mask_v3` | 9 of 9 offers and retractions with the visitor in front. Return to neutral can miss the 3 cm wrist target. [Results](evaluation/experiments/standing_visitor_mask_v3/README.md) |
 | Invite a visitor to an exhibit, by direction | `invite_direction_v1` | 8 of 8 unseen geometries. [Results](evaluation/experiments/invite_direction_policy_v1/README.md) |
 | Walk from 2 m and stop near a stationary visitor in front | Native SONIC planner | [3/3 on open floor](evaluation/experiments/planner_approach_v1/README.md), [2/3 in the poster scene](evaluation/experiments/poster_visit_v1/README.md#planner). |
+| Follow a slow visitor through stops and restarts | Rule-based controller and SONIC planner | [Six trials at a 0.26 m/s command cap](evaluation/experiments/planner_follow_v1/README.md) kept facing within 15°. Distance and facing met the targets on 96.5% of tracking samples. |
 | Stand, approach with the planner, return to the model and wave | Planner and `standing_visitor_mask_v3` | 3 of 3 runs, same setup, with thin margins. [Results](evaluation/experiments/planner_handoff_v1/README.md) |
 | Select a checkpoint and switch its skills by hand | Evaluation web console | Merged in #51. [Results](evaluation/experiments/manual_standing_console/README.md) |
 
@@ -29,8 +30,8 @@ All results are MuJoCo with SONIC. Nothing here has been tested on the physical 
 
 - **Learned approach.** No learned checkpoint reliably reaches and holds 0.80–1.00 m from the
   visitor. See [DECISIONS.md](DECISIONS.md#approaches-that-did-not-work).
-- **Planner approach.** Only a stationary visitor directly in front has been tested. Moving
-  visitors and other starting bearings remain untested. Final facing was measured in the poster scene.
+- **Planner approach.** Distance briefly left 0.80–1.00 m in all twelve moving trials, reaching
+  0.72 m after a sudden stop. Other initial bearings, speeds above 0.16 m/s and moving handoffs remain untested.
 - **Skill coverage.** Earlier layouts cover seven skills, with invitation pointing at 0/6 on side posters. `wait_neutral` and
   `approach_visitor` remain partial. `lead_to_exhibit`, `present_exhibit` and `wave_goodbye`
   still need development. Cross-checkpoint switching and the full visit remain unverified.
