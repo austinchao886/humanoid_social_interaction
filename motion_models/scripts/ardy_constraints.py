@@ -26,3 +26,16 @@ def fixed_root_conditions(model, degrees):
         [root], count, to_normalize=True, device=model.device
     )
     return observed[None], mask[None]
+
+
+def visitor_targets(times, schedule):
+    """Interpolate world XY first, then compute bearing from the fixed origin."""
+    keys = np.asarray(schedule, dtype=float)
+    if keys.ndim != 2 or keys.shape[1] != 3 or len(keys) < 2:
+        raise ValueError("Expected [seconds, x_m, y_m] visitor keys")
+    if not np.isfinite(keys).all() or keys[0, 0] != 0 or np.any(np.diff(keys[:, 0]) <= 0):
+        raise ValueError("Visitor keys must be finite with increasing times from zero")
+    xy = np.column_stack([np.interp(times, keys[:, 0], axis) for axis in keys[:, 1:].T])
+    if np.any(np.linalg.norm(xy, axis=1) < 1e-6):
+        raise ValueError("Visitor bearing is undefined at the origin")
+    return xy, np.degrees(np.arctan2(xy[:, 1], xy[:, 0]))

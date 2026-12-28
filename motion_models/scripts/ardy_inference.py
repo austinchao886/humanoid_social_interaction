@@ -9,7 +9,7 @@ import yaml
 from common.scripts.config import read_yaml_config
 from common.scripts.json_files import write_json
 from common.scripts.workspace import WORKSPACE_ROOT
-from motion_models.scripts.ardy_constraints import fixed_root_conditions, heading_targets
+from motion_models.scripts.ardy_constraints import fixed_root_conditions, heading_targets, visitor_targets
 
 FPS = 25
 
@@ -52,14 +52,23 @@ def run_case(model, settings, out):
     if len(times) < 2 or not settings["prompt"].strip():
         raise ValueError("Provide at least two frames and a text prompt")
     schedule = settings.get("fixed_root_heading")
-    degrees = None if schedule is None else heading_targets(times, schedule)
+    visitor = settings.get("visitor_xy_m")
+    visitor_xy = None
+    if visitor is not None:
+        if schedule is not None:
+            raise ValueError("Choose visitor tracking or an explicit heading schedule")
+        visitor_xy, degrees = visitor_targets(times, visitor)
+    else:
+        degrees = None if schedule is None else heading_targets(times, schedule)
     out.mkdir(parents=True, exist_ok=False)
     arrays = generate(model, settings, times, degrees)
     np.savez_compressed(out / "motion.npz", **arrays)
     (out / "resolved_config.yaml").write_text(yaml.safe_dump(settings))
     if degrees is not None:
-        write_json(out / "constraints.json", dict(time_s=times.tolist(), heading_deg=degrees.tolist(),
-                                                   root_xy_m=[0, 0]))
+        conditions = dict(time_s=times.tolist(), heading_deg=degrees.tolist(), root_xy_m=[0, 0])
+        if visitor_xy is not None:
+            conditions["visitor_xy_m"] = visitor_xy.tolist()
+        write_json(out / "constraints.json", conditions)
     upstream = WORKSPACE_ROOT / "third_party/ardy"
     revision = subprocess.check_output(["git", "-C", upstream, "rev-parse", "HEAD"], text=True)
     write_json(out / "model_manifest.json", dict(checkpoint=settings["checkpoint"], fps=FPS,
