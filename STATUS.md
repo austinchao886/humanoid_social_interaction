@@ -39,7 +39,7 @@ All results are MuJoCo with SONIC. Nothing here has been tested on the physical 
   still need development. Cross-checkpoint switching and the full visit remain unverified.
 - **ARDY demo.** The official demo is installed and generates motion on the CPU. GPU speed and
   motion quality are not verified (#54).
-- **ARDY offline.** [Fixed turn](evaluation/experiments/ardy_turn_wave_v1/README.md) and [moving visitor](evaluation/experiments/ardy_dynamic_visitor_v1/README.md) tested. Right-hand waves were intermittent and the left arm stayed raised in the crossing trial. Online tracking remains open.
+- **ARDY.** [Fixed turn](evaluation/experiments/ardy_turn_wave_v1/README.md) and [crossing](evaluation/experiments/ardy_dynamic_visitor_v1/README.md) tested. [Causal replay](evaluation/experiments/ardy_online_visitor_v1/README.md) met 21/21 compute budgets but tracked worse than L and lost full waves. Live control remains untested.
 
 ## Reception evaluation
 

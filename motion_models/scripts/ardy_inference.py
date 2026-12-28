@@ -23,7 +23,7 @@ def trajectory(qpos, names, times):
                 joint_pos_rad=qpos[:, 7:], joint_vel_rad_s=np.gradient(qpos[:, 7:], times, axis=0))
 
 
-def generate(model, settings, times, degrees):
+def generate(model, settings, times, degrees, observe=None):
     import torch
     from ardy.exports.mujoco import MujocoQposConverter
 
@@ -33,6 +33,14 @@ def generate(model, settings, times, degrees):
              for name in converter._mujoco_joint_including_root_list[1:]]
     torch.manual_seed(settings["seed"])
     with torch.inference_mode():
+        if observe is not None:
+            from motion_models.scripts.ardy_online import generate_online
+
+            qpos, updates = generate_online(
+                model, converter, settings["prompt"], settings["denoising_steps"],
+                settings["guidance"], len(times), settings["online_stride_frames"], observe,
+            )
+            return trajectory(qpos, names, times), updates
         observed, mask = (None, None) if degrees is None else fixed_root_conditions(model, degrees)
         motion = model(
             texts=[settings["prompt"]], num_frames=len(times),
@@ -44,7 +52,7 @@ def generate(model, settings, times, degrees):
         )
         decoded = model.motion_rep.inverse(motion, is_normalized=True)
         qpos = converter.dict_to_qpos(decoded, device=model.device)[0]
-    return trajectory(qpos, names, times)
+    return trajectory(qpos, names, times), None
 
 
 def run_case(model, settings, out):
@@ -60,8 +68,14 @@ def run_case(model, settings, out):
         visitor_xy, degrees = visitor_targets(times, visitor)
     else:
         degrees = None if schedule is None else heading_targets(times, schedule)
+    online = "online_stride_frames" in settings
+    if online and visitor_xy is None:
+        raise ValueError("Online tracking requires visitor_xy_m")
     out.mkdir(parents=True, exist_ok=False)
-    arrays = generate(model, settings, times, degrees)
+    observe = visitor_xy.__getitem__ if online else None
+    arrays, updates = generate(model, settings, times, None if online else degrees, observe=observe)
+    if online:
+        write_json(out / "updates.json", updates, indent=2)
     np.savez_compressed(out / "motion.npz", **arrays)
     (out / "resolved_config.yaml").write_text(yaml.safe_dump(settings))
     if degrees is not None:

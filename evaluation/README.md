@@ -536,3 +536,19 @@ When constraints.json includes visitor_xy_m, the overhead view shows the visitor
 and the close-up omits it to keep the hands visible. The compass shows commanded
 heading in gold and torso heading in cyan. See [K/L/M](experiments/ardy_dynamic_visitor_v1/README.md)
 for motion scores, reproduction commands and limitations.
+
+### Compare causal visitor replay
+
+Follow the [L/O commands](experiments/ardy_online_visitor_v1/README.md) from the
+host workspace root. Kinematic replay also saves torso_roll_deg and torso_pitch_deg
+in kinematics.npz. With both replay directories present, run the comparison
+with the existing ARDY Python environment.
+
+```bash
+~/.local/share/humanoid_motion_ws/ardy/bin/python -m evaluation.scripts.compare_ardy_online \
+  --motion motion_models/outputs/ardy_online_visitor_v1/run03 \
+  --replay evaluation/outputs/ardy_online_visitor_v1/run03
+```
+
+The command checks the visitor samples, update coverage and command bearings
+and writes comparison.json in the replay directory.
