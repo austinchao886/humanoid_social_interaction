@@ -37,7 +37,11 @@ def snapshot(renderer):
     torso, rotation = renderer.body_pose("torso_link")
     wrist, _ = renderer.body_pose("right_wrist_yaw_link")
     shoulder, _ = renderer.body_pose("right_shoulder_pitch_link")
-    return dict(root_m=pelvis, pelvis_deg=yaw(base), torso_deg=yaw(rotation),
+    left_wrist, _ = renderer.body_pose("left_wrist_yaw_link")
+    left_shoulder, _ = renderer.body_pose("left_shoulder_pitch_link")
+    return dict(left_wrist_torso_m=rotation.T @ (left_wrist - torso),
+                left_wrist_above_shoulder_m=left_wrist[2] - left_shoulder[2],
+                root_m=pelvis, pelvis_deg=yaw(base), torso_deg=yaw(rotation),
                 right_wrist_torso_m=rotation.T @ (wrist - torso),
                 wrist_above_shoulder_m=wrist[2] - shoulder[2],
                 ankle_m=np.stack([renderer.body_pose(side + "_ankle_roll_link")[0]
@@ -48,7 +52,11 @@ def score(times, frames, target):
     root = frames["root_m"][:, :2]
     side = frames["right_wrist_torso_m"][:, 1]
     height = frames["wrist_above_shoulder_m"]
-    result = dict(max_drift_m=float(np.linalg.norm(root - root[0], axis=1).max()),
+    # Mirror lateral coordinates so peaks have the same anatomical direction.
+    left_side = -frames["left_wrist_torso_m"][:, 1]
+    left_height = frames["left_wrist_above_shoulder_m"]
+    result = dict(left_wave=wave_scores(times, left_side, left_height),
+                  max_drift_m=float(np.linalg.norm(root - root[0], axis=1).max()),
                   wave=wave_scores(times, side, height))
     for key in ("pelvis_deg", "torso_deg"):
         angles = frames[key]
@@ -62,6 +70,9 @@ def score(times, frames, target):
         if len(moving) >= 2:
             window = slice(moving[0], moving[-1] + 2)
             result["commanded_turn_wave"] = wave_scores(times[window], side[window], height[window])
+            result["commanded_turn_left_wave"] = wave_scores(
+                times[window], left_side[window], left_height[window]
+            )
     return result
 
 
