@@ -55,6 +55,14 @@ def visitor_position_keyframes(visitor, duration):
     return frames
 
 
+def validate_visitor(visitor, duration):
+    visitor_position_keyframes(visitor, duration)
+    headings = visitor.get("yaw_keyframes_deg", [])
+    validate_timeline([time for time, _ in headings], duration, "yaw keyframes")
+    if not all(math.isfinite(angle) for _, angle in headings):
+        raise ValueError("Visitor yaw must be finite")
+
+
 def invite_review_mode(settings):
     side = settings.get("turn_side", settings.get("exhibit_side"))
     if side not in ("left", "right") or not settings.get("record_footfalls"):
@@ -170,12 +178,7 @@ def prepare_trial(path, scenario, checkpoint, pilot_route=None, yield_route=None
     if skills[-1]["time_s"] >= duration:
         raise ValueError("Each skill needs a supported name and time before the end of the trial")
     if not planner:
-        visitor = settings["visitor"]
-        visitor_position_keyframes(visitor, duration)
-        headings = visitor["yaw_keyframes_deg"]
-        validate_timeline([time for time, _ in headings], duration, "yaw keyframes")
-        if not all(math.isfinite(angle) for _, angle in headings):
-            raise ValueError("Visitor yaw must be finite")
+        validate_visitor(settings["visitor"], duration)
 
     if checkpoint is not None:
         resolved = (ROOT / checkpoint).resolve(strict=True)
