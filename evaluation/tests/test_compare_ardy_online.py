@@ -26,3 +26,11 @@ class TimingTest(unittest.TestCase):
         updates[1]["forecast_deg"] = [0, 0]
         with self.assertRaises(AssertionError):
             audit_forecasts(visitor, updates)
+
+    def test_partial_forecast_rejects_full_speed(self):
+        xy = np.array([[1., 2.], [1., 0.]])
+        steps = [dict(frame=0, frames=1, forecast_deg=[np.degrees(np.arctan(2))]),
+                 dict(frame=1, frames=1, forecast_deg=[0, -45])]
+        audit_forecasts(xy, steps, .5)
+        with self.assertRaises(AssertionError):
+            audit_forecasts(xy, steps, 1)

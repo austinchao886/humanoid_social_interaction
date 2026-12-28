@@ -13,16 +13,22 @@ def windows(count, stride, token, horizon, observe):
         yield start, min(stride, count - start), np.array(observe(start), dtype=float)
 
 
-def forecast(xy, previous, stride, horizon):
+def validate_scale(scale, enabled):
+    if not enabled or type(scale) not in (int, float) or not 0 <= scale <= 1:
+        raise ValueError("velocity_scale requires predict_velocity and a number in [0, 1]")
+
+
+def forecast(xy, previous, stride, horizon, scale=1.0):
     """Extrapolate sampled XY in metres per frame, without knowing stop times."""
     velocity = np.zeros(2) if previous is None else (xy - previous) / stride
-    positions = xy + np.arange(horizon)[:, None] * velocity
+    positions = xy + np.arange(horizon)[:, None] * (scale * velocity)
     if np.any(np.linalg.norm(positions, axis=1) < 1e-6):
         raise ValueError("Predicted visitor bearing is undefined at the origin")
     return np.degrees(np.arctan2(positions[:, 1], positions[:, 0]))
 
 
-def generate_online(model, converter, prompt, steps, guidance, count, stride, observe, predict_velocity=False):
+def generate_online(model, converter, prompt, steps, guidance, count, stride, observe,
+                    predict_velocity=False, velocity_scale=1.0):
     import torch
 
     horizon = model.gen_horizon_len
@@ -37,7 +43,7 @@ def generate_online(model, converter, prompt, steps, guidance, count, stride, ob
     for start, take, xy in windows(count, stride, model.num_frames_per_token, horizon, observe):
         before = perf_counter()
         past = 0 if history is None else history.shape[1]
-        headings = forecast(xy, previous, stride, horizon)
+        headings = forecast(xy, previous, stride, horizon, velocity_scale)
         bearing = float(headings[0])
         if predict_velocity:
             previous = xy
