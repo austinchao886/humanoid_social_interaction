@@ -294,3 +294,22 @@ simulator samples the visitor trace and saves the reference in constraints.json.
 The planner gets one observation per update. Its commands and synchronized
 generation costs are in updates.json. O produces 250 poses and 21 updates.
 Without the stride the original full-path inference is unchanged.
+
+### Velocity prediction
+
+For the same online sampling interval, set `predict_velocity: true` to
+extrapolate world XY from the latest two observations. The initial window
+holds the measured position. No future stop or speed change is supplied.
+The default remains a constant bearing. A predicted point at the fixed root
+has no bearing and raises an error.
+
+From the Linux host workspace root with cached weights, run into a fresh path.
+
+```bash
+CUDA_VISIBLE_DEVICES=0 HF_HUB_OFFLINE=1 LOCAL_CACHE=true bash motion_models/run_files/ardy_inference.sh \
+  --config evaluation/experiments/ardy_velocity_visitor_v1/P.yaml \
+  --output motion_models/outputs/ardy_velocity_visitor_v1/single
+```
+
+Expect 250 poses and 21 updates in updates.json. Each forecast_deg contains
+52 headings from the current frame through 51 frames ahead.

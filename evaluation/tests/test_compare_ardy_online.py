@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from evaluation.scripts.compare_ardy_online import timing
+from evaluation.scripts.compare_ardy_online import audit_forecasts, timing
 
 
 class TimingTest(unittest.TestCase):
@@ -17,3 +17,12 @@ class TimingTest(unittest.TestCase):
         for angles in ([45, 0], [0, 0, 0]):
             with self.assertRaises(ValueError):
                 timing(np.arange(len(angles)) / 25, angles, [update])
+
+    def test_rejects_forecast_using_future_stop(self):
+        visitor = np.array([[1., 1.], [1., 0.], [1., 0.]])
+        updates = [dict(frame=0, frames=1, forecast_deg=[45, 45]),
+                   dict(frame=1, frames=1, forecast_deg=[0, -45])]
+        audit_forecasts(visitor, updates)
+        updates[1]["forecast_deg"] = [0, 0]
+        with self.assertRaises(AssertionError):
+            audit_forecasts(visitor, updates)

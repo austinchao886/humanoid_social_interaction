@@ -39,6 +39,7 @@ def generate(model, settings, times, degrees, observe=None):
             qpos, updates = generate_online(
                 model, converter, settings["prompt"], settings["denoising_steps"],
                 settings["guidance"], len(times), settings["online_stride_frames"], observe,
+                predict_velocity=settings.get("predict_velocity", False),
             )
             return trajectory(qpos, names, times), updates
         observed, mask = (None, None) if degrees is None else fixed_root_conditions(model, degrees)
@@ -69,6 +70,8 @@ def run_case(model, settings, out):
     else:
         degrees = None if schedule is None else heading_targets(times, schedule)
     online = "online_stride_frames" in settings
+    if "predict_velocity" in settings and (not online or type(settings["predict_velocity"]) is not bool):
+        raise ValueError("predict_velocity requires online tracking and a boolean value")
     if online and visitor_xy is None:
         raise ValueError("Online tracking requires visitor_xy_m")
     out.mkdir(parents=True, exist_ok=False)

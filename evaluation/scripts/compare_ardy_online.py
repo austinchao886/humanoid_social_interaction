@@ -1,4 +1,4 @@
-"""Compare L and O on the same visitor trace and audit the online update log."""
+"""Compare L, O and optional P on the same visitor trace and audit the online update log."""
 import argparse
 from pathlib import Path
 
@@ -27,7 +27,22 @@ def timing(times, targets, updates):
                 p95_ms=float(np.percentile(costs, 95) * 1000), max_ms=max(costs) * 1000)
 
 
-def compare(motion, replay):
+def audit_forecasts(visitor, updates):
+    """Reconstruct the entire P horizon using only samples at update boundaries."""
+    last = None
+    for step in updates:
+        i = step["frame"]
+        angles = np.asarray(step["forecast_deg"])
+        if angles.ndim != 1 or len(angles) < step["frames"]:
+            raise ValueError("Forecast must cover committed frames")
+        velocity = np.zeros(2) if last is None else (visitor[i] - visitor[last]) / (i - last)
+        positions = visitor[i] + np.arange(len(angles))[:, None] * velocity
+        expected = np.degrees(np.arctan2(positions[:, 1], positions[:, 0]))
+        np.testing.assert_allclose(angles, expected, atol=1e-8)
+        last = i
+
+
+def compare(motion, replay, include_prediction=False):
     updates = read_json(motion / "O/updates.json", reject_nonfinite=True)
     result = {}
     with np.load(replay / "L/kinematics.npz") as baseline:
@@ -35,7 +50,15 @@ def compare(motion, replay):
         visitor = baseline["visitor_xy_m"]
         targets = baseline["target_deg"]
     result["timing"] = timing(times, targets, updates)
-    for name in ("L", "O"):
+    names = ["L", "O"]
+    if include_prediction:
+        predictions = read_json(motion / "P/updates.json", reject_nonfinite=True)
+        result["prediction_timing"] = timing(times, targets, predictions)
+        if [u["frame"] for u in predictions] != [u["frame"] for u in updates]:
+            raise ValueError("O and P must replan on the same frames")
+        audit_forecasts(visitor, predictions)
+        names.append("P")
+    for name in names:
         metrics = read_json(replay / name / "metrics.json")
         with np.load(replay / name / "kinematics.npz") as frames:
             np.testing.assert_array_equal(times, frames["time_s"])
@@ -60,5 +83,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--motion", type=Path, required=True)
     parser.add_argument("--replay", type=Path, required=True)
+    parser.add_argument("--include-prediction", action="store_true")
     args = parser.parse_args()
-    write_json(args.replay / "comparison.json", compare(args.motion, args.replay), indent=2)
+    write_json(args.replay / "comparison.json", compare(args.motion, args.replay, args.include_prediction),
+               indent=2)
