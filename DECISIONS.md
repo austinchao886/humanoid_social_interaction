@@ -11,6 +11,12 @@ experiment reports, so they cover only what was written down there.
 
 ## Decisions
 
+### 2026-12-28 — Track the saved Q25 motion before streaming ARDY
+
+The owner preferred [Q25](evaluation/experiments/ardy_partial_velocity_v1/README.md)
+visually and selected its seed 42 trajectory for [Experiment R](evaluation/experiments/ardy_sonic_tracking_v1/README.md).
+Reusing the recorded trajectory separates SONIC tracking from inference timing.
+
 ### 2026-12-28: Hold seed 42 fixed for the first causal ARDY comparison
 
 The owner selected [L](evaluation/experiments/ardy_dynamic_visitor_v1/README.md)
