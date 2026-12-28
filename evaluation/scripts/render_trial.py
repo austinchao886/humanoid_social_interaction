@@ -32,12 +32,21 @@ class TrialView:
         if recording.poster:
             self.front = CameraView([0., 0., .85], 128, -14, 3.1)
             self.wide = CameraView([0., 0., 0.], 90, -90, 14.)
+        if recording.facing_error_deg is not None:
+            self.front = CameraView([0., 0., .80], 106, -14, 3.45)
+            path = np.vstack((recording.qpos[:, :2], recording.visitor[:, :2]))
+            center = (path.min(axis=0) + path.max(axis=0)) / 2
+            distance = max(4.5, 2.5 + np.ptp(path, axis=0).max())
+            self.wide = CameraView([*center, .55], 90, -90, distance)
 
     def update(self, index):
         qpos = self.recording.qpos[index]
         visitor = self.recording.visitor[index]
         self.renderer.set_pose(qpos, visitor)
-        if self.recording.poster:
+        if self.recording.facing_error_deg is not None:
+            center = (qpos[:2] + visitor[:2]) / 2
+            self.front.lookat[:2] = center
+        elif self.recording.poster:
             self.front.lookat[:2] = qpos[:2]
         elif self.recording.manual:
             delta = visitor[:2] - qpos[:2]
@@ -66,6 +75,12 @@ def draw_panel(panel, view, index, *, title, world=False, comparison=False):
     panel[50:50 + HEIGHT] = view.picture(view.wide if world else view.front)
     caption(panel, title, (22, 33), .72)
     if world:
+        if recording.facing_error_deg is not None:
+            distance = np.linalg.norm(recording.visitor[index, :2] - recording.qpos[index, :2])
+            error = abs(recording.facing_error_deg[index])
+            caption(panel, f"Distance   {distance:.3f} m       Facing error   {error:.1f} deg", (22, 540), .68)
+            caption(panel, "Target   0.90 m     |     0.80 - 1.00 m   /   within 15 deg", (22, 577), .55)
+            return
         if recording.poster:
             distance = np.linalg.norm(recording.visitor[index, :2] - recording.qpos[index, :2])
             caption(panel, f"G1 to visitor   {distance:.2f} m", (22, 577), .60)
