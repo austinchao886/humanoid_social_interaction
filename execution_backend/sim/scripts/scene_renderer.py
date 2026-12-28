@@ -67,3 +67,8 @@ class SceneRenderer:
         self._camera.distance = view.distance
         self._renderer.update_scene(self._data, camera=self._camera)
         return self._renderer.render()
+
+    def body_pose(self, name):
+        """Snapshot world position and rotation of a named body after set_pose()."""
+        body = self._data.body(name)
+        return body.xpos.copy(), body.xmat.reshape(3, 3).copy()

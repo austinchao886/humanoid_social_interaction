@@ -473,3 +473,22 @@ and stream a standing wave. Check `handoff_metrics.json` for each run's result
 and `planner_handoff.mp4` for measured motion. The
 [experiment notes](experiments/planner_handoff_v1/README.md) specify the
 repeat procedure, source evidence and acceptance measurements.
+
+## Offline G1 kinematic replay
+
+From the Linux host workspace root with the configured simulation image
+available locally, run the following with an unused output folder.
+
+```bash
+bash evaluation/run_files/kinematic_replay.sh \
+  --trajectory motion_models/outputs/ardy_turn_wave_v1/run02/motion.npz \
+  --output evaluation/outputs/ardy_turn_wave_v1/run02
+```
+
+The isolated renderer uses EGL on EVALUATION_GPU (default 0), mounts the
+workspace read-only except evaluation/outputs and starts no tracking process.
+Use workspace paths. It reads [named poses](../motion_models/README.md#offline-ardy-inference)
+at uniform sample times. Joint velocities are optional. An adjacent
+constraints.json enables target heading comparisons. The visitor is placed
+outside the camera views. See the [experiment](experiments/ardy_turn_wave_v1/README.md)
+for metrics and limitations.

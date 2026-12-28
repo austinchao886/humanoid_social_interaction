@@ -239,3 +239,27 @@ advances, switch to "A person stands still." and inspect the transition.
 Use IO to export the motion and check that it reloads. Repeat with
 ARDY-G1-RP-25FPS-Horizon8. This checks generated motion only. Stop the
 server with Ctrl+C.
+
+## Offline ARDY inference
+
+From the Linux host workspace root, after the ARDY demo setup, select a free GPU
+and an unused output directory. No browser or running demo is required.
+
+```bash
+CUDA_VISIBLE_DEVICES=0 bash motion_models/run_files/ardy_inference.sh \
+  --config evaluation/experiments/ardy_turn_wave_v1/experiment.yaml \
+  --output motion_models/outputs/ardy_turn_wave_v1/run02
+```
+
+This uses the installed upstream package. Rerun setup if its pinned checkout
+changes. The G1 25 Hz checkpoints support a fixed XY target at the origin and
+a piecewise linear heading schedule in seconds and degrees (left positive).
+Times start at zero. The final value holds after the final key. Intermediate
+angles interpolate numerically, so use continuous unwrapped degrees.
+
+The result is motion.npz with time_s [T], root_pose_wxyz_m [T,7] (world XYZ
+in meters then unit quaternion WXYZ), joint_names [29], joint_pos_rad and
+joint_vel_rad_s [T,29] in converter XML order. Velocities are finite differences.
+World axes are +X forward, +Y left, +Z up. The model manifest, resolved YAML
+and sampled constraints.json stay beside the motion. See the
+[replay procedure](../evaluation/experiments/ardy_turn_wave_v1/README.md).
