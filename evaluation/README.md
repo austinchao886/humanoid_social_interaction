@@ -520,3 +520,18 @@ with the existing ARDY Python environment.
 
 The command checks the visitor samples, update coverage and command bearings
 and writes comparison.json in the replay directory.
+
+### Compare velocity prediction
+
+After [generating and replaying L/O/P](experiments/ardy_velocity_visitor_v1/README.md),
+run from the Linux host workspace root with the ARDY environment.
+
+```bash
+~/.local/share/humanoid_motion_ws/ardy/bin/python -m evaluation.scripts.compare_ardy_online \
+  --motion motion_models/outputs/ardy_velocity_visitor_v1/run02 \
+  --replay evaluation/outputs/ardy_velocity_visitor_v1/run02 --include-prediction
+```
+
+This checks that P updates on the same frames as O and reconstructs every
+logged forecast from sampled visitor positions. In comparison.json, timing
+refers to O and prediction_timing refers to P.
