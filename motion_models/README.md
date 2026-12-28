@@ -269,3 +269,9 @@ No constraints.json is written in that case. Pass several YAML paths after
 `--config` to reuse one checkpoint and reset the seed for each case. Use
 distinct file stems. Each stem becomes a subdirectory of the output path.
 See [the three wave cases](../evaluation/experiments/ardy_wave_controls_v1/README.md).
+
+For [moving-visitor trials](../evaluation/experiments/ardy_dynamic_visitor_v1/README.md),
+replace fixed_root_heading with visitor_xy_m, a list of [seconds, world X meters,
+world Y meters] from time zero. Interpolate positions at 25 Hz and compute yaw
+from the fixed origin (+X forward, +Y left). The entire path is known offline.
+The sampled XY pairs are saved alongside heading_deg in constraints.json.

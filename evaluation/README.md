@@ -499,3 +499,8 @@ read `left_wave` and `commanded_turn_left_wave`. The scorer mirrors the
 left lateral coordinate to compare peaks in the same anatomical direction.
 The saved torso-frame wrist coordinates retain their physical signs. Compare
 both arms before interpreting a score as compliance with a hand instruction.
+
+When constraints.json includes visitor_xy_m, the overhead view shows the visitor
+and the close-up omits it to keep the hands visible. The compass shows commanded
+heading in gold and torso heading in cyan. See [K/L/M](experiments/ardy_dynamic_visitor_v1/README.md)
+for motion scores, reproduction commands and limitations.
