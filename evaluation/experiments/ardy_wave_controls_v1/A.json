@@ -1,0 +1,21 @@
+{
+  "max_drift_m": 0.010974354505219035,
+  "wave": {
+    "sweep_cm": 21.74060636979299,
+    "complete_cycles": 0,
+    "median_cycle_cm": null,
+    "period_s": null,
+    "peak_times_s": [],
+    "raised_fraction": 0.38
+  },
+  "pelvis_deg": {
+    "initial": 1.6022493354869067,
+    "final": 1.7015315786465173,
+    "change": 0.09928224315961054
+  },
+  "torso_deg": {
+    "initial": 0.689314250590356,
+    "final": 0.8857956157814602,
+    "change": 0.19648136519110415
+  }
+}
