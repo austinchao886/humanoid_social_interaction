@@ -492,3 +492,10 @@ at uniform sample times. Joint velocities are optional. An adjacent
 constraints.json enables target heading comparisons. The visitor is placed
 outside the camera views. See the [experiment](experiments/ardy_turn_wave_v1/README.md)
 for metrics and limitations.
+
+Kinematic replay scores both wrists. The original `wave` and
+`commanded_turn_wave` keys still refer to the right wrist. For the left wrist,
+read `left_wave` and `commanded_turn_left_wave`. The scorer mirrors the
+left lateral coordinate to compare peaks in the same anatomical direction.
+The saved torso-frame wrist coordinates retain their physical signs. Compare
+both arms before interpreting a score as compliance with a hand instruction.
