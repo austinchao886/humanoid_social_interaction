@@ -26,3 +26,28 @@ class TrajectoryTests(unittest.TestCase):
         self.qpos[0, 3] = 0
         with self.assertRaises(ValueError):
             trajectory(self.qpos, self.names, self.times)
+
+
+class CaseTests(unittest.TestCase):
+    def test_free_and_constrained_exports(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from motion_models.scripts.ardy_inference import run_case
+
+        settings = dict(duration_s=1, prompt="wave", checkpoint="G1", seed=42)
+        with TemporaryDirectory() as directory, patch(
+            "motion_models.scripts.ardy_inference.generate", return_value={"joint_pos_rad": np.zeros((25, 29))}
+        ) as generate, patch("subprocess.check_output", return_value="upstream"):
+            out = Path(directory)
+            run_case(None, settings, out / "free")
+            self.assertIsNone(generate.call_args.args[-1])
+            self.assertFalse((out / "free/constraints.json").exists())
+            settings["fixed_root_heading"] = [[0, 0], [1, 0]]
+            run_case(None, settings, out / "fixed")
+            np.testing.assert_array_equal(generate.call_args.args[-1], np.zeros(25))
+            self.assertTrue((out / "fixed/constraints.json").is_file())
+            with self.assertRaises(FileExistsError):
+                run_case(None, settings, out / "fixed")
+            with self.assertRaises(ValueError):
+                run_case(None, dict(settings, prompt=""), out / "invalid")
