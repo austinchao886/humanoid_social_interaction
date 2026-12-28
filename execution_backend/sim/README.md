@@ -114,3 +114,10 @@ variants rotate the stand, exclusion zone and presentation pose by ±90° around
 From the workspace root on the simulation host run
 `bash evaluation/run_files/evaluate.sh --config evaluation/experiments/poster_skills_v1/invite_left.yaml`.
 Check for target (0, 3.975, 1.4) m and presentation heading +90° in `visit_metrics.json`.
+
+### Kinematic snapshots
+
+After each `renderer.set_pose(qpos, visitor_xy_yaw_rad)`, call
+`position, rotation = renderer.body_pose("torso_link")` to read independent
+copies of the world position in meters and the 3×3 local-to-world rotation.
+No simulation step occurs. See [the offline replay](../../evaluation/experiments/ardy_turn_wave_v1/README.md).

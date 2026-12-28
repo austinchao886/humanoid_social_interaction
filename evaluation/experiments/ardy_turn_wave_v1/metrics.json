@@ -1,0 +1,37 @@
+{
+  "max_drift_m": 0.00517111531920193,
+  "wave": {
+    "sweep_cm": 13.6176320620989,
+    "complete_cycles": 0,
+    "median_cycle_cm": null,
+    "period_s": null,
+    "peak_times_s": [
+      0.72
+    ],
+    "raised_fraction": 0.1
+  },
+  "pelvis_deg": {
+    "initial": -6.867076240548144,
+    "final": -42.5429074716382,
+    "change": -35.67583123109006,
+    "final_error": 2.457092528361784,
+    "mae": 2.1745720054874296
+  },
+  "torso_deg": {
+    "initial": 0.6689137342246735,
+    "final": -41.710332342175164,
+    "change": -42.37924607639984,
+    "final_error": 3.2896676578248503,
+    "mae": 3.6634553040607307
+  },
+  "commanded_turn_wave": {
+    "sweep_cm": 13.6176320620989,
+    "complete_cycles": 0,
+    "median_cycle_cm": null,
+    "period_s": null,
+    "peak_times_s": [
+      0.72
+    ],
+    "raised_fraction": 0.38461538461538464
+  }
+}

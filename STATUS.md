@@ -36,6 +36,7 @@ All results are MuJoCo with SONIC. Nothing here has been tested on the physical 
   still need development. Cross-checkpoint switching and the full visit remain unverified.
 - **ARDY demo.** The official demo is installed and generates motion on the CPU. GPU speed and
   motion quality are not verified (#54).
+- **ARDY offline.** [GPU inference and MuJoCo replay](evaluation/experiments/ardy_turn_wave_v1/README.md) reached −41.71° torso yaw for a −45° target with seed 42, with no complete wave cycle. SONIC tracking remains untested.
 
 ## Reception evaluation
 
