@@ -39,7 +39,7 @@ All results are MuJoCo with SONIC. Nothing here has been tested on the physical 
   still need development. Cross-checkpoint switching and the full visit remain unverified.
 - **ARDY demo.** The official demo is installed and generates motion on the CPU. GPU speed and
   motion quality are not verified (#54).
-- **ARDY.** [Fixed turn](evaluation/experiments/ardy_turn_wave_v1/README.md) and [crossing](evaluation/experiments/ardy_dynamic_visitor_v1/README.md) tested. [Velocity prediction](evaluation/experiments/ardy_velocity_visitor_v1/README.md) improved pelvis tracking over [O](evaluation/experiments/ardy_online_visitor_v1/README.md) but increased torso overshoot and reduced wrist activity. Live control remains untested.
+- **ARDY.** [Partial forecasts](evaluation/experiments/ardy_partial_velocity_v1/README.md) at seed 42 gave the lowest torso error at 50% and the lowest roll at [O](evaluation/experiments/ardy_online_visitor_v1/README.md). No continuous wave. Live control remains untested.
 
 ## Reception evaluation
 

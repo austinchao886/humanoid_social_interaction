@@ -40,6 +40,7 @@ def generate(model, settings, times, degrees, observe=None):
                 model, converter, settings["prompt"], settings["denoising_steps"],
                 settings["guidance"], len(times), settings["online_stride_frames"], observe,
                 predict_velocity=settings.get("predict_velocity", False),
+                velocity_scale=settings.get("velocity_scale", 1.0),
             )
             return trajectory(qpos, names, times), updates
         observed, mask = (None, None) if degrees is None else fixed_root_conditions(model, degrees)
@@ -72,6 +73,10 @@ def run_case(model, settings, out):
     online = "online_stride_frames" in settings
     if "predict_velocity" in settings and (not online or type(settings["predict_velocity"]) is not bool):
         raise ValueError("predict_velocity requires online tracking and a boolean value")
+    if "velocity_scale" in settings:
+        from motion_models.scripts.ardy_online import validate_scale
+
+        validate_scale(settings["velocity_scale"], settings.get("predict_velocity", False))
     if online and visitor_xy is None:
         raise ValueError("Online tracking requires visitor_xy_m")
     out.mkdir(parents=True, exist_ok=False)

@@ -1,0 +1,117 @@
+{
+  "timing": {
+    "updates": 21,
+    "missed_budgets": 0,
+    "mean_ms": 114.27237279713154,
+    "p95_ms": 125.82092732191086,
+    "max_ms": 203.1235732138157
+  },
+  "Q25_timing": {
+    "updates": 21,
+    "missed_budgets": 0,
+    "mean_ms": 107.8407678398348,
+    "p95_ms": 110.81552878022194,
+    "max_ms": 111.16558313369751
+  },
+  "Q50_timing": {
+    "updates": 21,
+    "missed_budgets": 0,
+    "mean_ms": 107.35578364914372,
+    "p95_ms": 109.43451896309853,
+    "max_ms": 110.50696298480034
+  },
+  "Q75_timing": {
+    "updates": 21,
+    "missed_budgets": 0,
+    "mean_ms": 106.33992066695578,
+    "p95_ms": 108.85907895863056,
+    "max_ms": 109.82144810259342
+  },
+  "prediction_timing": {
+    "updates": 21,
+    "missed_budgets": 0,
+    "mean_ms": 106.56641609966755,
+    "p95_ms": 109.19502563774586,
+    "max_ms": 111.79668828845024
+  },
+  "O": {
+    "mae_deg": 11.778465707853986,
+    "p95_deg": 21.103117391328976,
+    "best_offset_s": 0.8000000000000007,
+    "left_activity": 0.0,
+    "right_activity": 0.232,
+    "cycles": 0,
+    "raised_fraction": 0.412,
+    "mean_abs_roll_deg": 2.8479491502368854,
+    "mean_abs_pitch_deg": 4.683478557191505,
+    "peak_abs_roll_deg": 8.612119527099352,
+    "peak_speed_rad_s": 15.828619897365908,
+    "rms_jerk_rad_s3": 595.2735737211478,
+    "pelvis_mae_deg": 11.387761097493117,
+    "final_torso_deg": -36.55492892511299
+  },
+  "Q25": {
+    "mae_deg": 7.250744603760719,
+    "p95_deg": 14.578694232947633,
+    "best_offset_s": 0.8000000000000007,
+    "left_activity": 0.0,
+    "right_activity": 0.24,
+    "cycles": 1,
+    "raised_fraction": 0.424,
+    "mean_abs_roll_deg": 4.442554852458291,
+    "mean_abs_pitch_deg": 4.6465541220991025,
+    "peak_abs_roll_deg": 12.695470630946202,
+    "peak_speed_rad_s": 14.681723713874804,
+    "rms_jerk_rad_s3": 540.3260039502667,
+    "pelvis_mae_deg": 8.908062767853853,
+    "final_torso_deg": -44.87509875860128
+  },
+  "Q50": {
+    "mae_deg": 4.382831319854615,
+    "p95_deg": 8.284454794238421,
+    "best_offset_s": 0.3200000000000003,
+    "left_activity": 0.0,
+    "right_activity": 0.188,
+    "cycles": 1,
+    "raised_fraction": 0.452,
+    "mean_abs_roll_deg": 5.424945696601603,
+    "mean_abs_pitch_deg": 4.909232318070074,
+    "peak_abs_roll_deg": 14.90534140966961,
+    "peak_speed_rad_s": 13.283888995647713,
+    "rms_jerk_rad_s3": 479.89459451899376,
+    "pelvis_mae_deg": 5.794819724283633,
+    "final_torso_deg": -52.04729733963064
+  },
+  "Q75": {
+    "mae_deg": 5.030630277372705,
+    "p95_deg": 14.795955038942468,
+    "best_offset_s": -0.040000000000000036,
+    "left_activity": 0.0,
+    "right_activity": 0.084,
+    "cycles": 1,
+    "raised_fraction": 0.456,
+    "mean_abs_roll_deg": 5.820457994877333,
+    "mean_abs_pitch_deg": 5.3269455608132175,
+    "peak_abs_roll_deg": 15.297777741364687,
+    "peak_speed_rad_s": 11.101083457470176,
+    "rms_jerk_rad_s3": 409.9475754612292,
+    "pelvis_mae_deg": 2.6196777553727606,
+    "final_torso_deg": -58.293828424132485
+  },
+  "P": {
+    "mae_deg": 8.800364506836518,
+    "p95_deg": 26.79314363751553,
+    "best_offset_s": -0.4400000000000004,
+    "left_activity": 0.0,
+    "right_activity": 0.096,
+    "cycles": 1,
+    "raised_fraction": 0.416,
+    "mean_abs_roll_deg": 6.3840504592253176,
+    "mean_abs_pitch_deg": 5.42136944393472,
+    "peak_abs_roll_deg": 16.400307610913696,
+    "peak_speed_rad_s": 12.727017700672139,
+    "rms_jerk_rad_s3": 495.63082312783666,
+    "pelvis_mae_deg": 1.272336728342008,
+    "final_torso_deg": -71.58882221669408
+  }
+}

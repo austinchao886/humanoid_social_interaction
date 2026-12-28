@@ -313,3 +313,17 @@ CUDA_VISIBLE_DEVICES=0 HF_HUB_OFFLINE=1 LOCAL_CACHE=true bash motion_models/run_
 
 Expect 250 poses and 21 updates in updates.json. Each forecast_deg contains
 52 headings from the current frame through 51 frames ahead.
+
+With `predict_velocity: true`, optional `velocity_scale` in [0, 1] multiplies
+world XY velocity before conversion to bearings. The default is 1. From the
+Linux host workspace root with cached weights, run a half-speed forecast into
+a fresh output directory.
+
+```bash
+CUDA_VISIBLE_DEVICES=0 HF_HUB_OFFLINE=1 LOCAL_CACHE=true bash motion_models/run_files/ardy_inference.sh \
+  --config evaluation/experiments/ardy_partial_velocity_v1/Q50.yaml \
+  --output motion_models/outputs/ardy_partial_velocity_v1/single
+```
+
+Expect 21 updates with 52 predicted headings each. The simulated visitor
+continues at the original speed regardless of this scale.

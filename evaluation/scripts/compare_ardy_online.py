@@ -1,4 +1,4 @@
-"""Compare L, O and optional P on the same visitor trace and audit the online update log."""
+"""Compare ARDY visitor trials on the same visitor trace and audit the online update log."""
 import argparse
 from pathlib import Path
 
@@ -27,7 +27,7 @@ def timing(times, targets, updates):
                 p95_ms=float(np.percentile(costs, 95) * 1000), max_ms=max(costs) * 1000)
 
 
-def audit_forecasts(visitor, updates):
+def audit_forecasts(visitor, updates, scale=1.0):
     """Reconstruct the entire P horizon using only samples at update boundaries."""
     last = None
     for step in updates:
@@ -36,28 +36,32 @@ def audit_forecasts(visitor, updates):
         if angles.ndim != 1 or len(angles) < step["frames"]:
             raise ValueError("Forecast must cover committed frames")
         velocity = np.zeros(2) if last is None else (visitor[i] - visitor[last]) / (i - last)
-        positions = visitor[i] + np.arange(len(angles))[:, None] * velocity
+        positions = visitor[i] + np.arange(len(angles))[:, None] * velocity * scale
         expected = np.degrees(np.arctan2(positions[:, 1], positions[:, 0]))
         np.testing.assert_allclose(angles, expected, atol=1e-8)
         last = i
 
 
-def compare(motion, replay, include_prediction=False):
+def compare(motion, replay, include_prediction=False, partial=False):
     updates = read_json(motion / "O/updates.json", reject_nonfinite=True)
     result = {}
-    with np.load(replay / "L/kinematics.npz") as baseline:
+    with np.load(replay / ("O" if partial else "L") / "kinematics.npz") as baseline:
         times = baseline["time_s"]
         visitor = baseline["visitor_xy_m"]
         targets = baseline["target_deg"]
     result["timing"] = timing(times, targets, updates)
-    names = ["L", "O"]
-    if include_prediction:
-        predictions = read_json(motion / "P/updates.json", reject_nonfinite=True)
-        result["prediction_timing"] = timing(times, targets, predictions)
+    names = ["O"] if partial else ["L", "O"]
+    cases = {"Q25": .25, "Q50": .50, "Q75": .75} if partial else {}
+    if include_prediction or partial:
+        cases["P"] = 1.0
+    for name, scale in cases.items():
+        predictions = read_json(motion / name / "updates.json", reject_nonfinite=True)
+        key = "prediction_timing" if name == "P" else f"{name}_timing"
+        result[key] = timing(times, targets, predictions)
         if [u["frame"] for u in predictions] != [u["frame"] for u in updates]:
-            raise ValueError("O and P must replan on the same frames")
-        audit_forecasts(visitor, predictions)
-        names.append("P")
+            raise ValueError(f"O and {name} must replan on the same frames")
+        audit_forecasts(visitor, predictions, scale)
+        names.append(name)
     for name in names:
         metrics = read_json(replay / name / "metrics.json")
         with np.load(replay / name / "kinematics.npz") as frames:
@@ -76,6 +80,9 @@ def compare(motion, replay, include_prediction=False):
             peak_abs_roll_deg=float(roll.max()), peak_speed_rad_s=float(np.abs(velocity).max()),
             rms_jerk_rad_s3=float(np.sqrt(np.mean(jerk ** 2))),
         )
+        if partial:
+            result[name]["pelvis_mae_deg"] = metrics["pelvis_deg"]["mae"]
+            result[name]["final_torso_deg"] = metrics["torso_deg"]["final"]
     return result
 
 
@@ -83,7 +90,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--motion", type=Path, required=True)
     parser.add_argument("--replay", type=Path, required=True)
-    parser.add_argument("--include-prediction", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--include-prediction", action="store_true")
+    mode.add_argument("--partial", action="store_true", help="Compare O, Q25, Q50, Q75 and P")
     args = parser.parse_args()
-    write_json(args.replay / "comparison.json", compare(args.motion, args.replay, args.include_prediction),
-               indent=2)
+    scores = compare(args.motion, args.replay, args.include_prediction, args.partial)
+    write_json(args.replay / "comparison.json", scores, indent=2)

@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from motion_models.scripts.ardy_online import forecast, windows
+from motion_models.scripts.ardy_online import forecast, validate_scale, windows
 
 
 class OnlineTest(unittest.TestCase):
@@ -40,3 +40,18 @@ class OnlineTest(unittest.TestCase):
     def test_undefined_prediction(self):
         with self.assertRaises(ValueError):
             forecast(np.array([1., 0.]), np.array([2., 0.]), 1, 2)
+
+    def test_scale_applies_to_world_velocity_before_bearing(self):
+        xy = np.array([1., 0.])
+        previous = np.array([1., 1.])
+        for scale in (0, .25, .5, .75, 1):
+            validate_scale(scale, True)
+            expected = [0, -np.degrees(np.arctan(scale))]
+            np.testing.assert_allclose(forecast(xy, previous, 1, 2, scale), expected)
+
+    def test_invalid_scale(self):
+        for scale in (-1, 1.1, True, "50%", float("nan")):
+            with self.assertRaises(ValueError):
+                validate_scale(scale, True)
+        with self.assertRaises(ValueError):
+            validate_scale(.5, False)

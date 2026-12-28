@@ -567,3 +567,19 @@ run from the Linux host workspace root with the ARDY environment.
 This checks that P updates on the same frames as O and reconstructs every
 logged forecast from sampled visitor positions. In comparison.json, timing
 refers to O and prediction_timing refers to P.
+
+### Compare partial velocity forecasts
+
+After [generating and replaying the five runs](experiments/ardy_partial_velocity_v1/README.md),
+run from the Linux host workspace root using the ARDY environment.
+
+```bash
+~/.local/share/humanoid_motion_ws/ardy/bin/python -m evaluation.scripts.compare_ardy_online \
+  --motion motion_models/outputs/ardy_partial_velocity_v1/run02 \
+  --replay evaluation/outputs/ardy_partial_velocity_v1/run02 --partial
+```
+
+The partial mode uses O as the reference timeline. It audits Q25, Q50, Q75
+and P against the specified velocity fractions and writes comparison.json,
+including pelvis MAE and final torso heading. Timing keys are timing for O,
+Q25_timing, Q50_timing, Q75_timing and prediction_timing for P.
