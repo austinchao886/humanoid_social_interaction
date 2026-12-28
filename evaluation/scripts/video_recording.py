@@ -34,6 +34,8 @@ class Recording:
     manual: bool
     poster: bool = False
     facing_error_deg: np.ndarray | None = None
+    arc_start_s: float | None = None
+    arc_end_s: float | None = None
 
 
 def archived_recording(folder, data):
@@ -79,6 +81,9 @@ def load_recording(folder):
                 title = "wave model + handshake demonstration"
             elif trial.get("checkpoint_sha256"):
                 title += " / " + trial["checkpoint_sha256"][:8]
+            arc = settings.get("visitor", {}).get("approach_arc")
+            if arc:
+                title = f"Entry {arc['bearing_deg']:+g} deg   /   Sweep {arc['sweep_deg']:+g} deg"
             accepted = data.get("accepted_skill")
             if settings.get("planner_handoff") and trial["source_transitions"]:
                 transitions = trial["source_transitions"]
@@ -89,7 +94,8 @@ def load_recording(folder):
                 scene, title, data["time_s"], 1 / trial["nominal_hz"], data["qpos"],
                 data["visitor_xy_yaw"], data["requested_skill"], accepted,
                 data.get("collision"), settings.get("mode") == "manual", settings["scene"] in POSTER_SCENES,
-                data["facing_error_deg"] if "tracking_start_s" in settings else None,
+                data["facing_error_deg"] if arc or "tracking_start_s" in settings else None,
+                trial.get("tracking_start_s") if arc else None, trial.get("arc_end_s") if arc else None,
             )
             if trial["samples"] != len(recording.times):
                 raise ValueError(f"Recorded sample count disagrees with trial.json: {folder}")

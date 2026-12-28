@@ -33,7 +33,13 @@ class TrialView:
             self.front = CameraView([0., 0., .85], 128, -14, 3.1)
             self.wide = CameraView([0., 0., 0.], 90, -90, 14.)
         if recording.facing_error_deg is not None:
-            self.front = CameraView([0., 0., .80], 106, -14, 3.45)
+            azimuth = 106
+            if recording.arc_start_s is not None:
+                middle = (recording.arc_start_s + recording.arc_end_s) / 2
+                index = np.argmin(np.abs(recording.times - middle))
+                dx, dy = recording.visitor[index, :2] - recording.qpos[index, :2]
+                azimuth = 90 + math.degrees(math.atan2(dy, dx))
+            self.front = CameraView([0., 0., .80], azimuth, -14, 3.45)
             path = np.vstack((recording.qpos[:, :2], recording.visitor[:, :2]))
             center = (path.min(axis=0) + path.max(axis=0)) / 2
             distance = max(4.5, 2.5 + np.ptp(path, axis=0).max())
@@ -95,6 +101,10 @@ def draw_panel(panel, view, index, *, title, world=False, comparison=False):
     command = recording.requested[index]
     caption(panel, f"Command: {command}     {recording.times[index]:05.2f} s", (22, 540), .75, (213, 224, 96))
     detail = recording.title
+    if recording.arc_start_s is not None:
+        t = recording.times[index]
+        phase = "Walk in" if t < recording.arc_start_s else "Arc" if t < recording.arc_end_s else "Hold"
+        detail = f"{detail}   /   {phase}"
     if recording.accepted is not None:
         detail = f"Active: {recording.accepted[index]}    |    {detail}"
     caption(panel, detail, (22, 577), .50)

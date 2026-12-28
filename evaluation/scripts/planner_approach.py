@@ -6,6 +6,7 @@ from pathlib import Path
 
 from common.scripts.json_files import write_json
 from evaluation.scripts.poster_visit import POSTER_SCENES, VisitTrace
+from evaluation.scripts.visitor_arc import VisitorArc, validate_arc
 from evaluation.scripts.visitor_following import TARGET_M, VisitorFollower
 from data_collection.scripts.near_visitor_teacher import HandoverFrame
 
@@ -36,12 +37,19 @@ def validate_settings(settings, *, handoff=False):
     if "tracking_start_s" in settings or "visitor" in settings:
         from evaluation.scripts.scenarios import validate_visitor
 
-        start = settings.get("tracking_start_s", -1)
         visitor = settings.get("visitor")
-        if (handoff or not isinstance(visitor, dict) or "position_xy_m" not in visitor
-                or type(start) not in (int, float) or not 0 <= start < settings["duration_s"]):
-            raise ValueError("Following requires a visitor and tracking_start_s without a handoff")
-        validate_visitor(visitor, settings["duration_s"])
+        if handoff or not isinstance(visitor, dict):
+            raise ValueError("Following requires a visitor without a handoff")
+        if "approach_arc" in visitor:
+            if set(visitor) != {"approach_arc"} or "tracking_start_s" in settings:
+                raise ValueError("Visitor arc cannot override keyframes or tracking start")
+            validate_arc(visitor["approach_arc"], settings["duration_s"])
+        else:
+            start = settings.get("tracking_start_s", -1)
+            if ("position_xy_m" not in visitor or type(start) not in (int, float)
+                    or not 0 <= start < settings["duration_s"]):
+                raise ValueError("Following requires a visitor position and tracking_start_s")
+            validate_visitor(visitor, settings["duration_s"])
     if handoff:
         checkpoint = settings.get("checkpoint", "")
         relative = Path(checkpoint)
@@ -141,7 +149,15 @@ def measure(physics, tracker, out, settings, handoff=None):
     initial = physics.read_state()
     yaw = pelvis_yaw(initial.root_pose[3:7])
     visitor = settings.get("visitor")
-    if visitor:
+    arc = None
+    if visitor and "approach_arc" in visitor:
+        arc = VisitorArc(visitor["approach_arc"], initial.root_pose[:2], initial.torso_yaw)
+
+        def set_visitor(t):
+            x, y, heading = arc.pose(t)
+            physics.visitor.set_pose(x_m=x, y_m=y, yaw_rad=heading)
+
+    elif visitor:
         from evaluation.scripts.scenarios import visitor_position_keyframes
 
         times, xs, ys = np.asarray(visitor_position_keyframes(visitor, settings["duration_s"])).T
@@ -151,6 +167,7 @@ def measure(physics, tracker, out, settings, handoff=None):
             physics.visitor.set_pose(x_m=np.interp(t, times, xs), y_m=np.interp(t, times, ys),
                                      yaw_rad=math.radians(np.interp(t, yaw_times, angles)))
 
+    if visitor:
         set_visitor(0.)
         approach = VisitorFollower(yaw, settings["planner_approach"])
     else:
@@ -182,6 +199,8 @@ def measure(physics, tracker, out, settings, handoff=None):
         target = (state.visitor.x_m, state.visitor.y_m) if visitor else xy
         dx, dy = target - state.root_pose[:2]
         distance = math.hypot(dx, dy)
+        if arc is not None:
+            arc.observe(time_s, state.root_pose[:2], target)
         floor_bodies = set()
         visitor_contact = False
         for contact in physics.data.contact:
@@ -273,7 +292,12 @@ def measure(physics, tracker, out, settings, handoff=None):
         safe = not fell and not any(rows["collision"])
         if visit_metrics is not None:
             safe = safe and visit_metrics["safety_passed"]
-        metrics = score_tracking(rows, settings["tracking_start_s"], safe=safe, target_m=TARGET_M)
+        if arc is not None:
+            from evaluation.scripts.approach_scores import score_arc
+
+            metrics = score_arc(rows, arc.start_s, arc.duration, safe=safe, target_m=TARGET_M)
+        else:
+            metrics = score_tracking(rows, settings["tracking_start_s"], safe=safe, target_m=TARGET_M)
     else:
         metrics = assess(planner_rows, approach.stop_s, fell=fell)
     if any(rows["collision"]) and "collision" not in metrics["failures"]:
@@ -296,7 +320,7 @@ def plot_distance(out, rows, metrics):
     low, high = DISTANCE_BAND_M if "tracking_start_s" in metrics else (LOW_M, HIGH_M)
     axis.axhspan(low, high, color="tab:green", alpha=0.17, label="Acceptance band")
     axis.plot(rows["time_s"], rows["distance_m"], label="Measured pelvis distance")
-    if "tracking_start_s" in metrics:
+    if metrics.get("tracking_start_s") is not None:
         axis.axvline(metrics["tracking_start_s"], color="tab:blue", linestyle="--", label="Tracking starts")
     if metrics.get("stop_command_s") is not None:
         axis.axvline(metrics["stop_command_s"], color="tab:red", linestyle="--", label="First idle command")

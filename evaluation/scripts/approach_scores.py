@@ -50,6 +50,31 @@ def score_tracking(rows, start_s, *, safe, target_m):
     return result
 
 
+def score_arc(rows, start_s, arc_s, *, safe, target_m):
+    """Keep the walk-in, moving arc and subsequent hold distinct."""
+    if start_s is None:
+        failures = ["trigger_not_reached"]
+        if not safe:
+            failures.append("safety")
+        return dict(passed=False, tracking_start_s=None, tracking_samples=0, failures=failures)
+
+    result = score_tracking(rows, start_s, safe=safe, target_m=target_m)
+    times = np.asarray(rows["time_s"])
+    end_s = start_s + arc_s
+    arc = (times >= start_s) & (times < end_s)
+    result["arc_end_s"] = end_s
+    if times[-1] < end_s:
+        result["failures"].append("incomplete_arc")
+        result["passed"] = False
+        return result
+
+    motion = {key: np.asarray(rows[key])[arc]
+              for key in ("time_s", "distance_m", "facing_error_deg")}
+    result["arc"] = score_tracking(motion, start_s, safe=safe, target_m=target_m)
+    result["hold"] = score_tracking(rows, end_s, safe=safe, target_m=target_m)
+    return result
+
+
 def measure_hold(trace, start, end, sample_hz):
     """Use a half-open command interval. The next intention owns the boundary sample."""
     times = trace["time_s"]
