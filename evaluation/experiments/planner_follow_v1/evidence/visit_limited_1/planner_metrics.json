@@ -1,0 +1,20 @@
+{
+  "tracking_start_s": 9,
+  "initial_distance_m": 1.9620214265021763,
+  "minimum_distance_m": 0.7263547859233677,
+  "final_distance_m": 0.9055357212199419,
+  "first_on_target_s": 4.475,
+  "tracking_samples": 6801,
+  "failures": [
+    "distance"
+  ],
+  "min_m": 0.7263547859233677,
+  "max_m": 1.0248552103264779,
+  "max_error_deg": 9.67210435615708,
+  "mean_abs_distance_error_m": 0.048681287595749786,
+  "mean_abs_facing_error_deg": 3.261106509965623,
+  "distance_fraction": 0.9144243493603882,
+  "facing_fraction": 1.0,
+  "joint_fraction": 0.9144243493603882,
+  "passed": false
+}
