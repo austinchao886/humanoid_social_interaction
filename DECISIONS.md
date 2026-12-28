@@ -11,6 +11,13 @@ experiment reports, so they cover only what was written down there.
 
 ## Decisions
 
+### 2026-12-28: Share the greeting wave with goodbye
+
+The owner chose to reuse the greeting motion for the first goodbye. Keep `wave_goodbye`
+as a separate command so the reception sequence and trial records distinguish arrival
+from departure. Both use the same learned wave, mask and timing. Switching between
+these IDs keeps the wave in progress. [Departure trials and controls](evaluation/experiments/wave_goodbye_v1/README.md).
+
 ### 2026-12-25: Start the ten skills with G1 between the poster and visitor
 
 The owner chose a [reception layout](evaluation/experiments/reception_v1/README.md) so G1
