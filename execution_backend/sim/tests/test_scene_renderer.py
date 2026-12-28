@@ -16,6 +16,8 @@ except ImportError as error:
 
 class RendererTests(unittest.TestCase):
     def test_snapshot_survives_next_frame(self):
+        if getattr(mujoco, "GLContext", None) is None:
+            self.skipTest("MuJoCo OpenGL support is disabled")
         backend = os.environ.get("MUJOCO_GL", "").lower()
         if sys.platform.startswith("linux") and backend in ("", "glfw") and not os.getenv("DISPLAY"):
             self.skipTest("GLFW needs a display on Linux; use MUJOCO_GL=egl for headless rendering")
