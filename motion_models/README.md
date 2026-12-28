@@ -263,3 +263,9 @@ joint_vel_rad_s [T,29] in converter XML order. Velocities are finite differences
 World axes are +X forward, +Y left, +Z up. The model manifest, resolved YAML
 and sampled constraints.json stay beside the motion. See the
 [replay procedure](../evaluation/experiments/ardy_turn_wave_v1/README.md).
+
+Omit `fixed_root_heading` for text-only generation with initial yaw zero.
+No constraints.json is written in that case. Pass several YAML paths after
+`--config` to reuse one checkpoint and reset the seed for each case. Use
+distinct file stems. Each stem becomes a subdirectory of the output path.
+See [the three wave cases](../evaluation/experiments/ardy_wave_controls_v1/README.md).

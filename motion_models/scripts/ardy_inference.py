@@ -23,24 +23,22 @@ def trajectory(qpos, names, times):
                 joint_pos_rad=qpos[:, 7:], joint_vel_rad_s=np.gradient(qpos[:, 7:], times, axis=0))
 
 
-def generate(settings, times, degrees):
+def generate(model, settings, times, degrees):
     import torch
     from ardy.exports.mujoco import MujocoQposConverter
-    from ardy.model.load_model import load_model
 
-    model = load_model(settings["checkpoint"], device="cuda")
     converter = MujocoQposConverter(model.skeleton)
     # The pinned upstream converter exposes its XML order only on this attribute.
     names = [name.removesuffix("_skel") + "_joint"
              for name in converter._mujoco_joint_including_root_list[1:]]
     torch.manual_seed(settings["seed"])
     with torch.inference_mode():
-        observed, mask = fixed_root_conditions(model, degrees)
+        observed, mask = (None, None) if degrees is None else fixed_root_conditions(model, degrees)
         motion = model(
             texts=[settings["prompt"]], num_frames=len(times),
             num_denoising_steps=settings["denoising_steps"],
             pad_mask=torch.ones(1, len(times), dtype=torch.bool, device=model.device),
-            first_heading_angle=torch.tensor([np.deg2rad(degrees[0])], device=model.device,
+            first_heading_angle=torch.tensor([0.0 if degrees is None else np.deg2rad(degrees[0])], device=model.device,
                                              dtype=torch.float32),
             motion_mask=mask, observed_motion=observed, cfg_weight=tuple(settings["guidance"]),
         )
@@ -49,30 +47,43 @@ def generate(settings, times, degrees):
     return trajectory(qpos, names, times)
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
-    args = parser.parse_args()
-    settings = read_yaml_config(args.config)
-    if settings["checkpoint"] not in {f"ARDY-G1-RP-25FPS-Horizon{h}" for h in (8, 52)}:
-        parser.error("Select a supported G1 checkpoint")
+def run_case(model, settings, out):
     times = np.arange(round(settings["duration_s"] * FPS)) / FPS
     if len(times) < 2 or not settings["prompt"].strip():
-        parser.error("Provide at least two frames and a text prompt")
-    degrees = heading_targets(times, settings["fixed_root_heading"])
-    out = args.output
+        raise ValueError("Provide at least two frames and a text prompt")
+    schedule = settings.get("fixed_root_heading")
+    degrees = None if schedule is None else heading_targets(times, schedule)
     out.mkdir(parents=True, exist_ok=False)
-    arrays = generate(settings, times, degrees)
+    arrays = generate(model, settings, times, degrees)
     np.savez_compressed(out / "motion.npz", **arrays)
     (out / "resolved_config.yaml").write_text(yaml.safe_dump(settings))
-    write_json(out / "constraints.json", dict(time_s=times.tolist(), heading_deg=degrees.tolist(),
-                                               root_xy_m=[0, 0]))
+    if degrees is not None:
+        write_json(out / "constraints.json", dict(time_s=times.tolist(), heading_deg=degrees.tolist(),
+                                                   root_xy_m=[0, 0]))
     upstream = WORKSPACE_ROOT / "third_party/ardy"
     revision = subprocess.check_output(["git", "-C", upstream, "rev-parse", "HEAD"], text=True)
     write_json(out / "model_manifest.json", dict(checkpoint=settings["checkpoint"], fps=FPS,
                                                  upstream=revision.strip(), seed=settings["seed"]))
     print(out / "motion.npz")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", type=Path, nargs="+", required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    cases = [read_yaml_config(path) for path in args.config]
+    checkpoint = cases[0]["checkpoint"]
+    if checkpoint not in {f"ARDY-G1-RP-25FPS-Horizon{h}" for h in (8, 52)}:
+        parser.error("Select a supported G1 checkpoint")
+    if any(case["checkpoint"] != checkpoint for case in cases):
+        parser.error("All cases must share one checkpoint")
+    from ardy.model.load_model import load_model
+
+    model = load_model(checkpoint, device="cuda")
+    for path, case in zip(args.config, cases):
+        out = args.output if len(cases) == 1 else args.output / path.stem
+        run_case(model, case, out)
 
 
 if __name__ == "__main__":

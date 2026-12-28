@@ -1,0 +1,8 @@
+checkpoint: ARDY-G1-RP-25FPS-Horizon52
+seed: 42
+duration_s: 6
+denoising_steps: 10
+guidance: [2.0, 2.0]
+prompt: A person waves their right hand to others
+# Time in seconds and heading in degrees, positive left.
+fixed_root_heading: [[0, 0], [0.5, 0], [1, 0], [1.5, 0], [6, 0]]
