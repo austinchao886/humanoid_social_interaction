@@ -13,6 +13,7 @@ from scipy.signal import find_peaks
 from common.scripts.json_files import read_json, write_json
 from evaluation.scripts.approach_scores import approach_scores
 from evaluation.scripts.poster_visit import POSTER_SCENES
+from evaluation.scripts.scenarios import GESTURES, WAVE_SKILLS
 from evaluation.scripts.posture_metrics import posture_examples, switch_latencies
 
 
@@ -64,7 +65,7 @@ def inspect(folder, posture_reference=None):
                                          scene=report["settings"].get("scene"))
                 scores.append(dict(skill=entry["skill"], window_s=[start, end], **result))
                 continue
-            if entry["skill"] not in {"wave_greet", "beckon"}:
+            if entry["skill"] not in GESTURES:
                 raise ValueError(f"Unsupported scoring skill: {entry['skill']}")
             start = edges[i] + (5.0 if i == 0 else 1.04)
             area = (t >= start) & (t < edges[i + 1])
@@ -72,7 +73,7 @@ def inspect(folder, posture_reference=None):
                 scores.append(dict(skill=entry["skill"], window_s=[edges[i], edges[i + 1]],
                                    status="insufficient_samples"))
                 continue
-            if entry["skill"] == "wave_greet":
+            if entry["skill"] in WAVE_SKILLS:
                 result = wave_scores(t[area], right[area, 1], shoulder[area])
             else:
                 result = beckon_scores(t[area], left[area, 0], right[area, 0])
@@ -84,7 +85,7 @@ def inspect(folder, posture_reference=None):
         settings = report["settings"]
         keyframes = settings["visitor"]["yaw_keyframes_deg"]
         first_wave_turn = (
-            settings.get("mode") != "manual" and schedule[0]["skill"] == "wave_greet"
+            settings.get("mode") != "manual" and schedule[0]["skill"] in WAVE_SKILLS
             and "peak_times_s" in scores[0]
             and not report.get("fell", False)
             and any(start < edges[1] and angle != next_angle

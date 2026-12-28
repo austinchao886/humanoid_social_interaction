@@ -5,7 +5,7 @@ import torch
 from torch import nn
 
 from motion_models.scripts.masked_flow import pelvis_angles, wrap
-from motion_models.scripts.masked_inference import MaskedReferencePolicy, Reference
+from motion_models.scripts.masked_inference import MaskedReferencePolicy, Reference, model_skill
 
 HAND_SKILLS = ("offer_handshake", "retract_hand", "wait_neutral")
 INVITE = "invite_to_exhibit"
@@ -154,8 +154,8 @@ class StandingHandPolicy:
             raise ValueError(f"Unsupported standing-policy skill: {skill}")
         q = np.asarray(state["joints"])
         dq = np.asarray(state["joint_velocities"])
-        if skill != self.active_skill:
-            self.from_wave = self.active_skill == "wave_greet"
+        if model_skill(skill) != model_skill(self.active_skill):
+            self.from_wave = model_skill(self.active_skill) == "wave_greet"
             target = self.last.copy()
             if self.mask_visitor_xy and skill in HAND_SKILLS:
                 if self.active_skill not in HAND_SKILLS:
@@ -170,12 +170,12 @@ class StandingHandPolicy:
                 self.invite_side = "left" if self.invite_direction[1] > 1e-7 else "right"
                 self.invite_heading = pelvis_angles(state["root_pose"][3:7])[2]
                 target[31] = wrap(target[31] - self.invite_heading)
-            self.active_skill = skill
             self.onset = self.tick
             self.anchor = (q.copy(), dq.copy(), target)
             self.gesture_entry = (
                 (self.first, self.plan) if skill not in self.decoder_skills and self.plan is not None else None
             )
+        self.active_skill = skill
         if skill not in self.decoder_skills:
             self.gesture_skill = skill
         # Keep the original gesture history warm across standing commands.

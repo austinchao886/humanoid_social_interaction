@@ -4,6 +4,7 @@ from collections import defaultdict
 
 import numpy as np
 
+from evaluation.scripts.scenarios import GESTURES
 from motion_models.scripts.masked_flow import pelvis_angles
 from robot_control.sonic.scripts.reference_stream import CONTROL_HZ
 
@@ -32,7 +33,7 @@ class HandshakeCapture:
         joints = self.window["joint_pos_rad"][index]
         quat = self.window["root_quat_wxyz"][index]
         data = dict(time_s=tick / CONTROL_HZ, physics_time_s=state.physics_time_s, reference_frame=frame,
-                    skill=skill, wave_model_active=skill in ("wave_greet", "beckon"),
+                    skill=skill, wave_model_active=skill in GESTURES,
                     target32=np.r_[joints, pelvis_angles(quat)], target_root_quat_wxyz=quat,
                     target_joint_vel_rad_s=self.window["joint_vel_rad_s"][index],
                     measured32=np.r_[state.joints, pelvis_angles(state.root_pose[3:7])],
