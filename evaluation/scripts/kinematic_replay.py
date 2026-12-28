@@ -99,6 +99,11 @@ def replay(path, out):
             visitor = np.asarray(schedule["visitor_xy_m"], dtype=float)
             if visitor.shape != (len(times), 2) or not np.isfinite(visitor).all():
                 raise ValueError("Expected a finite visitor XY pair per frame")
+    render_poses(scene, poses, times, target, visitor, out)
+
+
+def render_poses(scene, poses, times, target, visitor, out):
+    """Render and score either generated poses or recorded simulation qpos."""
     out.mkdir(parents=True, exist_ok=False)
     front = CameraView([0, 0, .74], 158, -8, 2.3)
     top = CameraView([0, 0, .8], 0, -89, 2.6)
@@ -141,6 +146,7 @@ def replay(path, out):
     np.savez_compressed(out / "kinematics.npz", time_s=times, **frames)
     write_json(out / "metrics.json", metrics, indent=2)
     print(out)
+    return frames, metrics
 
 
 if __name__ == "__main__":
