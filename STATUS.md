@@ -19,6 +19,7 @@ All results are MuJoCo with SONIC. Nothing here has been tested on the physical 
 | Capability | Checkpoint or source | Evidence |
 |---|---|---|
 | Wave and beckon while the visitor moves or turns | `masked_wave_beckon_v1` (default) | 8 of 9 scenarios passed. The close rear-side crossing contacted the visitor. [Results](motion_models/MASKED_FLOW_RESULTS.md) |
+| Wave goodbye as the visitor leaves | `standing_visitor_mask_v3` with the greeting wave | 12/12 waved, 6/12 stayed within 15°, 9/12 returned both wrists within 3 cm. [Results](evaluation/experiments/wave_goodbye_v1/README.md) |
 | Offer a handshake, retract, return to neutral | `standing_visitor_mask_v3` | 9 of 9 offers and retractions with the visitor in front. Return to neutral can miss the 3 cm wrist target. [Results](evaluation/experiments/standing_visitor_mask_v3/README.md) |
 | Invite a visitor to an exhibit, by direction | `invite_direction_v1` | 8 of 8 unseen geometries. [Results](evaluation/experiments/invite_direction_policy_v1/README.md) |
 | Present from either side of a poster, then return to neutral | `present_exhibit_v1` (experimental) | [6 new stations and 4 early returns](evaluation/experiments/present_exhibit_v1/README.md). One 16 s schedule and a stationary visitor. |
@@ -35,11 +36,14 @@ All results are MuJoCo with SONIC. Nothing here has been tested on the physical 
   the distance and facing checks through 18/18 slow 90° arcs and stops. The initial 135° turn can
   be abrupt. All twelve earlier stop/restart trials briefly left the band, reaching 0.72 m.
   Speeds above 0.16 m/s and moving handoffs remain untested.
+  The earlier frontal test measured final facing with a stationary visitor in the poster scene.
 - **Skill coverage.** Earlier layouts cover seven skills, with invitation pointing at 0/6 on side posters. `wait_neutral` and
-  `approach_visitor` remain partial. `lead_to_exhibit` is open. `wave_goodbye` needs #69.
-  Cross-checkpoint switching and the full visit remain unverified.
+  `approach_visitor` remain partial. The `wave_goodbye` trials brought simulation coverage to eight skills.
+  `present_exhibit` brings it to nine. `lead_to_exhibit` still needs development. Facing and neutral recovery
+  remain partial. Cross-checkpoint switching and the full visit remain unverified.
 - **ARDY demo.** The official demo is installed and generates motion on the CPU. GPU speed and
   motion quality are not verified (#54).
+- **ARDY offline.** [GPU inference and MuJoCo replay](evaluation/experiments/ardy_turn_wave_v1/README.md) reached −41.71° torso yaw for a −45° target with seed 42, with no complete wave cycle. SONIC tracking remains untested.
 - **ARDY.** [Partial forecasts](evaluation/experiments/ardy_partial_velocity_v1/README.md) at seed 42 gave the lowest torso error at 50% and the lowest roll at [O](evaluation/experiments/ardy_online_visitor_v1/README.md). No continuous wave. Live control remains untested.
 
 ## Reception evaluation

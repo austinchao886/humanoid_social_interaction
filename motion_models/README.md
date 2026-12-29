@@ -4,6 +4,12 @@
 
 The default Sim Evaluation checkpoint is `motion_models/outputs/masked_wave_beckon_v1/checkpoint.pt`.
 It contains both the whole-body model and the arm network for `wave_greet` and `beckon`.
+[Live inference](scripts/masked_inference.py) also accepts `wave_goodbye` whenever the
+checkpoint supports `wave_greet`. Both commands use the same 86 inputs, mask, slot 77
+value and arm timing. The accepted ID stays distinct in `active_skill`. A direct ID
+change keeps the same plan history and phase. The standing policy supplies the same
+previous-wave flag on entry to `wait_neutral` from either ID. Training labels and weights
+are unchanged. See the [MuJoCo comparison](../evaluation/experiments/wave_goodbye_v1/README.md).
 Run these commands from the workspace root.
 
 | Task | Where to run | Command |

@@ -1,0 +1,15 @@
+scene: execution_backend/sim/scenes/g1_reception.xml
+checkpoint: motion_models/outputs/standing_visitor_mask_v3/checkpoint.pt
+standing_hand_policy: true
+duration_s: 17
+skills:
+  - {time_s: 0, skill: wait_neutral}
+  - {time_s: 3.4, skill: wave_goodbye}
+  - {time_s: 12.4, skill: wait_neutral}
+visitor:
+  position_xy_m: [1.25, 0]
+  position_keyframes_m:
+    - [0, 1.25, 0]
+    - [4.4, 1.25, 0]
+    - [12.4, 3.35, -1.85]
+  yaw_keyframes_deg: [[0, 180], [3.4, 180], [4.4, 318.62]]

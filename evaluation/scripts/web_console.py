@@ -18,7 +18,7 @@ from urllib.parse import parse_qs, urlsplit
 import yaml
 
 from motion_models.scripts.checkpoints import checkpoint_revision
-from evaluation.scripts.scenarios import load_settings
+from evaluation.scripts.scenarios import GESTURES, STANDING_SKILLS, load_settings
 from execution_backend.sim.scripts.runtime import load_sonic_profile
 from common.scripts.config import read_yaml_config
 from common.scripts.json_files import read_json, write_json
@@ -26,8 +26,6 @@ from common.scripts.workspace import WORKSPACE_ROOT as ROOT
 
 OUTPUTS = ROOT / "evaluation/outputs"
 STATIC = ROOT / "evaluation/web"
-GESTURES = ("wave_greet", "beckon")
-STANDING_SKILLS = (*GESTURES, "offer_handshake", "retract_hand", "wait_neutral")
 FILES = {"wave_beckon.mp4", "wrist_tracks.csv", "wrist_tracks.png", "wrist_scores.json", "executed_trajectory.npz",
          "handshake_sequence.mp4", "handshake_scores.json"}
 RUN_ID = re.compile(r"manual_[0-9a-f]{16}")

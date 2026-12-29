@@ -13,6 +13,13 @@ from motion_models.scripts.masked_flow import (
     observation_masks, pelvis_angles, wrap,
 )
 
+# Runtime commands share the checkpoint's existing labels and numeric IDs (slot 77).
+GESTURE_ALIASES = {"wave_goodbye": "wave_greet"}
+
+
+def model_skill(skill):
+    return GESTURE_ALIASES.get(skill, skill)
+
 
 @dataclass
 class Reference:
@@ -47,6 +54,9 @@ class MaskedReferencePolicy:
         if list(joint_names) != state.get("joint_names"):
             raise ValueError("Incompatible masked policy or G1 joint order")
         self.masks = observation_masks(spec.get("masks"), spec.get("version"))
+        for alias, source in GESTURE_ALIASES.items():
+            if source in self.masks:
+                self.masks[alias] = self.masks[source]
         self.heading_step = np.deg2rad(spec["heading_rate_deg_s"]) / 50
         self.flow = whole_body_policy(state)
         self.arm = IntentArm(state["intent_arm"]["neutral"])
@@ -59,7 +69,7 @@ class MaskedReferencePolicy:
             raise ValueError("Provide 29 joint limits in checkpoint order")
         limits = state["reference_processing"]
         self.step_limit = np.r_[np.full(15, limits["body_step_rad"]), np.full(14, limits["arm_step_rad"])]
-        self.model_heading_skills = frozenset(model_heading_skills)
+        self.model_heading_skills = frozenset(model_skill(skill) for skill in model_heading_skills)
         if not self.model_heading_skills.issubset(self.masks):
             raise ValueError("Model heading requires skills supported by the checkpoint")
         self.direct_model_yaw = False
@@ -76,7 +86,8 @@ class MaskedReferencePolicy:
             raise ValueError(f"Checkpoint does not support {first_skill}")
         self.previous_visitor_xy = None
         self.previous_time_s = None
-        self.timeline = [{"time_s": 0., "intent": LABELS[first_skill]}]
+        self.active_skill = first_skill
+        self.timeline = [{"time_s": 0., "intent": LABELS[model_skill(first_skill)]}]
         self.history = deque(maxlen=25)
         self.frame = -1
         self.plan = None
@@ -84,23 +95,21 @@ class MaskedReferencePolicy:
         self.last_pose = None
         self.start_pose = None
 
-    @property
-    def active_skill(self):
-        label = self.timeline[-1]["intent"]
-        return next(skill for skill, value in LABELS.items() if value == label)
-
     def set_skill(self, skill, seconds):
         if skill not in self.masks:
             raise ValueError(f"Checkpoint does not support {skill}")
-        label = LABELS[skill]
+        label = LABELS[model_skill(skill)]
         latest = self.timeline[-1]
         if label == latest["intent"]:
+            # Change the reported command without restarting the current wave.
+            self.active_skill = skill
             return True
         if seconds < latest["time_s"] or (len(self.timeline) > 1 and seconds - latest["time_s"] < .92):
             return False
         if self.masks[self.active_skill] != self.masks[skill]:
             self.history.clear()
         self.timeline.append({"time_s": seconds, "intent": label})
+        self.active_skill = skill
         return True
 
     def warmup(self, tick, root_pose, joints):
@@ -150,7 +159,7 @@ class MaskedReferencePolicy:
         for index in range(1, len(plan)):
             last = plan[index-1, :29]
             plan[index, :29] = last + np.clip(plan[index, :29] - last, -self.step_limit, self.step_limit)
-        if not self.direct_model_yaw and self.active_skill not in self.model_heading_skills:
+        if not self.direct_model_yaw and model_skill(self.active_skill) not in self.model_heading_skills:
             offset = visitor_xy - root[:2]
             bearing = np.arctan2(offset[1], offset[0])
             goal_yaw = pelvis_angles(root[3:7])[2] + wrap(bearing - torso_yaw)
@@ -175,12 +184,11 @@ class MaskedReferencePolicy:
         velocity = measured_xy_velocity(visitor, self.previous_visitor_xy, dt)
         self.frame += 1
         if self.frame == 0:
-            self.timeline = [{"time_s": 0., "intent": LABELS[skill]}]
-        accepted = self.set_skill(skill, seconds)
-        active = skill if accepted else self.active_skill
+            self.timeline = [{"time_s": 0., "intent": LABELS[model_skill(skill)]}]
+        self.set_skill(skill, seconds)
         root = np.asarray(root_pose)
         frame = masked_frames(np.asarray(joints), np.asarray(joint_velocities), root, np.asarray(root_velocity),
-                              visitor, seconds, conditioning_at(seconds, self.timeline), self.mx, self.masks[active],
+                              visitor, seconds, conditioning_at(seconds, self.timeline), self.mx, self.masks[self.active_skill],
                               visitor_velocity_xy=velocity)
         self.previous_visitor_xy = visitor.copy()
         self.previous_time_s = stamp

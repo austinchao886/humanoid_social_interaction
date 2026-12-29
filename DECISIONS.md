@@ -18,6 +18,13 @@ captures, a fixed 16 s schedule and a copy of the 158-input decoder. The 86-inpu
 existing standing weights stay frozen. A longer return when interrupted reduced peak wrist
 travel during pointing on both sides. New gesture sequences and speech timing remain open.
 
+### 2026-12-28: Share the greeting wave with goodbye
+
+The owner chose to reuse the greeting motion for the first goodbye. Keep `wave_goodbye`
+as a separate command so the reception sequence and trial records distinguish arrival
+from departure. Both use the same learned wave, mask and timing. Switching between
+these IDs keeps the wave in progress. [Departure trials and controls](evaluation/experiments/wave_goodbye_v1/README.md).
+
 ### 2026-12-28: Hold seed 42 fixed for the first causal ARDY comparison
 
 The owner selected [L](evaluation/experiments/ardy_dynamic_visitor_v1/README.md)
