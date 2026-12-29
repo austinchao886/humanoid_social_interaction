@@ -21,6 +21,7 @@ All results are MuJoCo with SONIC. Nothing here has been tested on the physical 
 | Wave and beckon while the visitor moves or turns | `masked_wave_beckon_v1` (default) | 8 of 9 scenarios passed. The close rear-side crossing contacted the visitor. [Results](motion_models/MASKED_FLOW_RESULTS.md) |
 | Offer a handshake, retract, return to neutral | `standing_visitor_mask_v3` | 9 of 9 offers and retractions with the visitor in front. Return to neutral can miss the 3 cm wrist target. [Results](evaluation/experiments/standing_visitor_mask_v3/README.md) |
 | Invite a visitor to an exhibit, by direction | `invite_direction_v1` | 8 of 8 unseen geometries. [Results](evaluation/experiments/invite_direction_policy_v1/README.md) |
+| Present from either side of a poster, then return to neutral | `present_exhibit_v1` (experimental) | [6 new stations and 4 early returns](evaluation/experiments/present_exhibit_v1/README.md). One 16 s schedule and a stationary visitor. |
 | Walk from 2 m and stop near a stationary visitor in front | Native SONIC planner | [3/3 on open floor](evaluation/experiments/planner_approach_v1/README.md), [2/3 in the poster scene](evaluation/experiments/poster_visit_v1/README.md#planner). |
 | Follow a slow visitor through stops and restarts | Rule-based controller and SONIC planner | [Six trials at a 0.26 m/s command cap](evaluation/experiments/planner_follow_v1/README.md) kept facing within 15°. Distance and facing met the targets on 96.5% of tracking samples. |
 | Stand, approach with the planner, return to the model and wave | Planner and `standing_visitor_mask_v3` | 3 of 3 runs, same setup, with thin margins. [Results](evaluation/experiments/planner_handoff_v1/README.md) |
@@ -35,8 +36,8 @@ All results are MuJoCo with SONIC. Nothing here has been tested on the physical 
   be abrupt. All twelve earlier stop/restart trials briefly left the band, reaching 0.72 m.
   Speeds above 0.16 m/s and moving handoffs remain untested.
 - **Skill coverage.** Earlier layouts cover seven skills, with invitation pointing at 0/6 on side posters. `wait_neutral` and
-  `approach_visitor` remain partial. `lead_to_exhibit`, `present_exhibit` and `wave_goodbye`
-  still need development. Cross-checkpoint switching and the full visit remain unverified.
+  `approach_visitor` remain partial. `lead_to_exhibit` is open. `wave_goodbye` needs #69.
+  Cross-checkpoint switching and the full visit remain unverified.
 - **ARDY demo.** The official demo is installed and generates motion on the CPU. GPU speed and
   motion quality are not verified (#54).
 - **ARDY.** [Partial forecasts](evaluation/experiments/ardy_partial_velocity_v1/README.md) at seed 42 gave the lowest torso error at 50% and the lowest roll at [O](evaluation/experiments/ardy_online_visitor_v1/README.md). No continuous wave. Live control remains untested.

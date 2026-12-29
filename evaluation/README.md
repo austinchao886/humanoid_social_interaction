@@ -476,6 +476,29 @@ For an exhibit-centered invitation sweep, prepare the [semicircle cases](experim
 
 Other single-skill demonstrations can use the same `demonstration_reference` setting with their own recorded skill ID. From the provisioned host workspace root run `bash evaluation/run_files/evaluate.sh --config path/to/scenario.yaml`. The generic review writes `demonstration.mp4`. An `invite_to_exhibit` review additionally requires a left/right turn side and `record_footfalls: true`, and writes the existing `invite_to_exhibit.mp4` and `invite_metrics.json`. Capture-only runs end after recording.
 
+### Evaluate a learned exhibit presentation
+
+Start at the workspace root on the simulation host with the [trained presentation
+checkpoint](../motion_models/README.md#train-the-fixed-exhibit-presentation) and the provisioned
+reception scene. Generate the ten XML and YAML pairs and run a full example.
+
+```bash
+python3 -m evaluation.scripts.presentation_trials --output evaluation/outputs/present_exhibit_v1/cases
+EVALUATION_GPU=0 bash evaluation/run_files/evaluate.sh --config evaluation/outputs/present_exhibit_v1/cases/left_middle.yaml
+```
+
+These scripted trials use `standing_hand_policy`, `capture_only` and `record_footfalls`.
+From the same workspace root in the SONIC container with EGL and writable outputs,
+set `trial` to the reported trial directory under `evaluation/outputs` and run
+
+```bash
+python3 -m evaluation.scripts.review_presentation "$trial" --video "$trial/review.mp4"
+```
+
+Expect `handshake_scores.json`, `presentation_metrics.json` and a two-view rendering of
+measured poses. Omit `--video` to rescore without rendering. The [experiment](experiments/present_exhibit_v1/README.md)
+lists the unseen stations, interrupt times and matching clips.
+
 ### Evaluate a learned exhibit invitation
 
 In the pinned SONIC Python environment, from the workspace root, generate the ten scene/config pairs. This writes geometry and scoring targets under `evaluation/outputs/invite_direction_cases/`. The runner reads the exhibit from the scene and gives its planar position to the policy at skill entry.

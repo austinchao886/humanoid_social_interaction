@@ -11,6 +11,13 @@ experiment reports, so they cover only what was written down there.
 
 ## Decisions
 
+### 2026-12-28 — Use one presentation schedule at side stations
+
+The first [presenter](evaluation/experiments/present_exhibit_v1/README.md) uses the 18 approved
+captures, a fixed 16 s schedule and a copy of the 158-input decoder. The 86-input path and
+existing standing weights stay frozen. A longer return when interrupted reduced peak wrist
+travel during pointing on both sides. New gesture sequences and speech timing remain open.
+
 ### 2026-12-28: Hold seed 42 fixed for the first causal ARDY comparison
 
 The owner selected [L](evaluation/experiments/ardy_dynamic_visitor_v1/README.md)
