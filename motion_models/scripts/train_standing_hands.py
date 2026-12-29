@@ -10,7 +10,7 @@ import torch
 from torch.nn import functional as F
 
 from common.scripts.config import read_yaml_config
-from common.scripts.json_files import write_json
+from common.scripts.json_files import read_json, write_json
 from motion_models.scripts.train_masked_flow import digest
 from motion_models.scripts.masked_flow import pelvis_angles
 from motion_models.scripts.standing_hands import HAND_SKILLS, HandDecoder, features, visitor_local_xy
@@ -31,7 +31,7 @@ def read_split(dataset, split, names, neutral, *, mask_visitor_xy=False):
         metadata = root / row["metadata_path"]
         if digest(path) != row["trajectory_sha256"] or digest(metadata) != row["metadata_sha256"]:
             raise ValueError("Training data hash changed")
-        meta = json.loads(metadata.read_text())
+        meta = read_json(metadata)
         if row["group_id"] != meta["group_id"] or split != meta["provenance"]["parameters"]["original_split"]:
             raise ValueError("Selection differs from the original source grouping or split")
         with np.load(path, allow_pickle=False) as ep:

@@ -5,6 +5,7 @@ import torch
 from torch import nn
 
 from motion_models.scripts.masked_flow import pelvis_angles, wrap
+from motion_models.scripts.presentation import CUES, PRESENT, presentation_input, schedule
 from motion_models.scripts.masked_inference import MaskedReferencePolicy, Reference
 
 HAND_SKILLS = ("offer_handshake", "retract_hand", "wait_neutral")
@@ -25,7 +26,15 @@ def features(
 ):
     """Use only state available at the replan and latched at the actual intention change."""
     t = np.atleast_1d(elapsed)
-    if skill == INVITE:
+    if skill == PRESENT:
+        direction = np.asarray(invite_direction)
+        if direction.shape != (2,) or not np.isclose(np.linalg.norm(direction), 1):
+            raise ValueError("Presentation requires a unit exhibit direction")
+        code = np.r_[3., direction]
+        context = 1. if direction[1] > 0 else -1.
+        visitor_local = np.zeros(2)
+        clock = schedule(t)
+    elif skill == INVITE:
         if turn_side not in ("left", "right") or np.shape(invite_direction) != (2,) or not np.isclose(np.linalg.norm(invite_direction), 1):
             raise ValueError("Invitation requires a unit exhibit direction and a turn side")
         # A distinct tag reuses the old skill-code slots. Visitor XY stays zero.
@@ -116,7 +125,7 @@ class StandingHandPolicy:
         self.gesture_entry = None
         self.tick = -1
         self.onset = 0
-        self.mask_visitor_xy = spec["mask_visitor_xy"] if spec.get("version", 1) in (2, 3) else False
+        self.mask_visitor_xy = spec["mask_visitor_xy"] if spec.get("version", 1) in (2, 3, 4) else False
         self.waist_yaw = list(joint_names).index("waist_yaw_joint") if self.mask_visitor_xy else None
         self.mean = spec["mean"].numpy()
         self.scale = spec["scale"].numpy()
@@ -134,6 +143,12 @@ class StandingHandPolicy:
         self.decoder_skills = tuple(spec.get("skills", HAND_SKILLS))
         if INVITE in self.decoder_skills:
             self.masks[INVITE] = ["robot_state", "current_skill", "exhibit_direction"]
+        if PRESENT in self.decoder_skills:
+            with torch.random.fork_rng(devices=[]):
+                self.presenter = HandDecoder(len(self.mean))
+            self.presenter.load_state_dict(spec["present_weights"])
+            self.presenter.eval()
+            self.masks[PRESENT] = ["robot_state", "current_skill", "exhibit_direction", "gesture_phase"]
         self.wave_observation = None
 
     def warmup(self, tick, root, joints):
@@ -157,19 +172,30 @@ class StandingHandPolicy:
         if skill != self.active_skill:
             self.from_wave = self.active_skill == "wave_greet"
             target = self.last.copy()
+            self.transition_ticks = 0
+            if PRESENT in (skill, self.active_skill):
+                self.present_entry = self.last.copy()
+                interrupted = (self.active_skill == PRESENT and skill == "wait_neutral"
+                               and self.tick - self.onset < round(50 * CUES[-1][0]))
+                self.transition_ticks = 80 if interrupted else 40
             if self.mask_visitor_xy and skill in HAND_SKILLS:
-                if self.active_skill not in HAND_SKILLS:
+                if self.active_skill == PRESENT:
+                    self.held_heading = self.exhibit_heading
+                    self.held_waist = self.present_waist
+                elif self.active_skill not in HAND_SKILLS:
                     self.held_heading = pelvis_angles(state["root_pose"][3:7])[2]
                     self.held_waist = q[self.waist_yaw]
                 # Standing demonstrations were captured facing forward. Present the previous
                 # reference in the entry heading frame, including at later hand-to-hand switches.
                 target[31] = wrap(target[31] - self.held_heading)
-            if skill == INVITE:
+            if skill in (INVITE, PRESENT):
+                if skill == PRESENT:
+                    self.present_waist = q[self.waist_yaw]
                 self.invite_direction = exhibit_direction(state["root_pose"], exhibit_xy)
                 # Pick the shorter turn in the entry frame. An exact rear tie goes right.
                 self.invite_side = "left" if self.invite_direction[1] > 1e-7 else "right"
-                self.invite_heading = pelvis_angles(state["root_pose"][3:7])[2]
-                target[31] = wrap(target[31] - self.invite_heading)
+                self.exhibit_heading = pelvis_angles(state["root_pose"][3:7])[2]
+                target[31] = wrap(target[31] - self.exhibit_heading)
             self.active_skill = skill
             self.onset = self.tick
             self.anchor = (q.copy(), dq.copy(), target)
@@ -189,14 +215,19 @@ class StandingHandPolicy:
                 local = visitor_local_xy(
                     state["root_pose"], state["visitor_xy"], mask_visitor_xy=self.mask_visitor_xy
                 )
-                condition = dict(invite_direction=self.invite_direction, turn_side=self.invite_side) if skill == INVITE else {}
+                condition = dict(invite_direction=self.invite_direction, turn_side=self.invite_side) if skill in (INVITE, PRESENT) else {}
                 x = features(skill, (frames - self.onset) / 50.0, q, dq, *self.anchor, local, self.from_wave, **condition)
-                plan = (
-                    self.net(torch.from_numpy(decoder_input(x, self.mean, self.scale, skill == INVITE))).numpy() * self.output_scale
-                    + self.output_mean
-                )
-                if skill == INVITE:
-                    plan[:, 31] += self.invite_heading
+                if skill == PRESENT:
+                    model = self.presenter
+                    inputs = presentation_input(x, self.mean, self.scale)
+                else:
+                    model = self.net
+                    inputs = decoder_input(x, self.mean, self.scale, skill == INVITE)
+                plan = model(torch.from_numpy(inputs)).numpy() * self.output_scale + self.output_mean
+                if skill == PRESENT:
+                    plan[:, 31] = self.exhibit_heading
+                elif skill == INVITE:
+                    plan[:, 31] += self.exhibit_heading
                 elif self.mask_visitor_xy:
                     plan[:, 31] = self.held_heading
                     plan[:, self.waist_yaw] = self.held_waist
@@ -209,6 +240,11 @@ class StandingHandPolicy:
                     u = np.clip((frames - self.onset) / 50.0, 0.0, 1.0)[:, None]
                     blend = u**3 * (10.0 - 15.0 * u + 6.0 * u**2)
                     plan = self._blend_plans(old, plan, blend)
+            # A mid-point interruption can start with an extended arm and a rotated waist.
+            if self.transition_ticks and skill in self.decoder_skills and first < self.onset + self.transition_ticks:
+                u = np.clip((frames - self.onset) / self.transition_ticks, 0., 1.)[:, None]
+                old = np.broadcast_to(self.present_entry, plan.shape)
+                plan = self._blend_plans(old, plan, u**3 * (10. - 15. * u + 6. * u**2))
             if self.plan is not None:
                 ix = np.clip(frames - self.first, 0, len(self.plan) - 1)
                 # Short publication overlap; the learned decoder generates the entire handoff motion.
@@ -234,9 +270,12 @@ class StandingHandPolicy:
 def load_standing_policy(checkpoint, names, limits):
     state = torch.load(checkpoint, map_location="cpu", weights_only=True)
     spec = state["standing_hands"]
-    expected = HAND_SKILLS + (INVITE,) if spec["version"] == 3 else HAND_SKILLS
-    if (spec["version"] not in (1, 2, 3) or tuple(spec["skills"]) != expected
-            or (spec["version"] == 3 and spec.get("mask_visitor_xy") is not True)):
+    version = spec["version"]
+    expected = {1: HAND_SKILLS, 2: HAND_SKILLS, 3: HAND_SKILLS + (INVITE,),
+                4: HAND_SKILLS + (INVITE, PRESENT)}
+    if (tuple(spec["skills"]) != expected.get(version)
+            or (version in (3, 4) and spec.get("mask_visitor_xy") is not True)
+            or (version == 4 and ("present_weights" not in spec or len(spec["mean"]) != 158))):
         raise ValueError("Unsupported standing skill decoder")
     return StandingHandPolicy(
         MaskedReferencePolicy(checkpoint, names, limits, "wave_greet"), state["standing_hands"], names
