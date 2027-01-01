@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from evaluation.scripts.visitor_tracking_metrics import activity, angular_error, draw_compass, tracking
+from evaluation.scripts.visitor_tracking_metrics import activity, angular_error, draw_compass, raised_ranges, tracking
 
 
 class TrackingTests(unittest.TestCase):
@@ -25,3 +25,10 @@ class TrackingTests(unittest.TestCase):
         view = np.zeros((448, 640, 3), dtype=np.uint8)
         draw_compass(view, 45, -45)
         self.assertTrue(view.any())
+
+    def test_lowered_samples_do_not_inflate_wrist_range(self):
+        times = np.arange(4) / 25
+        lateral = np.array([0., .04, .20, .01])
+        heights = np.array([0., -.10, -.11, -.20])
+        np.testing.assert_allclose(raised_ranges(times, lateral, heights), .04)
+        self.assertEqual(activity(times, lateral, heights), 0)

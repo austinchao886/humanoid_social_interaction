@@ -359,3 +359,20 @@ CUDA_VISIBLE_DEVICES=0 HF_HUB_OFFLINE=1 LOCAL_CACHE=true bash motion_models/run_
 
 Expect 21 updates with 52 predicted headings each. The simulated visitor
 continues at the original speed regardless of this scale.
+
+### ARDY demonstration export
+
+On the Linux host from the workspace root, with the ARDY environment and a
+saved 25 Hz Q25 folder (see [Experiment R](../evaluation/experiments/ardy_sonic_tracking_v1/README.md)):
+
+```bash
+e=evaluation/outputs/ardy_sonic_tracking_v1
+~/.local/share/humanoid_motion_ws/ardy/bin/python -m motion_models.scripts.ardy_reference \
+  "$e/Q25/motion.npz" "$e/reference.npz" --skill wave_greet
+```
+
+The destination must be new. The converter retains named joint order, linearly
+interpolates positions and rates, and uses SLERP on world pelvis quaternions.
+The last 20 ms sample holds the last pose with zero joint rates. Expect 500
+rows for 10 seconds. The tracker receives orientation and joints only.
+Evaluation verifies the converted reference against the original via resample().

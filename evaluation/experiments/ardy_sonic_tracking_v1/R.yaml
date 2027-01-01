@@ -1,0 +1,10 @@
+demonstration_reference: evaluation/outputs/ardy_sonic_tracking_v1/reference.npz
+scene: execution_backend/sim/scenes/g1_visitor.xml
+record_footfalls: true
+duration_s: 10
+skills:
+  - {time_s: 0, skill: wave_greet}
+visitor:
+  position_xy_m: [2, 2]
+  position_keyframes_m: [[0, 2, 2], [1, 2, 2], [9, 2, -2], [10, 2, -2]]
+  yaw_keyframes_deg: [[0, 225], [1, 225], [3, 206.565], [5, 180], [7, 153.435], [9, 135]]
