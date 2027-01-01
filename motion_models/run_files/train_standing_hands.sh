@@ -10,6 +10,9 @@ module=motion_models.scripts.train_standing_hands
 if [[ "${1:-}" == "--invite" ]]; then
     shift
     module=motion_models.scripts.train_invite_direction
+elif [[ "${1:-}" == "--present" ]]; then
+    shift
+    module=motion_models.scripts.train_present_exhibit
 fi
 readarray -t profile < <(python3 -c 'from common.scripts.config import read_yaml_config
 from pathlib import Path

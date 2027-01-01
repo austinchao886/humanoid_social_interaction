@@ -1,0 +1,44 @@
+{
+  "settings": {
+    "prior": "motion_models/outputs/invite_direction_v1/checkpoint.pt",
+    "collection": "data_collection/data/processed/present_exhibit/present_exhibit_stations_v1",
+    "rehearsal": "data_collection/data/datasets/standing_gesture_switches_v2",
+    "invitations": "data_collection/data/processed/invite_to_exhibit/invite_semicircle_v1",
+    "seed": 26,
+    "updates": 9000,
+    "learning_rate": 0.001,
+    "expected_episodes": 18
+  },
+  "episodes": [
+    "L6_C",
+    "L6_L",
+    "L6_R",
+    "L8_C",
+    "L8_L",
+    "L8_R",
+    "L9_C",
+    "L9_L",
+    "L9_R",
+    "R6_C",
+    "R6_L",
+    "R6_R",
+    "R8_C",
+    "R8_L",
+    "R8_R",
+    "R9_C",
+    "R9_L",
+    "R9_R"
+  ],
+  "source_groups": [
+    "present_show2_mirrored_geometry_v1"
+  ],
+  "train_joint_mae_rad": 0.002928650937974453,
+  "frozen_prior_verified": true,
+  "prior_sha256": "d2f6108325eb345a82be051747c53e7ed63d940355d89e8d13d75edb91d1ca1a",
+  "checkpoint_sha256": "1b5292bb3b69bbd835d0c5bd03ace4b847eabe339963dfa374c21e5d9ef79362",
+  "manifests": {
+    "collection": "08ea7fe7b1f7ffc6d07beb54f5ce44f25919a1999a28b97649b0c61abd4d211d",
+    "rehearsal": "582c4577e5e28aa4f7be2da2a3cc678afe262e0c0461726732a5f614c7d255dc",
+    "invitations": "26669c5f5d8495b962ed5bd4dee84dedfa361bed50df2798e888de7cd379585c"
+  }
+}

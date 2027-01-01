@@ -1,0 +1,8 @@
+prior: motion_models/outputs/invite_direction_v1/checkpoint.pt
+collection: data_collection/data/processed/present_exhibit/present_exhibit_stations_v1
+rehearsal: data_collection/data/datasets/standing_gesture_switches_v2
+invitations: data_collection/data/processed/invite_to_exhibit/invite_semicircle_v1
+seed: 26
+updates: 9000
+learning_rate: 0.001
+expected_episodes: 18
