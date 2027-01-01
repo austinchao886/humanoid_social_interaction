@@ -131,14 +131,16 @@ def prepare_trial(path, scenario, checkpoint, pilot_route=None, yield_route=None
     if not math.isfinite(duration) or duration <= 0:
         raise ValueError("duration_s must be positive")
     skills = settings["skills"]
-    validate_timeline([entry["time_s"] for entry in skills], duration, "skills")
+    # Only the last request in a validated exhibit sequence is driven by measured settling.
+    timed = skills[:-1] if "exhibit_sequence" in settings else skills
+    validate_timeline([entry["time_s"] for entry in timed], duration, "skills")
     demo = settings.get("demonstration_reference")
     if settings.get("invite_evaluation") and (
         not settings.get("standing_hand_policy") or demo or settings.get("capture_only")
         or skills != [{"time_s": 0, "skill": "invite_to_exhibit"}]
     ):
         raise ValueError("Invitation scoring requires a checkpoint-driven, single-skill invitation")
-    if "planner_lead" in settings:
+    if "planner_lead" in settings or "exhibit_sequence" in settings:
         from evaluation.scripts.planner_lead import validate_lead
 
         if checkpoint is not None or pilot_route or yield_route or approach_feedback:
@@ -188,7 +190,7 @@ def prepare_trial(path, scenario, checkpoint, pilot_route=None, yield_route=None
             raise ValueError("Each handoff must land on a 0.2 s publication boundary")
     elif any(entry["skill"] not in {*GESTURES, "approach_visitor"} for entry in skills):
         raise ValueError("Unknown checkpoint skill in schedule")
-    if skills[-1]["time_s"] >= duration:
+    if timed[-1]["time_s"] >= duration:
         raise ValueError("Each skill needs a supported name and time before the end of the trial")
     if not planner:
         validate_visitor(settings["visitor"], duration)
