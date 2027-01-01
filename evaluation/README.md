@@ -531,6 +531,21 @@ done
 
 Each trial writes a measured full-body and foot-view movie, a 200 Hz contact trace and `invite_metrics.json`. An empty `failures` array means the trial met every demonstration acceptance threshold. [Angles, radii and measured results](experiments/invite_direction_policy_v1/README.md).
 
+### Invite, lead and present in one session
+
+On the provisioned Linux host at the workspace root, use the `present_exhibit_v1` checkpoint
+at the path below. Run the full sequence with
+
+```bash
+EVALUATION_GPU=0 bash evaluation/run_files/evaluate.sh --config evaluation/experiments/exhibit_sequence_v1/steady.yaml
+```
+
+The `exhibit_sequence` option selects the standing handoff. Use `direct.yaml` to shorten it
+or `beckon.yaml` for a delayed visitor. The final skill waits for measured settling at the
+station. Check `trial.json` for the `finish` phase after presentation, the actual native
+motion sequence and the contact checks in `visit_metrics.json`. Follow the
+[replay instructions](experiments/exhibit_sequence_v1/README.md) to render both views.
+
 ### Lead to the exhibit with an optional beckon
 
 From the provisioned Linux host workspace root, place the experimental `present_exhibit_v1`

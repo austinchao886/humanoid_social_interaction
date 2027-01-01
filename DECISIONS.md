@@ -11,6 +11,13 @@ experiment reports, so they cover only what was written down there.
 
 ## Decisions
 
+### 2027-01-01 — Keep the invite, lead and present sequence for v1
+
+The owner considers the [continuous MuJoCo sequence](evaluation/experiments/exhibit_sequence_v1/README.md)
+acceptable for the first version. Retain both recorded handoffs. Replaying the measured-pose
+warmup reduced wrist excursions in these runs and added about 2.7 seconds. No production
+handoff setting was selected.
+
 ### 2027-01-01 — Let SONIC swing the arms while leading
 
 For the [first lead preview](evaluation/experiments/lead_exhibit_preview_v1/README.md), the owner
