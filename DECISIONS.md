@@ -17,6 +17,13 @@ The owner preferred [Q25](evaluation/experiments/ardy_partial_velocity_v1/README
 visually and selected its seed 42 trajectory for [Experiment R](evaluation/experiments/ardy_sonic_tracking_v1/README.md).
 Reusing the recorded trajectory separates SONIC tracking from inference timing.
 
+### 2026-12-28: Share the greeting wave with goodbye
+
+The owner chose to reuse the greeting motion for the first goodbye. Keep `wave_goodbye`
+as a separate command so the reception sequence and trial records distinguish arrival
+from departure. Both use the same learned wave, mask and timing. Switching between
+these IDs keeps the wave in progress. [Departure trials and controls](evaluation/experiments/wave_goodbye_v1/README.md).
+
 ### 2026-12-28: Hold seed 42 fixed for the first causal ARDY comparison
 
 The owner selected [L](evaluation/experiments/ardy_dynamic_visitor_v1/README.md)

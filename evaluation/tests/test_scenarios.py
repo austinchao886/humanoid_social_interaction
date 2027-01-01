@@ -55,6 +55,25 @@ class ScenarioTests(unittest.TestCase):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 visitor_position_keyframes({**visitor, "position_keyframes_m": invalid}, 5)
 
+    def test_goodbye_works_with_both_policy_routes_and_keeps_its_id(self):
+        configs = ROOT / "evaluation/experiments/wave_goodbye_v1"
+        with tempfile.TemporaryDirectory() as folder:
+            previous = os.getcwd()
+            try:
+                os.chdir(folder)
+                for name in ("straight", "left", "right", "turn", "single"):
+                    trial = prepare_trial(configs / f"{name}.yaml", None, None)
+                    settings = load_settings(trial / "scenario.yaml")
+                    skills = [entry["skill"] for entry in settings["skills"]]
+                    if name == "single":
+                        self.assertEqual(review_mode(settings), "poster_single")
+                        self.assertEqual(skills, ["wave_goodbye"])
+                    else:
+                        self.assertEqual(review_mode(settings), "poster_standing")
+                        self.assertEqual(skills, ["wait_neutral", "wave_goodbye", "wait_neutral"])
+            finally:
+                os.chdir(previous)
+
     def test_invitation_accepts_turn_side_for_a_shared_rear_scene(self):
         configs = ROOT / "evaluation/experiments/invite_rear_90_v1"
         with tempfile.TemporaryDirectory() as folder:

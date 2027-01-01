@@ -6,7 +6,7 @@ On the Linux workstation host, start from the workspace root. A manual or script
 
 - A compatible checkpoint on disk. The default is `motion_models/outputs/masked_wave_beckon_v1/checkpoint.pt`.
 - The pinned SONIC image from [the Docker profile](../docker/config/config.yaml), its vendor runtime files, and Docker GPU access (default GPU 1; select another with `EVALUATION_GPU`). H.264 export uses the local `social-motion/kimodo:1aece8c-workspace-v2` image.
-- For two-skill gesture checkpoints, provision the gesture scoring data. The [wave and beckon manifest](../data_collection/data/datasets/wave_greet_beckon_recovery_v2/manifest.jsonl) is tracked in Git. Provision the episode metadata and trajectory arrays it references under `data_collection/data/processed/multi_skill/wave_greet_beckon_recovery_v2/`. Before MuJoCo or SONIC starts, the evaluation two-skill worker reads the metadata and prepares its posture reference from the single-skill, non-recovery episodes. Both skills need usable training and validation examples. If data is missing, the worker reports the path. Listing scenarios and rendering a saved trajectory work independently of this dataset.
+- For gesture-only trials that use the posture classifier, provision the gesture scoring data. The [wave and beckon manifest](../data_collection/data/datasets/wave_greet_beckon_recovery_v2/manifest.jsonl) is tracked in Git. Provision the episode metadata and trajectory arrays it references under `data_collection/data/processed/multi_skill/wave_greet_beckon_recovery_v2/`. Before MuJoCo or SONIC starts, the gesture worker reads the metadata and prepares its posture reference from the single-skill, non-recovery episodes. Both skills need usable training and validation examples. If data is missing, the worker reports the path. Listing scenarios and rendering a saved trajectory work independently of this dataset.
 - A standing clip. The default directory is `evaluation/assets/standing/greet26-v1-front`, which Git ignores; provision the complete `greet26-v1-front` clip directory there. For a different clip, export `EVALUATION_STAND_CLIP=/absolute/path/to/clip` in the host shell before launching the console or scripted trial. Point it to the complete clip directory. The launcher checks for `body_pos.csv` before creating a scripted trial.
 
 When the default standing clip or SONIC vendor directory is absent from a task worktree, the launcher uses the corresponding files from `HUMANOID_MAIN_CHECKOUT` (default `~/Documents/humanoid_motion_ws`) as read-only mounts. Use a main checkout provisioned at the same SONIC gitlink, or explicitly set `EVALUATION_STAND_CLIP` and `APPROACH_VENDOR`.
@@ -62,10 +62,23 @@ an SSH tunnel to the workstation open and visit the same URL:
 ssh -S none -o ExitOnForwardFailure=yes -N -L 127.0.0.1:8767:127.0.0.1:8767 adcspublicrobot-codex
 ```
 
-1. Select a checkpoint and press **開始試跑**. Evaluation probes each checkpoint with the existing Motion Models loaders. Select `standing_visitor_mask_v3/checkpoint.pt` for five skills and an initial `wait_neutral` hold. The default `masked_wave_beckon_v1` starts with a wave and offers two gestures. When using an external vendor checkout, export `APPROACH_VENDOR=/absolute/path/to/GR00T-WholeBodyControl` before launching the console. Discovery and simulation use the same vendor checkout.
+1. Select a checkpoint and press **開始試跑**. Evaluation probes each checkpoint with the existing Motion Models loaders. Select `standing_visitor_mask_v3/checkpoint.pt` for six skills and an initial `wait_neutral` hold. The default `masked_wave_beckon_v1` starts with a wave and offers three commands for two learned gestures. When using an external vendor checkout, export `APPROACH_VENDOR=/absolute/path/to/GR00T-WholeBodyControl` before launching the console. Discovery and simulation use the same vendor checkout.
 2. Wait for **操作中**. Hold **W/S** for world +X/−X and **A/D** for +Y/−Y. **Q/E** turn the visitor left/right independently of position. The on-screen buttons work the same way. For an exact pose, enter x and y in metres and world yaw in degrees; zero faces +X. Use **套用位置與朝向**. Keyboard shortcuts operate outside text fields.
-3. Use the visible skill buttons or number keys. **1** selects `wave_greet`, **2** selects `beckon`. Standing checkpoints also provide **3** for `offer_handshake`, **4** for `retract_hand` and **5** for `wait_neutral`. To inspect beckon → neutral, let G1 settle, press **2**, wait for the measured gesture, then press **5** mid-motion. The skill indicator shows the model's accepted command.
-4. Press **結束並儲存**. Standing trials link the H.264 video (`handshake_sequence.mp4`), per-segment scores (`handshake_scores.json`) and measured full-body trajectory. The scores include the preceding skill and both wrists' settling time for returns to neutral. Two-skill trials link the gesture video, wrist plot, CSV, scores and trajectory. Reopen saved runs in **試跑紀錄**. Closing the tab releases movement keys and leaves the current trial available to resume or stop.
+3. Use the visible skill buttons or number keys. **1** selects `wave_greet`, **2** selects `beckon` and **6** selects `wave_goodbye`. Standing checkpoints also provide **3** for `offer_handshake`, **4** for `retract_hand` and **5** for `wait_neutral`. To inspect beckon → neutral, let G1 settle, press **2**, wait for the measured gesture, then press **5** mid-motion. The skill indicator shows the model's accepted command.
+4. Press **結束並儲存**. Standing trials link the H.264 video (`handshake_sequence.mp4`), per-segment scores (`handshake_scores.json`) and measured full-body trajectory. The scores include the preceding skill and both wrists' settling time for returns to neutral. Gesture-only trials link the gesture video, wrist plot, CSV, scores and trajectory. Reopen saved runs in **試跑紀錄**. Closing the tab releases movement keys and leaves the current trial available to resume or stop.
+
+### Review a departure
+
+On the simulation host, run this from the workspace root with `standing_visitor_mask_v3` available.
+
+```bash
+bash evaluation/run_files/evaluate.sh --config evaluation/experiments/wave_goodbye_v1/turn.yaml
+```
+
+In `handshake_sequence.mp4`, check that the active command changes from `wait_neutral` to
+`wave_goodbye` at 3.4 s and back at 12.4 s. In `handshake_scores.json`, inspect the
+wave's mean and peak facing error and the final neutral segment's wrist settling time.
+[All paths, greeting control and direct ID change](experiments/wave_goodbye_v1/README.md).
 
 ## Run a scripted scenario
 

@@ -6,10 +6,12 @@ import unittest
 import numpy as np
 
 from common.scripts.config import read_yaml_config
+from common.scripts.json_files import write_json
 from common.scripts.workspace import WORKSPACE_ROOT
 from evaluation.scripts.handshake_capture import HandshakeCapture
 from evaluation.scripts.handshake_sequence import HandshakeSequence
 from evaluation.scripts.score_handshake import rise_latency
+from evaluation.scripts.score_standing_hands import score as score_standing
 from evaluation.scripts.inspect_trial import beckon_scores
 from evaluation.scripts.standing_hand_collection import schedule
 from motion_models.scripts.masked_inference import Reference
@@ -120,6 +122,36 @@ class HandshakeTests(unittest.TestCase):
         self.assertIsNone(policy.wave_observation)
         np.testing.assert_array_equal(ref.pose, np.zeros(32))
 
+    def test_standing_score_uses_executed_goodbye_motion_and_neutral_return(self):
+        settings = read_yaml_config(WORKSPACE_ROOT / "evaluation/experiments/wave_goodbye_v1/left.yaml")
+        times = np.arange(850) / 50
+        waving = (times >= 3.4) & (times < 12.4)
+        skills = np.where(waving, "wave_goodbye", "wait_neutral")
+        right = np.zeros((len(times), 3))
+        right[waving, 1] = .12 * np.sin(2 * np.pi * (times[waving] - times[waving][0]))
+        right[waving, 2] = .4
+        torso = np.where(waving, np.deg2rad(10.), 0.)
+        visitor = np.tile([1., 0., np.pi], (len(times), 1))
+        targets = np.zeros((len(times), 32))
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            write_json(folder / "trial.json", {"settings": settings})
+            np.savez(folder / "synchronized.npz", time_s=times, skill=skills, target32=targets,
+                     response32=targets, visitor_contact=np.zeros(len(times)))
+            np.savez(folder / "executed_trajectory.npz", accepted_skill=skills, qpos=targets,
+                     visitor_xy_yaw=visitor, torso_yaw=torso, both_feet_supported=np.ones(len(times)),
+                     right_wrist_xyz_torso_m=right, left_wrist_xyz_torso_m=np.zeros_like(right),
+                     right_wrist_height_above_shoulder_m=right[:, 2] - .4)
+
+            _, wave, neutral = score_standing(folder)["segments"]
+
+        self.assertEqual(wave["skill"], "wave_goodbye")
+        self.assertEqual(wave["wave"]["complete_cycles"], 8)
+        self.assertAlmostEqual(wave["peak_facing_error_deg"], 10.)
+        self.assertAlmostEqual(wave["mean_facing_error_deg"], 10.)
+        self.assertEqual(neutral["previous_skill"], "wave_goodbye")
+        self.assertEqual(neutral["both_wrists_settled_within_3cm_s"], 0.)
+
     def test_same_clock_joins_publication_to_measured_response_and_rejects_a_gap(self):
         capture = HandshakeCapture()
         state = SimpleNamespace(joints=np.ones(29), joint_velocities=np.zeros(29), physics_time_s=5.,
@@ -128,12 +160,13 @@ class HandshakeTests(unittest.TestCase):
         window = dict(first_frame=175, joint_pos_rad=np.tile(np.arange(3)[:, None], (1, 29)),
                       joint_vel_rad_s=np.zeros((3, 29)), root_quat_wxyz=np.tile([1, 0, 0, 0], (3, 1)))
         with TemporaryDirectory() as tmp:
-            for i in range(2):
-                capture.command(i, "wait_neutral", np.zeros(86), 175+i, state, window if i == 0 else None)
+            for i, skill in enumerate(("wait_neutral", "wave_goodbye")):
+                capture.command(i, skill, np.zeros(86), 175+i, state, window if i == 0 else None)
                 state.physics_time_s += .02
                 capture.response(state, False)
             capture.save(Path(tmp), list(map(str, range(29))))
             with np.load(Path(tmp) / "synchronized.npz") as data:
+                np.testing.assert_array_equal(data["wave_model_active"], [False, True])
                 np.testing.assert_array_equal(data["target32"][:, 0], [0, 1])
                 np.testing.assert_allclose(data["measured32"][1], data["response32"][0])
             capture.rows["response_physics_time_s"][0] += .02

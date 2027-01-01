@@ -13,6 +13,9 @@ from common.scripts.workspace import WORKSPACE_ROOT as ROOT
 
 CONFIG = ROOT / "evaluation/config/config.yaml"
 SCENARIOS = CONFIG.parent / "scenarios"
+WAVE_SKILLS = ("wave_greet", "wave_goodbye")
+GESTURES = (*WAVE_SKILLS, "beckon")
+STANDING_SKILLS = (*GESTURES, "offer_handshake", "retract_hand", "wait_neutral")
 
 
 def scenario_names():
@@ -144,7 +147,7 @@ def prepare_trial(path, scenario, checkpoint, pilot_route=None, yield_route=None
     elif settings.get("standing_hand_policy"):
         if "handshake_demo" in settings or "paired_probe" in settings:
             raise ValueError("A learned standing trial must use the checkpoint alone")
-        allowed = {"wave_greet","beckon","offer_handshake","retract_hand","wait_neutral"}
+        allowed = set(STANDING_SKILLS)
         if settings.get("invite_evaluation"):
             from evaluation.scripts.invite_semicircle import target_turn_deg
 
@@ -173,7 +176,7 @@ def prepare_trial(path, scenario, checkpoint, pilot_route=None, yield_route=None
         if any(not math.isclose(entry["time_s"] * 5, round(entry["time_s"] * 5), abs_tol=1e-8)
                for entry in skills):
             raise ValueError("Each handoff must land on a 0.2 s publication boundary")
-    elif any(entry["skill"] not in {"wave_greet", "beckon", "approach_visitor"} for entry in skills):
+    elif any(entry["skill"] not in {*GESTURES, "approach_visitor"} for entry in skills):
         raise ValueError("Unknown checkpoint skill in schedule")
     if skills[-1]["time_s"] >= duration:
         raise ValueError("Each skill needs a supported name and time before the end of the trial")

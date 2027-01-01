@@ -23,11 +23,11 @@ def list_compatible_checkpoints(required_skills, *, root=ROOT, scene=None):
     """Return workspace-relative paths accepted by the masked G1 inference policy."""
     from execution_backend.sim.scripts.g1_simulation import read_joint_layout
     from motion_models.scripts.masked_flow import LABELS
-    from motion_models.scripts.masked_inference import MaskedReferencePolicy
+    from motion_models.scripts.masked_inference import MaskedReferencePolicy, model_skill
     from motion_models.scripts.standing_hands import HAND_SKILLS, INVITE, load_standing_policy
 
     skills = sorted(set(required_skills))
-    if not skills or any(skill not in {*LABELS, *HAND_SKILLS, INVITE} for skill in skills):
+    if not skills or any(model_skill(skill) not in {*LABELS, *HAND_SKILLS, INVITE} for skill in skills):
         return []
 
     names, limits = read_joint_layout(root, scene)

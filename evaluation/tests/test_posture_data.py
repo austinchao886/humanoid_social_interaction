@@ -64,6 +64,11 @@ class PostureDataTests(unittest.TestCase):
         np.testing.assert_array_equal(direction, np.ones(14))
         self.assertEqual(accuracy, {"wave_greet": 1.0, "beckon": 1.0})
 
+    def test_greet_to_goodbye_is_not_a_posture_change(self):
+        timeline = [{"time_s": 0., "intent": "wave_greet"}, {"time_s": 1., "intent": "wave_goodbye"}]
+        rows = switch_latencies({"time_s": np.arange(100) / 50}, None, None, timeline)
+        self.assertEqual(rows, [{"at_s": 1., "posture_latency_s": None, "status": "not_applicable"}])
+
     def test_switch_latency_reads_trial_arms_by_name(self):
         reordered = tuple(reversed(G1_JOINT_NAMES))
         times = np.arange(200) / 50

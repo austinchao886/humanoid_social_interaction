@@ -67,6 +67,7 @@ class WebConsoleTests(unittest.TestCase):
             self.assertEqual(settings["skills"], [{"time_s": 0, "skill": initial}])
             self.assertEqual(read_json(folder / "control.json")["skill"], initial)
             write_json(folder / "live.json", {"time_s": 1})
+            self.assertIn("wave_goodbye", skills)
             for skill in skills:
                 console.control(run, "skill", {"skill": skill})
                 self.assertEqual(read_json(folder / "control.json")["skill"], skill)

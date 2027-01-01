@@ -21,6 +21,7 @@ class ObservationTests(unittest.TestCase):
     def setUpClass(cls):
         config = yaml.safe_load(CONFIG.read_text())
         cls.masks = observation_masks(config["observation_masks"], config["observation_version"])
+        cls.std = np.linspace(0.6, 1.6, 86, dtype=np.float32)
         cls.mean = np.linspace(-12.0, -10.0, 86, dtype=np.float32)
 
     def frame(self, skill, xy, velocity, seconds=7.0):
@@ -70,27 +71,62 @@ class ObservationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 observation_masks({"beckon": invalid}, 2)
 
-    def test_encoder_history_matches_training_on_mask_switches(self):
+    def make_checkpoint(self, masks=None):
         # A synthetic checkpoint exercises the policy's real encoder without claiming a trained approach.
         names = [f"j{i}" for i in range(29)]
-        std = np.linspace(0.6, 1.6, 86, dtype=np.float32)
         checkpoint = {
             "joint_names": names, "obs_dim": 86, "architecture": {"width": 8},
-            "masked_policy": {"version": 2, "masks": self.masks, "heading_rate_deg_s": 32},
+            "masked_policy": {"version": 2, "masks": self.masks if masks is None else masks, "heading_rate_deg_s": 32},
             "weights": WholeBodyFlow(86, 8).state_dict(),
             "intent_arm": IntentArm(np.zeros(14)).state_dict(),
             "initial_pose": torch.zeros(32),
-            "mean_x": torch.tensor(self.mean), "std_x": torch.tensor(std),
+            "mean_x": torch.tensor(self.mean), "std_x": torch.tensor(self.std),
             "mean_y": torch.zeros(32), "std_y": torch.ones(32),
             "reference_processing": {"body_step_rad": 0.08, "arm_step_rad": 0.08},
         }
-        with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / "fixture.pt"
-            torch.save(checkpoint, path)
-            limits = np.tile([-3, 3], (29, 1))
-            with self.assertRaisesRegex(ValueError, "Model heading"):
-                MaskedReferencePolicy(path, names, limits, model_heading_skills=["typo"])
-            policy = MaskedReferencePolicy(path, names, limits, model_heading_skills=["approach_visitor"])
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        path = Path(folder.name) / "fixture.pt"
+        torch.save(checkpoint, path)
+        return path, names, np.tile([-3, 3], (29, 1))
+
+    def test_goodbye_shares_wave_inputs_and_plans_without_restarting_the_wave(self):
+        args = self.make_checkpoint()
+        greet = MaskedReferencePolicy(*args)
+        other = MaskedReferencePolicy(*args, first_skill="wave_goodbye")
+        self.assertNotIn("wave_goodbye", LABELS)
+        self.assertEqual(other.masks["wave_goodbye"], greet.masks["wave_greet"])
+        state = dict(joints=np.zeros(29), joint_velocities=np.zeros(29),
+                     root_pose=np.array([0, 0, 0.8, 1, 0, 0, 0]), root_velocity=np.zeros(6),
+                     torso_yaw=0.)
+        for tick in range(41):
+            skill = "wave_greet" if 12 <= tick < 27 else "wave_goodbye"
+            visitor = [1.25 + tick * .01, np.sin(tick / 20)]
+            baseline = greet.step(skill="wave_greet", visitor_xy=visitor, **state)
+            actual = other.step(skill=skill, visitor_xy=visitor, **state)
+
+            self.assertEqual(other.active_skill, skill)
+            self.assertEqual(other.timeline, greet.timeline)
+            np.testing.assert_array_equal(other.latest_observation, greet.latest_observation)
+            np.testing.assert_array_equal(actual.pose, baseline.pose)
+            if tick % 10 == 0:
+                np.testing.assert_array_equal(actual.future_pose, baseline.future_pose)
+                np.testing.assert_array_equal(actual.future_velocity, baseline.future_velocity)
+
+        self.assertTrue(other.set_skill("beckon", 1.))
+        self.assertFalse(other.set_skill("wave_goodbye", 1.1))
+        self.assertEqual(other.active_skill, "beckon")
+
+    def test_goodbye_requires_a_trained_wave(self):
+        args = self.make_checkpoint({"beckon": self.masks["beckon"]})
+        with self.assertRaisesRegex(ValueError, "wave_goodbye"):
+            MaskedReferencePolicy(*args, first_skill="wave_goodbye")
+
+    def test_encoder_history_matches_training_on_mask_switches(self):
+        args = self.make_checkpoint()
+        with self.assertRaisesRegex(ValueError, "Model heading"):
+            MaskedReferencePolicy(*args, model_heading_skills=["typo"])
+        policy = MaskedReferencePolicy(*args, model_heading_skills=["approach_visitor"])
 
         sample = policy.flow.sample
 
@@ -133,5 +169,5 @@ class ObservationTests(unittest.TestCase):
                 else:
                     self.assertLess(policy.plan[-1, 31], np.pi / 2)
                 rows = np.maximum(i + HISTORY, starts[i])
-                np.testing.assert_allclose(observed[-1], (features[rows] - self.mean) / std,
+                np.testing.assert_allclose(observed[-1], (features[rows] - self.mean) / self.std,
                                            rtol=0, atol=1e-6)

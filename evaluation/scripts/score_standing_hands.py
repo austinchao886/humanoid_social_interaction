@@ -7,6 +7,7 @@ import numpy as np
 
 from common.scripts.json_files import read_json, write_json
 from evaluation.scripts.inspect_trial import beckon_scores, wave_scores
+from evaluation.scripts.scenarios import GESTURES, WAVE_SKILLS
 from evaluation.scripts.score_handshake import rise_latency
 
 
@@ -83,7 +84,7 @@ def score(folder):
                         np.linalg.norm(v[min(i, len(v) - 1), 0] - v[i - 1, 0])
                     ),
                 )
-            if i and skill[i] == "offer_handshake" and skill[i - 1] in ("wave_greet", "beckon"):
+            if i and skill[i] == "offer_handshake" and skill[i - 1] in GESTURES:
                 lower_height = min(wrists[i - 1, 0, 2], center[0, 2])
                 segment["right_dip_below_entry_and_hold_m"] = max(0.0, float(lower_height - wrists[i:j, 0, 2].min()))
                 segment["right_dip_below_offer_m"] = max(0.0, float(center[0, 2] - wrists[i:j, 0, 2].min()))
@@ -107,7 +108,9 @@ def score(folder):
                 segment["both_wrists_settled_within_3cm_s"] = (
                     float(settle * 0.02) if j - i - settle >= 15 else None
                 )
-            if skill[i] == "wave_greet" and j - i > 60:
+            if skill[i] in WAVE_SKILLS and j - i > 60:
+                segment["peak_facing_error_deg"] = float(facing_error[i:j].max())
+                segment["mean_facing_error_deg"] = float(facing_error[i:j].mean())
                 segment["rise_latency_s"] = rise_latency(t[i:j], wrists[i:j, 0, 2], neutral[0, 2])
                 segment["wave"] = wave_scores(
                     t[i:j], wrists[i:j, 0, 1], b["right_wrist_height_above_shoulder_m"][i:j]

@@ -8,6 +8,7 @@ import numpy as np
 
 from data_collection.scripts.common.paths import DATA_COLLECTION_ROOT
 from data_collection.scripts.dataset_episodes import single_skill_measured_episodes
+from evaluation.scripts.scenarios import WAVE_SKILLS
 
 POSTURE_DATASET = "wave_greet_beckon_recovery_v2"
 READOUT_START = 5.
@@ -75,7 +76,8 @@ def switch_latencies(data, midpoint, direction, timeline):
     posture = None
     rows = []
     for idx, event in enumerate(timeline[1:], 1):
-        if "approach_visitor" in (timeline[idx - 1]["intent"], event["intent"]):
+        pair = (timeline[idx - 1]["intent"], event["intent"])
+        if "approach_visitor" in pair or all(skill in WAVE_SKILLS for skill in pair):
             rows.append({"at_s": event["time_s"], "posture_latency_s": None, "status": "not_applicable"})
             continue
         if posture is None:

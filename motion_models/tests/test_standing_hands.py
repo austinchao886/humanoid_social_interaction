@@ -16,7 +16,7 @@ from motion_models.scripts.standing_hands import (
 
 
 class Gesture:
-    masks = {"wave_greet": ["robot_state"]}
+    masks = {"wave_greet": ["robot_state"], "wave_goodbye": ["robot_state"]}
     names = ["waist_yaw_joint"] + [f"joint_{i}" for i in range(28)]
     limits = np.tile([-2.0, 2.0], (29, 1))
     warmup_ticks = 175
@@ -58,6 +58,27 @@ class StandingHandsTests(unittest.TestCase):
                 plans.append(policy.step(skill=skill, joints=q, joint_velocities=q,
                                          root_pose=root, visitor_xy=xy).future_pose)
             np.testing.assert_array_equal(plans[0], plans[1])
+
+    def test_goodbye_keeps_the_wave_transition_into_neutral(self):
+        spec = dict(version=2, mask_visitor_xy=True, mean=torch.zeros(158), scale=torch.ones(158),
+                    output_mean=torch.zeros(32), output_scale=torch.ones(32), weights=HandDecoder(158).state_dict())
+        root = np.array([0., 0., 0.8, np.cos(.3), 0., 0., np.sin(.3)])
+        state = dict(joints=np.zeros(29), joint_velocities=np.zeros(29), root_pose=root, visitor_xy=[1., 1.])
+        baseline, goodbye = [StandingHandPolicy(Gesture(), spec, Gesture.names) for _ in range(2)]
+        for policy in (baseline, goodbye):
+            policy.warmup(0, root, state["joints"])
+
+        for tick in range(81):
+            original = "wave_greet" if 10 <= tick < 50 else "wait_neutral"
+            skill = "wave_goodbye" if 17 <= tick < 50 else original
+            expected = baseline.step(skill=original, **state)
+            actual = goodbye.step(skill=skill, **state)
+
+            self.assertEqual(goodbye.active_skill, skill)
+            self.assertEqual(goodbye.onset, baseline.onset)
+            np.testing.assert_array_equal(actual.pose, expected.pose)
+        self.assertTrue(goodbye.from_wave)
+        self.assertAlmostEqual(goodbye.held_heading, .6)
 
     def test_standing_chain_keeps_measured_heading_across_wrap_and_releases_on_gesture(self):
         gesture = Gesture()
