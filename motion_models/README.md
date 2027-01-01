@@ -200,6 +200,32 @@ The trainer requires 28 distinct invitation episodes by default. A configuration
 
 The invitation reuses all 158 slots. Indices 0–2 hold the invitation tag and the normalized planar exhibit direction in the **entry pelvis frame**. At inference, index 3 encodes the turn side derived from that direction (an exact rear tie turns right). The demonstrations supply the recorded turn side during fitting, including both valid choices directly behind G1. Slots 4–7 encode time since the skill switch. Slots 8–155 carry the existing measured joints, velocities, switch state and preceding reference with bounded standardized amplitudes. Slots 156–157 stay zero. The pelvis target yaw is learned relative to entry, so the step, waist and arm trajectories come from the decoder. See the [configuration](config/invite_direction_v1.yaml) and [closed-loop results](../evaluation/experiments/invite_direction_policy_v1/README.md).
 
+### Train the fixed exhibit presentation
+
+From the workspace root on the simulation host, provision the invitation checkpoint,
+the three collections in [the training settings](config/present_exhibit_v1.yaml) and the
+processed episodes named in their manifests. Use an unused output name.
+
+```bash
+bash motion_models/run_files/train_standing_hands.sh present_exhibit_v1 --present
+```
+
+The offline SONIC trainer checks 18 synchronized 50 Hz episodes against the
+[cue schedule](scripts/presentation.py). It fine-tunes a copy of the 158-input decoder,
+rehearsing the prior's predictions on the four older standing skills. It verifies every
+original parameter after saving. Expect `checkpoint.pt` and `training.json` under
+`motion_models/outputs/present_exhibit_v1/`. The standing format advances to version 4.
+Only `present_exhibit` selects `present_weights`. The 86-input path stays frozen.
+
+For this skill, slots 0–3 contain the tag, planar unit direction in the entry pelvis
+frame and arm side. Slots 4–7 encode cue index, progress within the cue, overall
+progress and cue duration. Slots 8–155 keep the current and entry joint states and
+entry reference. Normalized state values are limited to ±6 and scaled by 0.02.
+Visitor XY in slots 156–157 stays zero. The room setup places G1 between the visitor
+and exhibit directions. The policy holds pelvis heading, allows waist motion during
+presentation and restores the entry waist target on return. The clock holds the last cue
+after 16 s. See [measured neutral handoffs](../evaluation/experiments/present_exhibit_v1/README.md).
+
 ## ARDY interactive demo
 
 Run from the workspace root on the Linux host. The launcher is independent

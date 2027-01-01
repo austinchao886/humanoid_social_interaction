@@ -148,6 +148,10 @@ def prepare_trial(path, scenario, checkpoint, pilot_route=None, yield_route=None
         if "handshake_demo" in settings or "paired_probe" in settings:
             raise ValueError("A learned standing trial must use the checkpoint alone")
         allowed = set(STANDING_SKILLS)
+        if any(s["skill"] == "present_exhibit" for s in skills):
+            if not settings.get("record_footfalls") or not settings.get("capture_only"):
+                raise ValueError("Presentation review needs capture_only and record_footfalls")
+            allowed.add("present_exhibit")
         if settings.get("invite_evaluation"):
             from evaluation.scripts.invite_semicircle import target_turn_deg
 

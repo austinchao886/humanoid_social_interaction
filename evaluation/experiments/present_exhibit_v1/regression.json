@@ -1,0 +1,192 @@
+{
+  "new_L": {
+    "trial": "scripted_20261228T234351339245Z",
+    "checkpoint_sha256": "1b5292bb3b69bbd835d0c5bd03ace4b847eabe339963dfa374c21e5d9ef79362",
+    "turn_deg": 80.82496193711256,
+    "forearm_3d_deg": 10.423197049908712,
+    "failures": []
+  },
+  "new_R": {
+    "trial": "scripted_20261228T234345789989Z",
+    "checkpoint_sha256": "1b5292bb3b69bbd835d0c5bd03ace4b847eabe339963dfa374c21e5d9ef79362",
+    "turn_deg": -65.16451683153646,
+    "forearm_3d_deg": 5.982142339885621,
+    "failures": []
+  },
+  "new_hands": {
+    "trial": "scripted_20261228T234254452391Z",
+    "checkpoint_sha256": "1b5292bb3b69bbd835d0c5bd03ace4b847eabe339963dfa374c21e5d9ef79362",
+    "visitor_contact_ticks": 0,
+    "segments": [
+      {
+        "skill": "wait_neutral"
+      },
+      {
+        "skill": "wave_greet",
+        "cycles": 6
+      },
+      {
+        "skill": "offer_handshake",
+        "right_forward_m": 0.2073849711813415
+      },
+      {
+        "skill": "retract_hand",
+        "right_retraction_m": 0.21526394794783954
+      },
+      {
+        "skill": "wait_neutral",
+        "both_wrists_settled_within_3cm_s": 0.62
+      },
+      {
+        "skill": "beckon",
+        "cycles": 3
+      },
+      {
+        "skill": "wait_neutral",
+        "both_wrists_settled_within_3cm_s": 1.08
+      }
+    ]
+  },
+  "old_L": {
+    "trial": "scripted_20261228T233943453272Z",
+    "checkpoint_sha256": "d2f6108325eb345a82be051747c53e7ed63d940355d89e8d13d75edb91d1ca1a",
+    "turn_deg": 81.27067338940101,
+    "forearm_3d_deg": 11.042048905429624,
+    "failures": []
+  },
+  "old_R": {
+    "trial": "scripted_20261228T233943459403Z",
+    "checkpoint_sha256": "d2f6108325eb345a82be051747c53e7ed63d940355d89e8d13d75edb91d1ca1a",
+    "turn_deg": -64.73908144755381,
+    "forearm_3d_deg": 4.480247387856798,
+    "failures": []
+  },
+  "plan_new": {
+    "trial": "planner_approach_20261229T001514463130Z",
+    "checkpoint_sha256": null,
+    "tracking_samples": 7201,
+    "min_m": 0.8006942230484633,
+    "max_m": 0.9997648652402743,
+    "max_error_deg": 8.475508252049465,
+    "joint_fraction": 1.0,
+    "failures": [],
+    "safety_passed": true
+  },
+  "planner": {
+    "trial": "planner_approach_20261228T233928941682Z",
+    "checkpoint_sha256": null,
+    "tracking_samples": 7201,
+    "min_m": 0.7960111915569231,
+    "max_m": 0.9942899681391686,
+    "max_error_deg": 9.208439405073209,
+    "joint_fraction": 0.9930565199277878,
+    "failures": [
+      "distance"
+    ],
+    "safety_passed": true
+  },
+  "prior_hands": {
+    "trial": "scripted_20261228T233928944781Z",
+    "checkpoint_sha256": "d2f6108325eb345a82be051747c53e7ed63d940355d89e8d13d75edb91d1ca1a",
+    "visitor_contact_ticks": 0,
+    "segments": [
+      {
+        "skill": "wait_neutral"
+      },
+      {
+        "skill": "wave_greet",
+        "cycles": 6
+      },
+      {
+        "skill": "offer_handshake",
+        "right_forward_m": 0.20802424438133943
+      },
+      {
+        "skill": "retract_hand",
+        "right_retraction_m": 0.20214456485214555
+      },
+      {
+        "skill": "wait_neutral",
+        "both_wrists_settled_within_3cm_s": 0.54
+      },
+      {
+        "skill": "beckon",
+        "cycles": 3
+      },
+      {
+        "skill": "wait_neutral",
+        "both_wrists_settled_within_3cm_s": 1.0
+      }
+    ]
+  },
+  "plan_old": {
+    "trial": "planner_approach_20261229T001514469443Z",
+    "checkpoint_sha256": null,
+    "tracking_samples": 7201,
+    "min_m": 0.8111131917146195,
+    "max_m": 1.0161484174062037,
+    "max_error_deg": 7.946277111853962,
+    "joint_fraction": 0.9827801694209137,
+    "failures": [
+      "distance"
+    ],
+    "safety_passed": true
+  },
+  "plan_old_limit": {
+    "trial": "planner_approach_20261229T001514469910Z",
+    "checkpoint_sha256": null,
+    "tracking_samples": 7201,
+    "min_m": 0.8298176475047754,
+    "max_m": 1.0183998177022142,
+    "max_error_deg": 9.091724101747268,
+    "joint_fraction": 0.9711151228995972,
+    "failures": [
+      "distance"
+    ],
+    "safety_passed": true
+  },
+  "new_goodbye": {
+    "trial": "scripted_20261228T234353314538Z",
+    "checkpoint_sha256": "1b5292bb3b69bbd835d0c5bd03ace4b847eabe339963dfa374c21e5d9ef79362",
+    "visitor_contact_ticks": 0,
+    "segments": [
+      {
+        "skill": "wait_neutral"
+      },
+      {
+        "skill": "wave_greet",
+        "cycles": 3
+      },
+      {
+        "skill": "wave_goodbye",
+        "cycles": 3
+      },
+      {
+        "skill": "wait_neutral",
+        "both_wrists_settled_within_3cm_s": 1.32
+      }
+    ]
+  },
+  "prior_goodbye": {
+    "trial": "scripted_20261228T234353313249Z",
+    "checkpoint_sha256": "d2f6108325eb345a82be051747c53e7ed63d940355d89e8d13d75edb91d1ca1a",
+    "visitor_contact_ticks": 0,
+    "segments": [
+      {
+        "skill": "wait_neutral"
+      },
+      {
+        "skill": "wave_greet",
+        "cycles": 3
+      },
+      {
+        "skill": "wave_goodbye",
+        "cycles": 3
+      },
+      {
+        "skill": "wait_neutral",
+        "both_wrists_settled_within_3cm_s": 1.12
+      }
+    ]
+  }
+}

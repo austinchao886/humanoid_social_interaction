@@ -52,6 +52,10 @@ def run_policy(physics, policy, settings, tracker, out, manual=None, signals=Non
         else:
             target = physics.data.body("invite_exhibit").xpos
         invite_inputs = dict(exhibit_xy=target[:2].copy())
+    elif any(command["skill"] == "present_exhibit" for command in schedule):
+        # The reception stand can be in a translated and rotated parent body.
+        target = physics.data.site("poster_target").xpos
+        invite_inputs = dict(exhibit_xy=target[:2].copy())
     rows = defaultdict(list)
     starts = []
     count = round(settings["duration_s"] * CONTROL_HZ)
