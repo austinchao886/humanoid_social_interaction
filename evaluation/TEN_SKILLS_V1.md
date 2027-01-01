@@ -30,8 +30,8 @@ Use multiple Motion Models alongside the native SONIC planner. Retain the existi
 and default. The final model count and per-skill assignments remain open. A candidate split uses
 learned standing gestures and planner locomotion, including a return to gestures while waiting
 for the visitor. The [handoff trial](experiments/planner_handoff_v1/README.md) demonstrated a
-round trip with one standing model and a stationary visitor. Switching between different
-checkpoints and resuming a walk after a gesture still need tests.
+round trip with one standing model and a stationary visitor. The [lead preview](experiments/lead_exhibit_preview_v1/README.md) resumed walking
+after a beckon on one route. Switching between different checkpoints still needs testing.
 
 Under the [current interfaces](../ARCHITECTURE.md#public-interface-index), Evaluation scripts
 skill requests and timing. Motion Models supplies trajectory windows for Robot Control's

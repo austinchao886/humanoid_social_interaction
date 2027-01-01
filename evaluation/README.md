@@ -531,6 +531,22 @@ done
 
 Each trial writes a measured full-body and foot-view movie, a 200 Hz contact trace and `invite_metrics.json`. An empty `failures` array means the trial met every demonstration acceptance threshold. [Angles, radii and measured results](experiments/invite_direction_policy_v1/README.md).
 
+### Lead to the exhibit with an optional beckon
+
+From the provisioned Linux host workspace root, place the experimental `present_exhibit_v1`
+checkpoint in `motion_models/outputs/present_exhibit_v1/checkpoint.pt` and run
+
+```bash
+EVALUATION_GPU=0 bash evaluation/run_files/evaluate.sh --config evaluation/experiments/lead_exhibit_preview_v1/beckon.yaml
+```
+
+Use `steady.yaml` or `pause.yaml` for the other two visitors. In the printed trial directory,
+check `trial.json` for the requested phases, actual native modes, final position and heading.
+Check `visit_metrics.json` for contacts and exclusion events. For a completed long wait expect
+a return to `planner_motion` after `streamed` and an `arrive` phase. For the two other cases,
+expect planner control throughout. These capture-only trials write measured physics for
+[separate video rendering and review](experiments/lead_exhibit_preview_v1/README.md).
+
 ### Static visitor planner handoff
 
 From the workspace root on the simulation host, run
