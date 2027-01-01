@@ -635,3 +635,19 @@ The partial mode uses O as the reference timeline. It audits Q25, Q50, Q75
 and P against the specified velocity fractions and writes comparison.json,
 including pelvis MAE and final torso heading. Timing keys are timing for O,
 Q25_timing, Q50_timing, Q75_timing and prediction_timing for P.
+
+### Track a saved ARDY reference in MuJoCo
+
+[Experiment R](experiments/ardy_sonic_tracking_v1/README.md) prepares the
+Q25 input and 50 Hz demonstration. From the Linux host workspace root with
+those files in place, run one isolated trial with:
+
+```bash
+EVALUATION_GPU=0 bash evaluation/run_files/evaluate.sh --config evaluation/experiments/ardy_sonic_tracking_v1/R.yaml
+```
+
+Expect trial.json, footfall_trace.npz, executed_trajectory.npz and
+demonstration.mp4 under the printed trial directory. Repeat twice, then
+pass those three directories to the [comparison command](experiments/ardy_sonic_tracking_v1/README.md#reproduction).
+It renders recorded poses and checks the trial hash, time grid and visitor
+path before producing comparison scores and plots.

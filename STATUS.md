@@ -44,8 +44,9 @@ All results are MuJoCo with SONIC. Nothing here has been tested on the physical 
   and the full visit remain unverified.
 - **ARDY demo.** The official demo is installed and generates motion on the CPU. GPU speed and
   motion quality are not verified (#54).
-- **ARDY offline.** [GPU inference and MuJoCo replay](evaluation/experiments/ardy_turn_wave_v1/README.md) reached −41.71° torso yaw for a −45° target with seed 42, with no complete wave cycle. SONIC tracking remains untested.
+- **ARDY offline.** [GPU inference and MuJoCo replay](evaluation/experiments/ardy_turn_wave_v1/README.md) reached −41.71° torso yaw for a −45° target with seed 42, with no complete wave cycle. SONIC tracking remains untested for this fixed-turn clip.
 - **ARDY.** [Partial forecasts](evaluation/experiments/ardy_partial_velocity_v1/README.md) at seed 42 gave the lowest torso error at 50% and the lowest roll at [O](evaluation/experiments/ardy_online_visitor_v1/README.md). No continuous wave. Live control remains untested.
+- **ARDY with SONIC.** [Q25](evaluation/experiments/ardy_partial_velocity_v1/README.md) completed [three SONIC simulations](evaluation/experiments/ardy_sonic_tracking_v1/README.md) without falling. The arm lifted but lateral wrist excursions fell below the wave threshold. Live ARDY streaming remains untested.
 
 ## Reception evaluation
 

@@ -7,13 +7,18 @@ def angular_error(actual, target):
     return np.abs((actual - target + 180) % 360 - 180)
 
 
-def activity(times, lateral, height):
-    """Fraction of centered one-second windows showing raised lateral motion."""
-    active = []
+def raised_ranges(times, lateral, height):
+    """Peak-to-peak wrist excursion in each centered one-second raised window."""
+    ranges = []
     for center in times:
         window = (np.abs(times - center) <= .500001) & (height >= -.10)
-        active.append(window.sum() >= 2 and np.ptp(lateral[window]) >= .055)
-    return float(np.mean(active))
+        ranges.append(np.ptp(lateral[window]) if window.sum() >= 2 else 0.)
+    return np.asarray(ranges)
+
+
+def activity(times, lateral, height):
+    """Fraction of centered one-second windows showing raised lateral motion."""
+    return float(np.mean(raised_ranges(times, lateral, height) >= .055))
 
 
 def tracking(times, frames, xy):
