@@ -1,6 +1,7 @@
-"""Closed-loop lead preview in the +Y reception aisle with a scripted visitor."""
+"""Lead a scripted visitor, alone or between learned invitation and presentation."""
 
 from collections import defaultdict
+import copy
 import csv
 import hashlib
 from itertools import groupby
@@ -14,13 +15,23 @@ from evaluation.scripts.poster_visit import VisitTrace
 
 
 STREAM = {"prepare", "beckon", "recover"}
+SEQUENCE = [
+    {"time_s": 0, "skill": "invite_to_exhibit"},
+    {"time_s": 7, "skill": "lead_to_exhibit"},
+    {"after": "settled", "skill": "present_exhibit"},
+]
 
 
 def validate_lead(settings):
     checkpoint = Path(settings.get("checkpoint", ""))
-    cfg = settings["planner_lead"]
+    cfg = settings.get("planner_lead")
+    sequence = "exhibit_sequence" in settings
+    if sequence and (settings["exhibit_sequence"] not in ("warmup", "direct")
+                     or settings.get("duration_s", 0) < 30):
+        raise ValueError("Choose a warmup or direct handoff and allow time for the sequence")
+    expected = SEQUENCE if sequence else [{"time_s": 0, "skill": "lead_to_exhibit"}]
     if (settings.get("mode", "scripted") != "scripted" or settings.get("capture_only") is not True
-            or settings.get("skills") != [{"time_s": 0, "skill": "lead_to_exhibit"}]
+            or settings.get("skills") != expected
             or checkpoint.parts[:2] != ("motion_models", "outputs") or ".." in checkpoint.parts
             or any(key in settings for key in ("planner_approach", "planner_handoff", "standing_hand_policy",
                                                "demonstration_reference", "paired_probe", "pilot", "handshake_demo"))
@@ -28,7 +39,7 @@ def validate_lead(settings):
             or set(cfg) != {"speed_m_s", "stop_gap_m", "resume_gap_m", "beckon_delay_s"}
             or any(type(v) not in (float, int) or not math.isfinite(v) or v <= 0 for v in cfg.values())
             or cfg["resume_gap_m"] >= cfg["stop_gap_m"]):
-        raise ValueError("Expected a single lead_to_exhibit capture with a checkpoint and ordered gap bounds")
+        raise ValueError("Expected a lead capture or exhibit sequence with a checkpoint and ordered gap bounds")
 
 
 def direction(yaw):
@@ -44,7 +55,7 @@ class Lead:
         self.phase = "depart"
         self.since = self.last = 0.
         self.events = []
-        self.visitor_y = None
+        self.previous_progress = None
         self.forward_speed = 0.
         self.turn_target = yaw
 
@@ -53,13 +64,18 @@ class Lead:
         self.events.append(dict(phase=phase, time_s=time))
         print(f"Lead {time:.2f}s {phase}", flush=True)
 
+    @staticmethod
+    def along(xy):
+        return xy[1]
+
     def update(self, time, xy, visitor, yaw):
         dt = time - self.last
-        if self.visitor_y is not None and dt > 0:
-            rate = (visitor[1] - self.visitor_y) / dt
+        progress = self.along(visitor)
+        if self.previous_progress is not None and dt > 0:
+            rate = (progress - self.previous_progress) / dt
             self.forward_speed += (rate - self.forward_speed) * (1 - math.exp(-dt / .25))
-        self.visitor_y = visitor[1]
-        gap = xy[1] - visitor[1]
+        self.previous_progress = progress
+        gap = self.along(xy) - progress
         distance = math.dist(self.spot, xy)
         course = math.atan2(self.spot[1] - xy[1], self.spot[0] - xy[0])
         age = time - self.since
@@ -106,6 +122,54 @@ class Lead:
         return int(speed > 0), move, direction(self.yaw), speed
 
 
+class ExhibitSequence(Lead):
+    """Run the three skills in the rear exhibit scene, where the aisle points along -X."""
+
+    def __init__(self, cfg, spot, heading, yaw):
+        super().__init__(cfg, spot, heading, yaw)
+        self.enter("invite", 0.)
+        self.stable_since = None
+        self.warming = False
+
+    @staticmethod
+    def along(xy):
+        return -xy[0]
+
+    def observe(self, t, offset, heading_error, speed, supported):
+        if (self.phase != "arrive" or offset > .30 or abs(heading_error) > 22.
+                or speed > .14 or not supported):
+            self.stable_since = None
+        elif self.stable_since is None:
+            self.stable_since = t
+
+    def update(self, time, xy, visitor, yaw):
+        age = time - self.since
+        if self.phase == "invite" and time >= 5.6:
+            self.enter("lower", time)
+        elif self.phase == "lower" and time >= SEQUENCE[1]["time_s"]:
+            self.yaw = yaw
+            self.enter("depart", time)
+        elif self.phase == "arrive" and self.stable_since is not None and time - self.stable_since >= .4:
+            self.enter("settle", time)
+        elif self.phase == "settle" and age >= .8 and not self.warming:
+            self.enter("present", time)
+        elif self.phase == "present" and age >= 16.:
+            self.enter("finish", time)
+        if self.phase in {"invite", "lower", "settle", "present", "finish"}:
+            self.last = time
+            return None
+        return super().update(time, xy, visitor, yaw)
+
+
+def both_feet_supported(physics):
+    contacts = set()
+    for contact in physics.data.contact:
+        if physics.floor in (contact.geom1, contact.geom2):
+            other = contact.geom2 if contact.geom1 == physics.floor else contact.geom1
+            contacts.add(physics.model.geom_bodyid[other])
+    return physics.feet <= contacts
+
+
 def native_modes(out):
     with (out / "controller/motion_name.csv").open(newline="") as handle:
         return [mode for mode, _ in groupby(row["motion_name"] for row in csv.DictReader(handle))]
@@ -126,13 +190,24 @@ def measure_lead(physics, tracker, out, settings):
     times, xs, ys = np.asarray(visitor_position_keyframes(visitor, settings["duration_s"])).T
     yaw_times, angles = np.asarray(visitor["yaw_keyframes_deg"]).T
     visit = VisitTrace(physics)
+    sequence = settings.get("exhibit_sequence")
+    if sequence:
+        template = copy.deepcopy(policy)
+        for tick in range(policy.warmup_ticks):
+            state = physics.read_state()
+            window = policy.warmup(tick, state.root_pose, state.joints).trajectory_window(physics.names)
+            if window is not None:
+                tracker.send_reference(window)
+            physics.advance_control_tick()
     initial = physics.read_state()
-    lead = Lead(settings["planner_lead"], visit.spot, visit.heading, pelvis_yaw(initial.root_pose[3:7]))
+    controller = ExhibitSequence if sequence else Lead
+    lead = controller(settings["planner_lead"], visit.spot, visit.heading, pelvis_yaw(initial.root_pose[3:7]))
     rows = defaultdict(list)
     fell = False
     speed = 0.
     frame = None
     planner_start = 0.
+    warmup_tick = 0
 
     def set_visitor(t):
         physics.visitor.set_pose(x_m=np.interp(t, times, xs), y_m=np.interp(t, times, ys),
@@ -150,6 +225,15 @@ def measure_lead(physics, tracker, out, settings):
         rows["command_speed_m_s"].append(speed)
         rows["pelvis_speed_m_s"].append(math.hypot(*state.root_velocity[:2]))
         rows["right_wrist_height_m"].append(state.wrists["right"][2])
+        if sequence:
+            supported = both_feet_supported(physics)
+            rows["both_feet_supported"].append(supported)
+            for side in ("left", "right"):
+                local = (state.wrists[side] - state.torso_position) @ state.torso_rotation
+                rows[side + "_wrist_xyz_torso_m"].append(local)
+            row = visit.rows[-1]
+            lead.observe(t, row["presentation_error_m"], row["presentation_heading_error_deg"],
+                         rows["pelvis_speed_m_s"][-1], supported)
         return t, state
 
     def advance():
@@ -161,27 +245,41 @@ def measure_lead(physics, tracker, out, settings):
     t, state = record()
     try:
         while t < settings["duration_s"]:
-            if lead.phase == "arrive" and t - lead.since >= 4.:
+            if (lead.phase == "finish" and t - lead.since >= 2.) or (
+                    not sequence and lead.phase == "arrive" and t - lead.since >= 4.):
                 break
             tracker.check_running()
             command = lead.update(t, state.root_pose[:2], (state.visitor.x_m, state.visitor.y_m),
                                   pelvis_yaw(state.root_pose[3:7]))
-            speed = command[-1]
-            if lead.phase in STREAM:
+            speed = command[-1] if command else 0.
+            if command is None or lead.phase in STREAM:
                 if frame is not None:
                     tracker.enable_streaming(advance)
+                    if sequence:
+                        policy = copy.deepcopy(template)
                     state = physics.read_state()
-                    # Seed the reference history from the standing pose reached in this simulation.
-                    for tick in range(policy.warmup_ticks):
-                        policy.warmup(tick, state.root_pose, state.joints)
+                    if lead.phase == "settle" and sequence == "warmup":
+                        warmup_tick = 0
+                        lead.warming = True
+                    else:
+                        # Direct handoff seeds history without playing the initialization windows.
+                        for tick in range(policy.warmup_ticks):
+                            policy.warmup(tick, state.root_pose, state.joints)
                     frame = None
-                reference = policy.step(
-                    skill="beckon" if lead.phase == "beckon" else "wait_neutral",
-                    joints=state.joints, joint_velocities=state.joint_velocities,
-                    root_pose=state.root_pose, root_velocity=state.root_velocity,
-                    visitor_xy=(state.visitor.x_m, state.visitor.y_m),
-                    torso_yaw=state.torso_yaw, observation_time_s=state.physics_time_s,
-                )
+                if sequence and lead.warming:
+                    reference = policy.warmup(warmup_tick, state.root_pose, state.joints)
+                    warmup_tick += 1
+                    lead.warming = warmup_tick < policy.warmup_ticks
+                else:
+                    reference = policy.step(
+                        skill={"invite": "invite_to_exhibit", "present": "present_exhibit",
+                               "beckon": "beckon"}.get(lead.phase, "wait_neutral"),
+                        exhibit_xy=visit.target[:2],
+                        joints=state.joints, joint_velocities=state.joint_velocities,
+                        root_pose=state.root_pose, root_velocity=state.root_velocity,
+                        visitor_xy=(state.visitor.x_m, state.visitor.y_m),
+                        torso_yaw=state.torso_yaw, observation_time_s=state.physics_time_s,
+                    )
                 window = reference.trajectory_window(physics.names)
                 if window is not None:
                     tracker.send_reference(window)
@@ -202,7 +300,8 @@ def measure_lead(physics, tracker, out, settings):
     metrics = visit.save(out, fell=fell)
     np.savez_compressed(out / "executed_trajectory.npz", **rows, joint_names=physics.names)
     return dict(events=lead.events, safety_passed=metrics["safety_passed"],
-                peak_gap_m=max(row["pelvis_y_m"] - row["visitor_y_m"] for row in visit.rows),
+                peak_gap_m=max(lead.along(q) - lead.along(v)
+                               for q, v in zip(rows["qpos"], rows["visitor_xy_yaw"], strict=True)),
                 final_phase=lead.phase, final_error_m=metrics["final_presentation_error_m"],
                 final_heading_error_deg=visit.rows[-1]["presentation_heading_error_deg"],
                 checkpoint_sha256=hashlib.sha256(checkpoint.read_bytes()).hexdigest())

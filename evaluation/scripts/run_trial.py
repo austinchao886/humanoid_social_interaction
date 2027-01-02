@@ -325,7 +325,7 @@ def run(out, settings_path):
             tracker.enter_control(lambda: physics.step(hold=True))
             physics.advance_for(3.5, hold=True)
             physics.wait_for_standing()
-            if handoff:
+            if handoff or settings.get("exhibit_sequence"):
                 tracker.enable_streaming(physics.step)
             if lead:
                 summary = measure_lead(physics, tracker, out, settings)

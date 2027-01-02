@@ -4,11 +4,62 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from evaluation.scripts.planner_lead import Lead, native_modes, validate_lead
+from evaluation.scripts.planner_lead import ExhibitSequence, Lead, native_modes, validate_lead
 from evaluation.scripts.scenarios import ROOT, load_settings, review_mode, validate_visitor
 
 
 EXPERIMENT = ROOT / "evaluation/experiments/lead_exhibit_preview_v1"
+
+
+class TestSequence(unittest.TestCase):
+    def setUp(self):
+        self.settings = load_settings(EXPERIMENT.parent / "exhibit_sequence_v1/steady.yaml")
+        self.sequence = ExhibitSequence(self.settings["planner_lead"], (-2.66, 1.74), -1.57, 0.)
+
+    def test_configs_and_event_required(self):
+        for key in ("steady", "direct", "beckon"):
+            settings = load_settings(EXPERIMENT.parent / f"exhibit_sequence_v1/{key}.yaml")
+            validate_lead(settings)
+            validate_visitor(settings["visitor"], settings["duration_s"])
+            self.assertTrue((ROOT / settings["scene"]).is_file())
+        for override in ({"exhibit_sequence": True}, {"duration_s": 15}, {"planner_lead": None},
+                         {"skills": self.settings["skills"][:-1] + [{"time_s": 20, "skill": "present_exhibit"}]}):
+            with self.subTest(override=override), self.assertRaises(ValueError):
+                validate_lead(dict(self.settings, **override))
+
+    def drive(self, t, x=-2.65, visitor=-1.5):
+        return self.sequence.update(t, (x, 1.73), (visitor, 0.), 1.5)
+
+    def test_arrival_needs_continuous_support_position_speed_and_heading(self):
+        self.assertIsNone(self.drive(0., 0., .95))
+        self.assertIsNone(self.drive(5.6, 0., .95))
+        self.assertEqual(self.drive(7., 0., .95)[0], 0)
+        self.assertEqual(self.drive(8.5, 0., .95)[0], 1)
+        self.drive(18.)
+        self.assertEqual(self.sequence.phase, "arrive")
+        for i, values in enumerate(((.31, 0, 0, True), (.1, 23, 0, True),
+                                    (.1, 0, .15, True), (.1, 0, 0, False))):
+            self.sequence.observe(19 + i, .1, 0, 0, True)
+            self.sequence.observe(19.3 + i, *values)
+            self.assertEqual(self.drive(19.5 + i)[0], 0)
+        self.sequence.observe(24., .1, 0, .01, True)
+        self.assertIsNone(self.drive(24.5))
+        self.assertEqual(self.sequence.phase, "settle")
+        self.sequence.warming = True
+        self.drive(25.5)
+        self.assertEqual(self.sequence.phase, "settle")
+        self.sequence.warming = False
+        self.drive(28.)
+        self.assertEqual(self.sequence.phase, "present")
+        self.drive(44.)
+        self.assertEqual(self.sequence.phase, "finish")
+
+    def test_new_aisle_looks_back_on_negative_x(self):
+        self.drive(5.6, 0., .95)
+        self.drive(7., 0., .95)
+        self.drive(8.5, 0., .95)
+        self.assertEqual(self.drive(11., -1.3, .45)[0], 0)
+        self.assertEqual(self.sequence.phase, "stop")
 
 
 class TestLead(unittest.TestCase):

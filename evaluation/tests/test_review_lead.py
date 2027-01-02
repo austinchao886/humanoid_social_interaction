@@ -3,10 +3,25 @@ import unittest
 
 import numpy as np
 
-from evaluation.scripts.review_lead import compose, frame_indices
+from evaluation.scripts.review_lead import compose, frame_indices, sequence_metrics
 
 
 class TestReviewLead(unittest.TestCase):
+    def test_sequence_unwraps_turn_and_measures_both_wrists_over_20_ms(self):
+        times = np.arange(2001) / 200
+        yaw = np.deg2rad(np.where(times < 4.5, 179., -179.))
+        wrists = np.zeros((len(times), 2, 3))
+        wrists[:, 1, 0] = .5 * times
+        events = [dict(phase=name, time_s=i + 2.) for i, name in enumerate(
+            ("lower", "depart", "arrive", "settle", "present", "finish"))]
+        metrics = sequence_metrics(times, yaw, wrists, events)
+        self.assertAlmostEqual(metrics["turn_deg"], 2.)
+        self.assertAlmostEqual(metrics["transfer_step_cm"], 1.)
+        self.assertFalse(sequence_metrics(times, yaw, wrists, events[:-1])["completed"])
+        events[-1]["time_s"] = 2.
+        with self.assertRaises(ValueError):
+            sequence_metrics(times, yaw, wrists, events)
+
     def test_real_time(self):
         self.assertEqual(list(frame_indices(np.arange(17) / 200)), [0, 8, 16])
         with self.assertRaises(ValueError):

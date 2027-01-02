@@ -5,7 +5,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from common.scripts.json_files import read_json
+from common.scripts.json_files import read_json, write_json
 from execution_backend.sim.scripts.scene_renderer import CameraView, ReplayScene
 
 
@@ -13,6 +13,8 @@ LABELS = {
     "depart": "Turn to route", "walk": "Lead", "stop": "Stop", "look_back": "Look back",
     "prepare": "Wait", "beckon": "Beckon", "recover": "Wait for visitor",
     "resume": "Turn to route", "arrive": "At exhibit",
+    "invite": "Invite to exhibit", "lower": "Lower arms", "settle": "Settle",
+    "present": "Present exhibit", "finish": "Return to neutral",
 }
 FPS = 25
 
@@ -23,14 +25,19 @@ def frame_indices(times):
     return range(0, len(times), 200 // FPS)
 
 
-def compose(wide, close, phase, t, duration, gap):
-    """RGB frames, with phase requests and measured longitudinal separation."""
+def compose(wide, close, phase, t, duration, gap, *, heading=None):
+    """RGB frames with the requested phase and a measured gap or torso orientation."""
+    title, label, metric = "LEAD TO EXHIBIT", LABELS[phase], f"Aisle gap   {gap:.2f} m"
+    if heading is not None:
+        title = "EXHIBIT VISIT"
+        label = "Turn at station" if phase == "arrive" else label
+        metric = f"Torso yaw   {heading:+.0f} deg"
     width = wide.shape[1] + close.shape[1]
     header = np.full((68, width, 3), (17, 29, 43), dtype=np.uint8)
     for x, label, color in [
-        (26, "G1   /   LEAD TO EXHIBIT", (230, 238, 245)),
-        (388, LABELS[phase], (83, 226, 189)),
-        (923, f"Aisle gap   {gap:.2f} m", (194, 217, 234)),
+        (26, f"G1   /   {title}", (230, 238, 245)),
+        (388, label, (83, 226, 189)),
+        (923, metric, (194, 217, 234)),
         (1280, f"{t:04.1f}  /  {duration:04.1f} s", (230, 238, 245)),
     ]:
         cv2.putText(header, label, (x, 41), cv2.FONT_HERSHEY_SIMPLEX, .77, color, 2, cv2.LINE_AA)
@@ -38,15 +45,51 @@ def compose(wide, close, phase, t, duration, gap):
     return np.vstack([header, np.hstack([wide, close])])
 
 
+def sequence_metrics(times, yaw, wrists, events):
+    """Measure the two handoffs on the same clock as the free physics trace."""
+    frame_indices(times)
+    stamps = {event["phase"]: event["time_s"] for event in events}
+    phases = ("lower", "depart", "arrive", "settle", "present", "finish")
+    if any(key not in stamps for key in phases):
+        return {"completed": False}
+    if (any(stamps[a] >= stamps[b] for a, b in zip(phases, phases[1:]))
+            or stamps["finish"] > times[-1]):
+        raise ValueError("Out-of-order exhibit events")
+    degrees = np.degrees(np.unwrap(yaw))
+    steps_cm = 100 * np.linalg.norm(wrists[4:] - wrists[:-4], axis=2).max(axis=1)
+
+    def peak(start, stop):
+        selected = (times[:-4] >= start) & (times[:-4] < stop)
+        return float(steps_cm[selected].max())
+
+    turn, hold, show = (stamps[key] for key in ("arrive", "settle", "present"))
+    a, b, c = np.searchsorted(times, [turn, hold, show])
+    return dict(completed=True, arrive_s=turn, transfer_s=hold, presentation_s=show,
+                turn_deg=float(degrees[b] - degrees[a]),
+                transfer_drift_deg=float(degrees[c] - degrees[b]),
+                lower_step_cm=peak(stamps["lower"], stamps["depart"]),
+                turn_step_cm=peak(turn, hold - .02),
+                transfer_step_cm=peak(hold - .02, show + 1.))
+
+
 def render(folder, output):
     if output.exists():
         raise FileExistsError(output)
-    config = read_json(folder / "trial.json")["settings"]
+    trial = read_json(folder / "trial.json")
+    config = trial["settings"]
     scene = ReplayScene(config["scene"])
+    sequence = config.get("exhibit_sequence", False)
     with np.load(folder / "executed_trajectory.npz", allow_pickle=False) as data:
         times, poses, visitors, phases = (data[k] for k in ("time_s", "qpos", "visitor_xy_yaw", "phase"))
+        if sequence:
+            wrists = np.stack([data[side + "_wrist_xyz_torso_m"] for side in ("left", "right")], axis=1)
+            metrics = sequence_metrics(times, data["torso_yaw"], wrists, trial["events"])
+            write_json(output.with_suffix(".metrics.json"), metrics, indent=2)
+            yaw = np.degrees(data["torso_yaw"])
     indices = frame_indices(times)
     wide = CameraView([.52, 1.53, .63], 166, -30, 5.55)
+    if sequence:
+        wide = CameraView([-1.53, .70, .65], 256, -30, 5.65)
     with scene.open_renderer(width=960, height=640) as renderer:
         writer = cv2.VideoWriter(str(output), cv2.VideoWriter_fourcc(*"mp4v"), FPS, (1504, 708))
         if not writer.isOpened():
@@ -58,8 +101,11 @@ def render(folder, output):
                 # Smooth only the camera. The robot and visitor always use the measured sample.
                 center = poses[max(0, i - 40):i + 41, :2].mean(axis=0)
                 close = CameraView([*center, .72], 140, -12, 2.25)
+                if sequence:
+                    close = CameraView([*center, .76], 76, -10, 2.45)
                 rgb = compose(renderer.render(wide), renderer.render(close)[:, 208:752],
-                              phases[i], times[i], times[-1], pose[1] - visitor[1])
+                              phases[i], times[i], times[-1], pose[1] - visitor[1],
+                              heading=yaw[i] if sequence else None)
                 writer.write(cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR))
         finally:
             writer.release()

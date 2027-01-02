@@ -1,0 +1,21 @@
+scene: evaluation/experiments/exhibit_sequence_v1/reception.xml
+checkpoint: motion_models/outputs/present_exhibit_v1/checkpoint.pt
+capture_only: true
+exhibit_sequence: warmup
+duration_s: 56
+skills:
+  - {time_s: 0, skill: invite_to_exhibit}
+  - {time_s: 7, skill: lead_to_exhibit}
+  - {after: settled, skill: present_exhibit}
+planner_lead:
+  speed_m_s: 0.38
+  stop_gap_m: 1.55
+  resume_gap_m: 1.10
+  beckon_delay_s: 3.2
+visitor:
+  position_xy_m: [0.95, 0]
+  position_keyframes_m:
+    - [0, 0.95, 0]
+    - [9.2, 0.95, 0]
+    - [17, -1.5, 0.25]
+  yaw_keyframes_deg: [[0, 180]]
