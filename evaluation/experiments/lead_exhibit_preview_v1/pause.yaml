@@ -1,0 +1,22 @@
+scene: evaluation/experiments/lead_exhibit_preview_v1/reception_side.xml
+checkpoint: motion_models/outputs/present_exhibit_v1/checkpoint.pt
+capture_only: true
+duration_s: 32
+skills:
+  - {time_s: 0, skill: lead_to_exhibit}
+planner_lead:
+  speed_m_s: 0.38
+  stop_gap_m: 1.55
+  resume_gap_m: 1.10
+  beckon_delay_s: 3.2
+visitor:
+  position_xy_m: [0, -0.95]
+  position_keyframes_m:
+    - [0, 0, -0.95]
+    - [2.2, 0, -0.95]
+    - [4.5, 0, -0.45]
+    - [7.4, 0, -0.45]
+    - [10, 0, 0.27]
+    - [12.4, 0, 0.45]
+    - [15.5, 0, 1.5]
+  yaw_keyframes_deg: [[0, 90]]

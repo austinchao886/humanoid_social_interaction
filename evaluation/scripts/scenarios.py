@@ -138,7 +138,13 @@ def prepare_trial(path, scenario, checkpoint, pilot_route=None, yield_route=None
         or skills != [{"time_s": 0, "skill": "invite_to_exhibit"}]
     ):
         raise ValueError("Invitation scoring requires a checkpoint-driven, single-skill invitation")
-    if demo:
+    if "planner_lead" in settings:
+        from evaluation.scripts.planner_lead import validate_lead
+
+        if checkpoint is not None or pilot_route or yield_route or approach_feedback:
+            raise ValueError("Use the lead scenario without route or checkpoint overrides")
+        validate_lead(settings)
+    elif demo:
         if (len(skills) != 1 or checkpoint is not None or "checkpoint" in settings
                 or not (ROOT / demo).is_file()
                 or any(settings.get(k) for k in ("standing_hand_policy", "handshake_demo", "paired_probe", "pilot"))):

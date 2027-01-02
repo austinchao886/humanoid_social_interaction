@@ -4,7 +4,7 @@ Where the project stands now, for anyone starting a new chat or task. Rewrite th
 situation changes, and keep it to one page. Reasons and rejected approaches go in
 [DECISIONS.md](DECISIONS.md); measurements stay in the experiment READMEs.
 
-Last updated: 2026-12-28
+Last updated: 2027-01-01
 
 ## Current goal
 
@@ -39,8 +39,9 @@ All results are MuJoCo with SONIC. Nothing here has been tested on the physical 
   The earlier frontal test measured final facing with a stationary visitor in the poster scene.
 - **Skill coverage.** Earlier layouts cover seven skills, with invitation pointing at 0/6 on side posters. `wait_neutral` and
   `approach_visitor` remain partial. The `wave_goodbye` trials brought simulation coverage to eight skills.
-  `present_exhibit` brings it to nine. `lead_to_exhibit` still needs development. Facing and neutral recovery
-  remain partial. Cross-checkpoint switching and the full visit remain unverified.
+  `present_exhibit` brings it to nine. The [lead preview](evaluation/experiments/lead_exhibit_preview_v1/README.md)
+  exercises the tenth on one route. Final turns vary and need review. Cross-checkpoint switching
+  and the full visit remain unverified.
 - **ARDY demo.** The official demo is installed and generates motion on the CPU. GPU speed and
   motion quality are not verified (#54).
 - **ARDY offline.** [GPU inference and MuJoCo replay](evaluation/experiments/ardy_turn_wave_v1/README.md) reached −41.71° torso yaw for a −45° target with seed 42, with no complete wave cycle. SONIC tracking remains untested for this fixed-turn clip.

@@ -293,7 +293,12 @@ def run(out, settings_path):
                                 bootstrap_override=str((out / "bootstrap").relative_to(ROOT)))
     if config["errors"]:
         raise ValueError(config["errors"])
-    if planner:
+    lead = "planner_lead" in settings
+    if lead:
+        from evaluation.scripts.planner_lead import measure_lead, native_modes, validate_lead
+
+        validate_lead(settings)
+    if planner or lead:
         with ExitStack() as stack:
             sim = create_simulator(backend_path, gui=False)
             stack.callback(sim.close)
@@ -322,7 +327,12 @@ def run(out, settings_path):
             physics.wait_for_standing()
             if handoff:
                 tracker.enable_streaming(physics.step)
-            summary = measure(physics, tracker, out, settings, handoff=round_trip)
+            if lead:
+                summary = measure_lead(physics, tracker, out, settings)
+            else:
+                summary = measure(physics, tracker, out, settings, handoff=round_trip)
+        if lead:
+            summary["native_modes"] = native_modes(out)
         if handoff:
             summary = round_trip.report(out, summary)
             summary["checkpoint_sha256"] = hashlib.sha256(checkpoint.read_bytes()).hexdigest()

@@ -11,6 +11,13 @@ experiment reports, so they cover only what was written down there.
 
 ## Decisions
 
+### 2027-01-01 — Let SONIC swing the arms while leading
+
+For the [first lead preview](evaluation/experiments/lead_exhibit_preview_v1/README.md), the owner
+chose a stop and partial turn when the visitor lags. Reserve the learned beckon for a persistent
+delay. In a pilot, a distance threshold alone triggered a beckon while the visitor was catching
+up, so the preview also checks forward motion before requesting the gesture.
+
 ### 2026-12-28 — Track the saved Q25 motion before streaming ARDY
 
 The owner preferred [Q25](evaluation/experiments/ardy_partial_velocity_v1/README.md)
