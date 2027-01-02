@@ -531,6 +531,21 @@ done
 
 Each trial writes a measured full-body and foot-view movie, a 200 Hz contact trace and `invite_metrics.json`. An empty `failures` array means the trial met every demonstration acceptance threshold. [Angles, radii and measured results](experiments/invite_direction_policy_v1/README.md).
 
+### Run a complete ten-skill reception
+
+At the workspace root on the provisioned Linux host, place the `present_exhibit_v1` checkpoint
+at `motion_models/outputs/present_exhibit_v1/checkpoint.pt` and run
+
+```bash
+EVALUATION_GPU=0 bash evaluation/run_files/evaluate.sh --config evaluation/experiments/full_reception_v1/steady.yaml
+```
+
+Use `delayed.yaml` in the same directory to make the visitor pause during leading. The
+`reception` option selects the scripted opening and the measured approach and arrival
+conditions. After goodbye, `trial.json` should reach phase `end` and `visit_metrics.json`
+should report `safety_passed`. Follow the [replay and measurement instructions](experiments/full_reception_v1/README.md)
+to verify the recorded controller changes and inspect the transitions.
+
 ### Invite, lead and present in one session
 
 On the provisioned Linux host at the workspace root, use the `present_exhibit_v1` checkpoint

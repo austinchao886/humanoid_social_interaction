@@ -41,7 +41,9 @@ All results are MuJoCo with SONIC. Nothing here has been tested on the physical 
   `approach_visitor` remain partial. The `wave_goodbye` trials brought simulation coverage to eight skills.
   `present_exhibit` brings it to nine. The [lead preview](evaluation/experiments/lead_exhibit_preview_v1/README.md)
   exercises the tenth on one route. The owner accepted the [three-skill preview](evaluation/experiments/exhibit_sequence_v1/README.md)
-  for v1. Final turns vary. Cross-checkpoint switching and the full visit remain unverified.
+  for v1. [All ten skills](evaluation/experiments/full_reception_v1/README.md) ran continuously in 6/6 visits
+  on one route with one checkpoint. Arm recovery after invitation was the sharpest switch.
+  Station entry was within 20 cm in 5/6. Cross-checkpoint switching remains unverified.
 - **ARDY demo.** The official demo is installed and generates motion on the CPU. GPU speed and
   motion quality are not verified (#54).
 - **ARDY offline.** [GPU inference and MuJoCo replay](evaluation/experiments/ardy_turn_wave_v1/README.md) reached −41.71° torso yaw for a −45° target with seed 42, with no complete wave cycle. SONIC tracking remains untested for this fixed-turn clip.

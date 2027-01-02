@@ -131,8 +131,11 @@ def prepare_trial(path, scenario, checkpoint, pilot_route=None, yield_route=None
     if not math.isfinite(duration) or duration <= 0:
         raise ValueError("duration_s must be positive")
     skills = settings["skills"]
-    # Only the last request in a validated exhibit sequence is driven by measured settling.
-    timed = skills[:-1] if "exhibit_sequence" in settings else skills
+    # Event-driven skills are validated by the sequence that owns their triggers.
+    if "reception" in settings:
+        timed = [entry for entry in skills if "time_s" in entry]
+    else:
+        timed = skills[:-1] if "exhibit_sequence" in settings else skills
     validate_timeline([entry["time_s"] for entry in timed], duration, "skills")
     demo = settings.get("demonstration_reference")
     if settings.get("invite_evaluation") and (
@@ -140,7 +143,7 @@ def prepare_trial(path, scenario, checkpoint, pilot_route=None, yield_route=None
         or skills != [{"time_s": 0, "skill": "invite_to_exhibit"}]
     ):
         raise ValueError("Invitation scoring requires a checkpoint-driven, single-skill invitation")
-    if "planner_lead" in settings or "exhibit_sequence" in settings:
+    if any(key in settings for key in ("planner_lead", "exhibit_sequence", "reception")):
         from evaluation.scripts.planner_lead import validate_lead
 
         if checkpoint is not None or pilot_route or yield_route or approach_feedback:

@@ -15,6 +15,9 @@ LABELS = {
     "resume": "Turn to route", "arrive": "At exhibit",
     "invite": "Invite to exhibit", "lower": "Lower arms", "settle": "Settle",
     "present": "Present exhibit", "finish": "Return to neutral",
+    "wait": "Wait", "greet": "Wave greeting", "call": "Beckon", "rest": "Lower arms",
+    "approach": "Approach visitor", "ready": "Stand near visitor", "offer": "Offer handshake",
+    "retract": "Retract hand", "goodbye": "Wave goodbye", "end": "Return to neutral",
 }
 FPS = 25
 
@@ -25,13 +28,16 @@ def frame_indices(times):
     return range(0, len(times), 200 // FPS)
 
 
-def compose(wide, close, phase, t, duration, gap, *, heading=None):
+def compose(wide, close, phase, t, duration, gap, *, heading=None, distance=None):
     """RGB frames with the requested phase and a measured gap or torso orientation."""
     title, label, metric = "LEAD TO EXHIBIT", LABELS[phase], f"Aisle gap   {gap:.2f} m"
     if heading is not None:
         title = "EXHIBIT VISIT"
         label = "Turn at station" if phase == "arrive" else label
         metric = f"Torso yaw   {heading:+.0f} deg"
+    if distance is not None:
+        title = "RECEPTION"
+        metric = f"Visitor   {distance:.2f} m"
     width = wide.shape[1] + close.shape[1]
     header = np.full((68, width, 3), (17, 29, 43), dtype=np.uint8)
     for x, label, color in [
@@ -90,6 +96,10 @@ def render(folder, output):
     wide = CameraView([.52, 1.53, .63], 166, -30, 5.55)
     if sequence:
         wide = CameraView([-1.53, .70, .65], 256, -30, 5.65)
+    reception = "reception" in config
+    if reception:
+        wide = CameraView([-.43, .70, .65], 256, -30, 5.65)
+        walk = next((e["time_s"] for e in trial["events"] if e["phase"] == "walk"), times[-1])
     with scene.open_renderer(width=960, height=640) as renderer:
         writer = cv2.VideoWriter(str(output), cv2.VideoWriter_fourcc(*"mp4v"), FPS, (1504, 708))
         if not writer.isOpened():
@@ -103,9 +113,16 @@ def render(folder, output):
                 close = CameraView([*center, .72], 140, -12, 2.25)
                 if sequence:
                     close = CameraView([*center, .76], 76, -10, 2.45)
+                distance = None
+                if reception:
+                    # Orbit the tracking view while walking. Keep the wide camera fixed throughout.
+                    u = np.clip((times[i] - walk) / 5., 0., 1.)
+                    angle = 136 - 60 * u**2 * (3 - 2 * u)
+                    close = CameraView([*center, .76], angle, -10, 2.45)
+                    distance = np.linalg.norm(visitor[:2] - pose[:2])
                 rgb = compose(renderer.render(wide), renderer.render(close)[:, 208:752],
                               phases[i], times[i], times[-1], pose[1] - visitor[1],
-                              heading=yaw[i] if sequence else None)
+                              heading=yaw[i] if sequence else None, distance=distance)
                 writer.write(cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR))
         finally:
             writer.release()

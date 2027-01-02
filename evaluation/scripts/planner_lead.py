@@ -29,7 +29,12 @@ def validate_lead(settings):
     if sequence and (settings["exhibit_sequence"] not in ("warmup", "direct")
                      or settings.get("duration_s", 0) < 30):
         raise ValueError("Choose a warmup or direct handoff and allow time for the sequence")
-    expected = SEQUENCE if sequence else [{"time_s": 0, "skill": "lead_to_exhibit"}]
+    if "reception" in settings:
+        from evaluation.scripts.full_reception import validate_reception
+
+        expected = validate_reception(settings)
+    else:
+        expected = SEQUENCE if sequence else [{"time_s": 0, "skill": "lead_to_exhibit"}]
     if (settings.get("mode", "scripted") != "scripted" or settings.get("capture_only") is not True
             or settings.get("skills") != expected
             or checkpoint.parts[:2] != ("motion_models", "outputs") or ".." in checkpoint.parts
@@ -125,9 +130,10 @@ class Lead:
 class ExhibitSequence(Lead):
     """Run the three skills in the rear exhibit scene, where the aisle points along -X."""
 
-    def __init__(self, cfg, spot, heading, yaw):
+    def __init__(self, cfg, spot, heading, yaw, *, first="invite"):
         super().__init__(cfg, spot, heading, yaw)
-        self.enter("invite", 0.)
+        self.invite_start = 0.
+        self.enter(first, 0.)
         self.stable_since = None
         self.warming = False
 
@@ -144,9 +150,9 @@ class ExhibitSequence(Lead):
 
     def update(self, time, xy, visitor, yaw):
         age = time - self.since
-        if self.phase == "invite" and time >= 5.6:
+        if self.phase == "invite" and time - self.invite_start >= 5.6:
             self.enter("lower", time)
-        elif self.phase == "lower" and time >= SEQUENCE[1]["time_s"]:
+        elif self.phase == "lower" and time - self.invite_start >= SEQUENCE[1]["time_s"]:
             self.yaw = yaw
             self.enter("depart", time)
         elif self.phase == "arrive" and self.stable_since is not None and time - self.stable_since >= .4:
@@ -200,8 +206,19 @@ def measure_lead(physics, tracker, out, settings):
                 tracker.send_reference(window)
             physics.advance_control_tick()
     initial = physics.read_state()
-    controller = ExhibitSequence if sequence else Lead
-    lead = controller(settings["planner_lead"], visit.spot, visit.heading, pelvis_yaw(initial.root_pose[3:7]))
+    reception = "reception" in settings
+    yaw = pelvis_yaw(initial.root_pose[3:7])
+    skills = {"invite": "invite_to_exhibit", "present": "present_exhibit", "beckon": "beckon"}
+    if reception:
+        from evaluation.scripts.full_reception import Reception, STANDING
+
+        lead = Reception(settings, visit.spot, visit.heading, yaw)
+        skills.update(STANDING)
+        exit_t, exit_x, exit_y = np.asarray(visitor["departure_keyframes_m"]).T
+        exit_yaw_t, exit_angles = np.asarray(visitor["departure_yaw_deg"]).T
+    else:
+        controller = ExhibitSequence if sequence else Lead
+        lead = controller(settings["planner_lead"], visit.spot, visit.heading, yaw)
     rows = defaultdict(list)
     fell = False
     speed = 0.
@@ -210,8 +227,15 @@ def measure_lead(physics, tracker, out, settings):
     warmup_tick = 0
 
     def set_visitor(t):
-        physics.visitor.set_pose(x_m=np.interp(t, times, xs), y_m=np.interp(t, times, ys),
-                                 yaw_rad=math.radians(np.interp(t, yaw_times, angles)))
+        if reception and lead.goodbye_start is not None:
+            t -= lead.goodbye_start
+            physics.visitor.set_pose(x_m=np.interp(t, exit_t, exit_x), y_m=np.interp(t, exit_t, exit_y),
+                                     yaw_rad=math.radians(np.interp(t, exit_yaw_t, exit_angles)))
+        else:
+            if reception:
+                t = 0. if lead.invite_start is None else t - lead.invite_start
+            physics.visitor.set_pose(x_m=np.interp(t, times, xs), y_m=np.interp(t, times, ys),
+                                     yaw_rad=math.radians(np.interp(t, yaw_times, angles)))
 
     def record():
         state = physics.read_state()
@@ -225,6 +249,9 @@ def measure_lead(physics, tracker, out, settings):
         rows["command_speed_m_s"].append(speed)
         rows["pelvis_speed_m_s"].append(math.hypot(*state.root_velocity[:2]))
         rows["right_wrist_height_m"].append(state.wrists["right"][2])
+        if reception:
+            rows["joints"].append(state.joints.copy())
+            rows["wrist_height_m"].append([state.wrists[s][2] for s in ("left", "right")])
         if sequence:
             supported = both_feet_supported(physics)
             rows["both_feet_supported"].append(supported)
@@ -245,12 +272,16 @@ def measure_lead(physics, tracker, out, settings):
     t, state = record()
     try:
         while t < settings["duration_s"]:
-            if (lead.phase == "finish" and t - lead.since >= 2.) or (
+            last_phase = "end" if reception else "finish"
+            if (lead.phase == last_phase and t - lead.since >= 2.) or (
                     not sequence and lead.phase == "arrive" and t - lead.since >= 4.):
                 break
             tracker.check_running()
-            command = lead.update(t, state.root_pose[:2], (state.visitor.x_m, state.visitor.y_m),
-                                  pelvis_yaw(state.root_pose[3:7]))
+            yaw = pelvis_yaw(state.root_pose[3:7])
+            if reception:
+                command = lead.control(t, state, yaw, rows["both_feet_supported"][-1])
+            else:
+                command = lead.update(t, state.root_pose[:2], (state.visitor.x_m, state.visitor.y_m), yaw)
             speed = command[-1] if command else 0.
             if command is None or lead.phase in STREAM:
                 if frame is not None:
@@ -258,7 +289,7 @@ def measure_lead(physics, tracker, out, settings):
                     if sequence:
                         policy = copy.deepcopy(template)
                     state = physics.read_state()
-                    if lead.phase == "settle" and sequence == "warmup":
+                    if lead.phase in {"ready", "settle"} and sequence == "warmup":
                         warmup_tick = 0
                         lead.warming = True
                     else:
@@ -272,8 +303,7 @@ def measure_lead(physics, tracker, out, settings):
                     lead.warming = warmup_tick < policy.warmup_ticks
                 else:
                     reference = policy.step(
-                        skill={"invite": "invite_to_exhibit", "present": "present_exhibit",
-                               "beckon": "beckon"}.get(lead.phase, "wait_neutral"),
+                        skill=skills.get(lead.phase, "wait_neutral"),
                         exhibit_xy=visit.target[:2],
                         joints=state.joints, joint_velocities=state.joint_velocities,
                         root_pose=state.root_pose, root_velocity=state.root_velocity,
